@@ -920,6 +920,7 @@
     <!-- v20: 세무회계 장부 엑셀(3D와 공용) -->
     <script src="soloBook.js"></script>
     <script src="soloLegal.js"></script>
+    <script src="soloHolidays.js"></script>
     <script src="soloPickle.js"></script>
     <script src="soloBoard.js"></script>
     <!-- Application Script -->
@@ -1788,7 +1789,10 @@
                 const dayData = dayMap[d];
                 const dayOfWeek = (firstDayIndex + d - 1) % 7;
                 let textColor = 'text-slate-700';
-                if (dayOfWeek === 0) textColor = 'text-rose-500 font-bold';
+                // v43: 일요일·공휴일(대체공휴일 포함)은 빨강, 토요일은 파랑 (soloHolidays.js)
+                const holidayName = window.soloHolidays ? soloHolidays.name(`${calendarYear}-${calendarMonth.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}`) : '';
+                const holidayShort = holidayName.split(',')[0].replace(/\(.*\)/, '');
+                if (dayOfWeek === 0 || holidayName) textColor = 'text-rose-500 font-bold';
                 else if (dayOfWeek === 6) textColor = 'text-blue-500 font-bold';
 
                 const hasData = dayData && (dayData.sales > 0 || dayData.expense > 0);
@@ -1796,7 +1800,7 @@
                 html += `
                     <div onclick="openDayDetailModal('${calendarYear}-${calendarMonth.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}')" 
                          class="h-16 p-1 border border-slate-100 rounded-lg hover:bg-blue-50/60 cursor-pointer transition flex flex-col justify-between ${hasData ? 'bg-white shadow-2xs' : 'bg-slate-50/30'}">
-                        <span class="text-[10px] ${textColor}">${d}</span>
+                        <span class="text-[10px] ${textColor} block truncate min-w-0"${holidayName ? ` title="${holidayName}"` : ''}>${d}${holidayName ? `<span class="ml-0.5 text-[8px] font-semibold tracking-tight">${holidayShort}</span>` : ''}</span>
                         <div class="space-y-0.5 text-right">
                             ${dayData && dayData.sales > 0 ? `<p class="text-[9px] font-bold text-emerald-600 truncate">+${(dayData.sales/10000).toFixed(0)}만</p>` : ''}
                             ${dayData && dayData.expense > 0 ? `<p class="text-[9px] font-bold text-rose-500 truncate">-${(dayData.expense/10000).toFixed(0)}만</p>` : ''}
