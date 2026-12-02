@@ -1,4 +1,4 @@
-/* soloBoard.js (v45) — 💬 사장님 커뮤니티 게시판 (2D·3D 공용, 자체 화면)
+/* soloBoard.js (v46) — 💬 사장님 커뮤니티 게시판 (2D·3D 공용, 자체 화면)
    저장 위치: 기존 community_board 그대로. Firestore 규칙이 글 하나에 7개 칸(id·uid·author·content·isPrivate·createdAt·dateStr)만
    허용하고 수정을 막고 있어서, 새 기능은 전부 content 앞머리로 구분한다(오락실 랭킹 'ARCADE|…' 과 같은 방식).
      글      : 'BBS2|분류|업종|지역|사진수\n제목\n본문'      (앞머리 없는 예전 글은 그대로 '자유' 글로 보임)
@@ -7,6 +7,7 @@
      신고    : 'REPORT|글id|사유'      (비공개 글 → 작성자와 관리자만 읽음)
    사진만 새 컬렉션 board_photos/{글id}_{번호} 를 쓴다(줄인 JPEG 를 글자로 저장). 이 컬렉션은 Firestore 규칙에 한 번 추가해야 열린다
    (docs/firestore_rules_board_photos.txt). 규칙이 없으면 사진만 실패하고 글은 그대로 올라간다.
+   v46: 휴대폰 뒤로 버튼이 게시판 안에서 한 단계씩 뒤로 간다(크게 보기 → 글 → 목록 → 게시판 닫기). 예전에는 앱이 바로 닫혔다.
    v45: 사진 저장 실패 원인(저장소 닫힘·연결·용량)을 구분해 안내, 관리자용 '사진 저장소 상태' 카드, 글에서 사진 크게 보기 + 전체 화면 뷰어. */
 (function () {
   'use strict';
@@ -20,6 +21,32 @@
   var STARTERS = [['log', '오늘 장사 어땠어요?'], ['qna', '다른 사장님들께 물어보기'], ['info', '써 보니 좋았던 것 공유'], ['daily', '그냥 수다 떨기']];
 
   var O = null, root = null, io = null;
+  // v46: 게시판이 방문 기록에 쌓아 둔 칸 수(depth). 화면 깊이가 바뀌면 render 끝에서 맞춘다 — 깊어지면 칸을 쌓고, 얕아지면 그만큼 되돌린다.
+  // ignore = 내가 되돌려서 생긴 popstate(뒤로 버튼이 아님)의 수.
+  var depth = 0, ignore = 0, skipAsk = false;
+  function want() { return 1 + (S.view !== 'list' ? 1 : 0) + (S.view === 'profile' && S.draft ? 1 : 0) + (S.sheet ? 1 : 0) + (S.viewer ? 1 : 0); }
+  function syncHist() {
+    if (!root || !root.parentNode) return; var w = want();
+    try { while (depth < w) { depth++; var st = {}, cur = history.state || {}; for (var k in cur) st[k] = cur[k]; st.sb = depth; history.pushState(st, ''); }
+      if (depth > w) { ignore++; history.go(w - depth); depth = w; } } catch (e) {}
+  }
+  // 한 단계 위로: 크게 보기·신고 창 → 닫기, 글·글쓰기·프로필 → 앞 화면, 목록 → 게시판 닫기
+  function uiUp() {
+    if (S.viewer) S.viewer = null; else if (S.sheet) S.sheet = null;
+    else if (S.view === 'list') { close(); return; }
+    else if (S.view === 'write') { var d = S.draft, ask = !skipAsk; skipAsk = false; if (ask && d && (d.title.trim() || d.body.trim() || d.photos.length) && !window.confirm(tr('쓰던 글을 지우고 나갈까요?'))) { render(); return; } S.draft = null; S.view = 'list'; }
+    else if (S.view === 'profile') S.view = S.draft ? 'write' : 'list'; else { S.view = 'list'; S.cur = null; }
+    render();
+  }
+  function onPop(e) {
+    if (ignore > 0) { ignore--; return; }
+    if (!root || !root.parentNode || depth <= 0) return;
+    var sb = (e.state && e.state.sb) || 0;
+    if (sb > depth) { ignore++; try { history.back(); } catch (er) {} return; } // 앞으로 가기는 받지 않는다
+    keepDraft(); depth = sb;
+    if (!sb) { S.viewer = null; S.sheet = null; close(); return; } // 게시판 밖으로 나감(쓰던 글은 다음에 열 때까지 남는다)
+    uiUp();
+  }
   var S = { view: 'list', tab: 'all', chip: 'hot', q: '', searching: false, cur: null, posts: null, comments: {}, likes: {}, reports: [], err: '', busy: false,
     draft: null, reDraft: '', photoCache: {}, sheet: null, viewer: null, store: '', storeBusy: false, rules: '' };
 
@@ -334,6 +361,7 @@
     var re = root.querySelector('#sbRe'); if (re && S.reDraft) re.value = S.reDraft;
     if (act === 'sbQ') { var q = root.querySelector('#sbQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} } }
     hydratePhotos();
+    syncHist();
     if (S.viewer) { var vx = root.querySelector('.sb-vx'); if (vx) try { vx.focus({ preventScroll: true }); } catch (e) {} } // 키보드(Esc · ← →)가 뷰어에 닿게
   }
 
@@ -347,10 +375,10 @@
     keepDraft();
     switch (act) {
       case 'back':
-        if (S.view === 'list') { close(); return; }
-        if (S.view === 'write') { var d = S.draft; if (d && (d.title.trim() || d.body.trim() || d.photos.length) && !window.confirm('쓰던 글을 지우고 나갈까요?')) return; S.draft = null; S.view = 'list'; }
-        else if (S.view === 'profile') S.view = S.draft ? 'write' : 'list'; else { S.view = 'list'; S.cur = null; }
-        break;
+        // v46: 화면의 ‹ ✕ 도 휴대폰 뒤로 버튼과 같은 길로 간다(방문 기록 한 칸 뒤로 → onPop)
+        if (S.view === 'write') { var d = S.draft; if (d && (d.title.trim() || d.body.trim() || d.photos.length) && !window.confirm(tr('쓰던 글을 지우고 나갈까요?'))) return; skipAsk = true; }
+        if (depth > 0) { try { history.back(); return; } catch (er) {} }
+        uiUp(); return;
       case 'tab': S.tab = b.dataset.v; break;
       case 'chip': S.chip = b.dataset.v; break;
       case 'search': S.searching = !S.searching; if (!S.searching) S.q = ''; render(); if (S.searching) focus('#sbQ'); return;
@@ -483,7 +511,8 @@
       // 3D 화면에서는 바닥의 시점 조작이 같이 움직이지 않게 막는다(2D에서는 영향 없음)
       ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'keyup'].forEach(function (t) { root.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
     }
-    if (!root.parentNode) document.body.appendChild(root);
+    if (!open.pop) { open.pop = true; window.addEventListener('popstate', onPop); }
+    if (!root.parentNode) { document.body.appendChild(root); depth = 0; skipAsk = false; }
     S.view = 'list'; S.cur = null; S.sheet = null; S.viewer = null; S.q = ''; S.searching = false; S.busy = false; S.photoCache = {}; S.reDraft = ''; S.tab = 'all'; S.chip = 'hot';
     ensureNick();
     // 다른 기기에서 저장한 프로필이 있으면 가져온다(이 기기에 업종·지역이 비어 있을 때만)
@@ -492,7 +521,8 @@
     load();
     return true;
   }
-  function close() { if (io) { io.disconnect(); io = null; } if (root && root.parentNode) root.parentNode.removeChild(root); var cb = O && O.onClose; if (typeof cb === 'function') try { cb(); } catch (e) {} }
+  function close() { if (depth > 0) { var n = depth; depth = 0; ignore++; try { history.go(-n); } catch (e) {} } // 쌓아 둔 방문 기록을 치운다
+    if (io) { io.disconnect(); io = null; } if (root && root.parentNode) root.parentNode.removeChild(root); var cb = O && O.onClose; if (typeof cb === 'function') try { cb(); } catch (e) {} }
 
   window.soloBoard = { open: open, close: close, isOpen: function () { return !!(root && root.parentNode); }, _parse: parse };
 })();
