@@ -1,4 +1,4 @@
-/* soloPickle.js (v42) — 🤖 피클 시작 프롬프트 · 내 가게 알려 주기 (2D·3D 공용)
+/* soloPickle.js (v45) — 🤖 피클 한 줄 프롬프트(기본) · 자세한 시작 프롬프트 · 내 가게 알려 주기 (2D·3D 공용)
    - 새 사장님이 피클에 붙여넣으면, 피클이 "어떤 포스를 쓰세요?"부터 스스로 물어보고 연결을 진행한다.
    - 여기서 미리 고른 것(연매출 구간·포스·배달앱)은 프롬프트에 적혀 나가서 피클이 다시 묻지 않는다.
    - 고른 값은 이 기기(localStorage: soloPickleProfile)에만 저장한다. 서버에는 쓰지 않는다. */
@@ -37,6 +37,21 @@
     if (p.isNew) return '개업 6개월 이내라 처음엔 일반 수수료율(약 2%대)이 적용되고, 나중에 차액을 돌려받아요.';
     if (!r.credit) return '수수료율은 여신금융협회 「카드매출조회」에서 확인이 필요해요.';
     return '예상 카드 수수료: 신용 ' + r.credit + '% · 체크 ' + r.check + '% (' + FEE_ASOF + ' 기준)';
+  }
+
+  /* ---------- v45: 한 줄 프롬프트(모든 복사 버튼의 기본값) ----------
+     자세한 할 일은 앱 안의 'AI 에이전트 지침'(2d.html #ai-agent-instructions · ai-agent.txt)에 있다.
+     그래서 지침을 고쳐도 사용자는 이 문장을 다시 복사할 필요가 없다. 문장은 여기 한 곳에서만 관리한다. */
+  var APP_URL = 'https://craftburgers1.github.io/BUSINESS/2d.html';
+  var SHORT = {
+    ko: APP_URL + " 앱에 들어가서 'AI 에이전트가 해야 할 일'(#ai-agent-instructions)을 읽어보고 그대로 진행해 줘.",
+    en: 'Open ' + APP_URL + ", read the 'AI agent instructions' (#ai-agent-instructions), and follow them.",
+    ja: APP_URL + ' に入って「AIエージェントのやること」(#ai-agent-instructions)を読んで、そのとおりに進めてください。'
+  };
+  // lang 을 안 주면 지금 화면 언어(soloI18n). 모르는 언어는 한국어.
+  function shortPrompt(lang) {
+    if (!lang) try { lang = window.soloI18n && window.soloI18n.lang; } catch (e) {}
+    return SHORT[lang] || SHORT.ko;
   }
 
   /* ---------- 프롬프트 ---------- */
@@ -144,5 +159,5 @@
     draw();
   }
 
-  window.soloPickle = { prompt: prompt, mount: mount, profile: load, feeLine: feeLine, REV: REV, FEE_ASOF: FEE_ASOF };
+  window.soloPickle = { prompt: prompt, shortPrompt: shortPrompt, mount: mount, profile: load, feeLine: feeLine, REV: REV, FEE_ASOF: FEE_ASOF };
 })();
