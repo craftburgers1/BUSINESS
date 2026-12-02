@@ -1,4 +1,4 @@
-// 용돈냥이 가계부 서비스 워커 (v43) — 저장(캐시)하지 않음. 홈 화면 설치 조건을 맞추고, 화면·코드는 항상 최신인지 확인해서 연다.
+// 용돈냥이 가계부 서비스 워커 (v44) — 저장(캐시)하지 않음. 홈 화면 설치 조건을 맞추고, 화면·코드는 항상 최신인지 확인해서 연다.
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (event) => {

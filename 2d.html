@@ -913,6 +913,11 @@
                 이 포스팅/배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
             </p>
             <p class="text-[10px] text-slate-300">© 용돈냥이. All rights reserved.</p>
+            <!-- v44: 버전 표기 · 버전 기록 -->
+            <details id="appVersionLog" class="text-[10px] text-slate-400">
+                <summary class="cursor-pointer inline-block">v44 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v44 — 계기판 첫 화면(총매출·이익률 큰 숫자), ＋ 입력하기(피클 AI 자동 입력 / 직접 입력), 아이폰처럼 미끄러지는 화면 전환</p>
+            </details>
         </footer>
 
     </main>
@@ -4507,7 +4512,8 @@
         (function () {
             const main = document.querySelector('main'); if (!main || document.getElementById('v30Menu')) return;
             const $ = id => document.getElementById(id), secOf = id => { const e = $(id); return e ? e.closest('main > *') : null; };
-            const VIEWS = { entry: '✍️ 적기', history: '📋 내역', chart: '📊 지출 분석', goal: '🐷 모으기 목표', alba: '💼 내 알바비' };
+            const VIEWS = { entry: '✍️ 적기', history: '📋 내역', chart: '📊 지출 분석', goal: '🐷 모으기 목표', alba: '💼 내 알바비', menu: '전체 메뉴' }; // v44: 예전 첫 화면 = 전체 메뉴
+            const slide = (dir, run, ev) => { if (typeof window.v44Slide === 'function') window.v44Slide(dir, run, ev); else run(); }; // v44: 아이폰식 화면 전환(없으면 바로)
             const css = document.createElement('style'); css.id = 'v30Style';
             css.textContent = 'main[data-v30-view]:not([data-v30-probe])>[data-v30-part="tool"]{display:none!important}' +
                 ['home'].concat(Object.keys(VIEWS)).map(v => 'main[data-v30-view="' + v + '"]:not([data-v30-probe])>[data-v30-part]:not([data-v30-part="' + v + '"]):not([data-v30-part="always"]){display:none!important}').join('') +
@@ -4551,10 +4557,10 @@
                 const cur = main.dataset.v30View; if (cur !== 'home' && VIEWS[cur]) { const p = main.querySelector(':scope > [data-v30-part="' + cur + '"]'); if (!p) setView('home'); } }
             const queue = () => { if (queued) return; queued = true; (window.requestAnimationFrame || setTimeout)(sync); };
             function setView(v, title) { main.dataset.v30View = v; $('v30BarTitle').textContent = title || VIEWS[v] || ''; const hd = document.querySelector('header'); bar.style.top = ((hd ? hd.offsetHeight : 0) + 6) + 'px'; window.scrollTo(0, 0); }
-            function open(v, title, fn) { const was = main.dataset.v30View; setView(v, title); try { if (fn) fn(); } catch (e) {}
-                try { if (was === 'home') history.pushState({ v30: v }, ''); else history.replaceState({ v30: v }, ''); } catch (e) {} queue(); }
-            function goHome(fromPop) { if (main.dataset.v30View === 'home') return; if (!fromPop) { try { if (history.state && history.state.v30) { history.back(); return; } } catch (e) {} } setView('home'); queue(); }
-            window.addEventListener('popstate', () => goHome(true));
+            function open(v, title, fn) { slide('push', () => { const was = main.dataset.v30View; setView(v, title); try { if (fn) fn(); } catch (e) {}
+                try { if (was === 'home') history.pushState({ v30: v }, ''); else history.replaceState({ v30: v }, ''); } catch (e) {} queue(); }); }
+            function goHome(fromPop, ev) { if (main.dataset.v30View === 'home') return; if (!fromPop) { try { if (history.state && history.state.v30) { history.back(); return; } } catch (e) {} } slide('pop', () => { setView('home'); queue(); }, ev); }
+            window.addEventListener('popstate', e => goHome(true, e));
             const call = (name, a) => { try { if (typeof window[name] === 'function') window[name](a); } catch (e) {} };
             main.addEventListener('click', e => { const b = e.target.closest ? e.target.closest('button[data-v30-go],button[data-v30-tab]') : null; if (!b) return;
                 if (b.dataset.v30Tab) { const t = b.dataset.v30Tab; return open('entry', b.textContent.replace(/[＋－]/g, '').replace(/\s+/g, ' ').trim(), () => call('switchTab', t)); }
@@ -4832,6 +4838,156 @@
             tell();
         })();
         /* ==== V40_I18N_END ==== */
+        /* ==== V44_DASH_BEGIN: 🚗 계기판 첫 화면 · ＋ 입력하기(피클 AI / 직접 입력) · 아이폰식 화면 전환. 기존 화면·저장·집계는 그대로 두고 첫 화면만 큰 숫자 카드로 바꾼다. 예전 첫 화면(요약 4칸+큰 버튼)은 「전체 메뉴」로 옮김 ==== */
+        (function () {
+            const main = document.querySelector('main'); if (!main || document.getElementById('v44Dash') || !document.getElementById('v30Menu')) return;
+            const $ = id => document.getElementById(id), I = window.soloI18n;
+            const EASE = 'cubic-bezier(.32,.72,0,1)';
+            const css = document.createElement('style'); css.id = 'v44Style';
+            css.textContent =
+                // 첫 화면은 스크롤 없이 한 화면: 쿠팡 배너·바닥글은 다른 화면(전체 메뉴·내역 등)에서 예전처럼 보인다
+                'main[data-v30-view="home"]>section[data-ko-only],main[data-v30-view="home"]>footer{display:none!important}' +
+                '@media (max-width:639.98px){main[data-v30-view="home"] #syncStatusText{display:none}}' +
+                'body:has(main[data-v30-view="home"]){padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}' +
+                '#v44Dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}' +
+                '#v44Dash button{appearance:none;border:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}#v44Dash button:active{transform:scale(.98)}' +
+                '#v44Dash .v44c{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;color:#191F28;background:#fff;border-radius:24px;padding:16px 18px;box-shadow:0 6px 24px rgba(15,23,42,.06)}' +
+                '#v44Dash .v44wide{grid-column:1/-1;padding:20px 20px 18px}' +
+                '#v44Dash .v44l{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#8B95A1;white-space:nowrap}' +
+                '#v44Dash .v44p:empty{display:none}#v44Dash .v44p{font-size:11px;font-weight:700;color:#4E5968;background:#F2F4F6;border-radius:999px;padding:3px 8px}' +
+                '#v44Dash .v44n,#v44Dash .v44m{display:block;max-width:100%;overflow:hidden;white-space:nowrap;font-weight:800;line-height:1.12;letter-spacing:-.04em}' +
+                '#v44Dash .v44n{font-size:42px}#v44Dash .v44m{font-size:30px}' +
+                '#v44Dash .v44chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}#v44Dash .v44chips:empty{display:none}' +
+                '#v44Dash .v44chip{font-size:11.5px;font-weight:600;color:#4E5968;background:#F2F4F6;border-radius:999px;padding:4px 9px;white-space:nowrap}#v44Dash .v44chip b{margin-left:4px;font-weight:700;color:#191F28}' +
+                '#v44Dash .v44s:empty{display:none}#v44Dash .v44s{font-size:12.5px;font-weight:600;color:#6B7684;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v44Dash .v44s b{font-weight:700;color:#333D4B}' +
+                '#v44Dash .v44up{color:#00A661}#v44Dash .v44dn{color:#F04452}' +
+                '#v44Dash #v44Add{grid-column:1/-1;min-height:54px;border-radius:20px;background:#3182F6;color:#fff;font-size:16px;font-weight:800;box-shadow:0 8px 20px rgba(49,130,246,.28)}' +
+                '#v44Dash #v44More{grid-column:1/-1;min-height:40px;background:transparent;color:#6B7684;font-size:13px;font-weight:700}' +
+                // ＋ 입력하기 창(아래에서 올라옴)
+                '#v44Sheet{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center}#v44Sheet.hidden{display:none}' +
+                '#v44Sheet .v44bd{position:absolute;inset:0;background:rgba(15,23,42,.45);opacity:0;transition:opacity .3s}' +
+                '#v44Sheet .v44sh{position:relative;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:28px 28px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(15,23,42,.18);transform:translateY(100%);transition:transform .35s ' + EASE + ';display:grid;gap:12px;letter-spacing:-.02em}' +
+                '#v44Sheet.on .v44bd{opacity:1}#v44Sheet.on .v44sh{transform:none}' +
+                '#v44Sheet .v44grab{width:40px;height:4px;border-radius:999px;background:#E5E8EB;margin:0 auto 2px}' +
+                '#v44Sheet h3{font-size:19px;font-weight:800;color:#191F28;margin:0}' +
+                '#v44Sheet .v44x{width:36px;height:36px;border-radius:999px;border:0;background:#F2F4F6;color:#6B7684;font-size:18px;line-height:1;cursor:pointer}' +
+                '#v44Sheet .v44o{display:grid;gap:8px;background:#F7F8FA;border-radius:22px;padding:18px;text-align:left;border:0;font:inherit;color:#191F28;width:100%}' +
+                '#v44Sheet .v44t{font-size:16px;font-weight:800;margin:0}#v44Sheet .v44d{font-size:13px;font-weight:500;color:#4E5968;line-height:1.5;margin:0;word-break:keep-all}' +
+                '#v44Sheet ol{margin:0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:v44}#v44Sheet li{counter-increment:v44;font-size:12.5px;color:#6B7684;line-height:1.5;padding-left:22px;position:relative;word-break:keep-all}' +
+                '#v44Sheet li::before{content:counter(v44);position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:999px;background:#E8F3FF;color:#1B64DA;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}' +
+                '#v44Copy{min-height:52px;border-radius:16px;border:0;background:#3182F6;color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:0 12px}' +
+                '#v44Guide{border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:700;color:#6B7684;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}' +
+                '#v44Manual{cursor:pointer;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}#v44Manual>i{grid-row:1/3;grid-column:2;color:#B0B8C1;font-style:normal;font-size:22px}' +
+                // 화면 전환: 새 화면은 오른쪽에서 들어오고(push), 뒤로 갈 때는 반대로 빠지며 뒤 화면이 30% 밀렸다가 밝아진다(pop). 머리글은 제자리
+                'html[data-v44-dir] header.ios-header{view-transition-name:v44hd}' +
+                '@keyframes v44InR{from{transform:translateX(100%)}to{transform:none}}@keyframes v44OutR{from{transform:none}to{transform:translateX(100%)}}' +
+                '@keyframes v44OutL{from{transform:none;filter:brightness(1)}to{transform:translateX(-30%);filter:brightness(.78)}}@keyframes v44InL{from{transform:translateX(-30%);filter:brightness(.78)}to{transform:none;filter:brightness(1)}}' +
+                'html[data-v44-dir]::view-transition-old(root),html[data-v44-dir]::view-transition-new(root){animation-duration:.35s;animation-timing-function:' + EASE + ';animation-fill-mode:both;animation-delay:0s;mix-blend-mode:normal}' +
+                'html[data-v44-dir="push"]::view-transition-old(root){animation-name:v44OutL}html[data-v44-dir="push"]::view-transition-new(root){animation-name:v44InR}' +
+                'html[data-v44-dir="pop"]::view-transition-old(root){animation-name:v44OutR;z-index:1}html[data-v44-dir="pop"]::view-transition-new(root){animation-name:v44InL}' +
+                'html[data-v44-dir]::view-transition-group(v44hd){animation:none}html[data-v44-dir]::view-transition-old(v44hd){display:none}html[data-v44-dir]::view-transition-new(v44hd){animation:none}' +
+                '@media (prefers-reduced-motion:reduce){#v44Sheet .v44bd,#v44Sheet .v44sh,#v44Dash button{transition:none}}';
+            document.head.appendChild(css);
+
+            // ---- 화면 전환(V30 의 open·goHome 이 부른다). 지원하지 않는 브라우저·'동작 줄이기' 설정·브라우저가 이미 넘김 효과를 보여 준 뒤로가기는 바로 바꾼다 ----
+            window.v44Slide = function (dir, run, ev) {
+                let can = false; try { can = typeof document.startViewTransition === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches && !(ev && ev.hasUAVisualTransition) && !document.hidden; } catch (e) {}
+                if (!can) return run();
+                const root = document.documentElement; let done = false; const once = () => { if (!done) { done = true; run(); } };
+                root.dataset.v44Dir = dir;
+                try { const t = document.startViewTransition(once); let live = true; // 빠르게 연달아 누르면 앞 전환은 건너뛴다(화면은 정상적으로 바뀜)
+                    const end = () => { live = false; clearTimeout(guard); if (root.dataset.v44Dir === dir) delete root.dataset.v44Dir; };
+                    const guard = setTimeout(() => { if (live) try { t.skipTransition(); } catch (e) {} }, 1200); // 안전장치: 전환이 끝나지 않으면 효과만 건너뛴다
+                    setTimeout(() => { if (!done) { once(); try { t.skipTransition(); } catch (e) {} } }, 300); // 안전장치: 화면이 그려지지 않아 바꾸는 일 자체가 밀리면 효과 없이 바로 바꾼다
+                    const tick = () => { if (live) requestAnimationFrame(tick); }; requestAnimationFrame(tick); // 전환 중에는 화면이 계속 그려지게(일부 환경에서 멈춰 보이는 것 방지)
+                    t.finished.then(end, end); if (t.ready) t.ready.catch(() => {}); }
+                catch (e) { delete root.dataset.v44Dir; once(); }
+            };
+
+            // ---- 계기판 ----
+            const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
+            dash.innerHTML =
+                '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
+                '<button type="button" class="v44c" data-v30-go="chart"><span class="v44l" data-k="l2"></span><span class="v44m" data-k="n2"></span><span class="v44s" data-k="s2a"></span><span class="v44s" data-k="s2b"></span></button>' +
+                '<button type="button" class="v44c" data-v30-go="cal"><span class="v44l" data-k="l3"></span><span class="v44m" data-k="n3"></span><span class="v44s" data-k="s3a"></span><span class="v44s" data-k="s3b"></span></button>' +
+                '<button type="button" id="v44Add">＋ 입력하기</button>' +
+                '<button type="button" id="v44More" data-v30-go="menu">전체 메뉴 · 달력 · 내역 · 영수증함 · 장부 ›</button>';
+            const K = k => dash.querySelector('[data-k="' + k + '"]');
+            // 글자는 항상 한국어 원문으로 넣는다(다른 언어는 soloI18n 이 화면에서 바꾼다). 같은 값이면 다시 쓰지 않는다
+            const put = (el, v, html) => { if (!el || el.__v44 === v) return; el.__v44 = v; if (html) el.innerHTML = v; else el.textContent = v; };
+            const plain = () => !I || I.plain();
+            // 100만 이상은 '2,344만 원'처럼 만 단위로(한국어·원화 화면만). 그 밖에는 원래 표기 그대로 → 다른 통화·언어는 soloI18n 이 단위를 바꾼다
+            const big = n => plain() && Math.abs(n) >= 1000000;
+            const won = n => big(n) ? Math.round(n / 10000).toLocaleString() + '만 원' : n.toLocaleString() + '원';
+            const wonShort = n => big(n) ? Math.round(n / 10000).toLocaleString() + '만' : n.toLocaleString() + '원';
+            // 집계 규칙은 renderDashboard·개인 소비 줄과 같다: 매출 합계, 가게 지출(개인 소비 제외), 개인 소비. 지난 기간 비교에도 같은 규칙을 쓰려고 목록을 받는다
+            function sum(list) { let sales = 0, store = 0, personal = 0; const ch = {};
+                list.forEach(x => { if (x.type === 'sales') { sales += x.amount; ch[x.category] = (ch[x.category] || 0) + x.amount; } else if (v17IsPersonal(x)) personal += x.amount; else store += x.amount; });
+                const net = sales - store; return { sales, store, personal, net, margin: sales > 0 ? ((net / sales) * 100).toFixed(1) : 0, ch }; }
+            const CH = [[/배민|배달의민족/, '배달의민족'], [/요기요/, '요기요'], [/쿠팡/, '쿠팡이츠'], [/땡겨요/, '땡겨요'], [/홀|매장/, '홀매출']];
+            function chips(ch) { const g = {};
+                Object.keys(ch).forEach(c => { if (!(ch[c] > 0)) return; const hit = CH.find(x => x[0].test(c)); const name = hit ? hit[1] : String(c).replace(/\s*(매출|sales|売上)$/i, '') || c; g[name] = (g[name] || 0) + ch[c]; });
+                let arr = Object.keys(g).map(k => [k, g[k]]).sort((a, b) => b[1] - a[1]);
+                if (arr.length > 5) { const named = arr.filter(x => x[0] !== '기타'), rest = arr.filter(x => x[0] === '기타').concat(named.slice(4)).reduce((s, x) => s + x[1], 0); arr = named.slice(0, 4); arr.push(['기타', rest]); } // 채널이 많으면 큰 것 4개 + 기타
+                return arr.map(x => '<span class="v44chip"><span>' + v24Esc(x[0]) + '</span><b>' + wonShort(x[1]) + '</b></span>').join(''); }
+            function fit(el, max) { if (!el) return; let s = max; el.style.fontSize = ''; while (el.scrollWidth > el.clientWidth + 1 && s > 15) { s -= 1; el.style.fontSize = s + 'px'; } }
+            function render() {
+                if (dash.parentNode !== main) { const filt = $('syncStatusText') && $('syncStatusText').closest('main > *'); if (filt) main.insertBefore(dash, filt.nextSibling); else main.insertBefore(dash, main.firstChild); }
+                // 예전 첫 화면 조각(요약 4칸·개인 소비 줄·큰 버튼·개발자 한마디)은 「전체 메뉴」 화면으로
+                main.querySelectorAll(':scope > [data-v30-part="home"]').forEach(el => { if (el !== dash) el.dataset.v30Part = 'menu'; });
+                const y = String(($('yearSelect') || {}).value || ''), m = String(($('monthSelect') || {}).value || 'ALL'), all = m === 'ALL', k = getKstParts(), pocket = v24IsPocket();
+                const cur = sum(getFilteredData());
+                const py = all ? String(Number(y) - 1) : (m === '01' ? String(Number(y) - 1) : y), pm = all ? '' : (m === '01' ? '12' : String(Number(m) - 1).padStart(2, '0'));
+                const prev = sum((dbData || []).filter(x => x && x.date && x.date.slice(0, 4) === py && (all || x.date.slice(5, 7) === pm)));
+                put(K('period'), !y ? '' : all ? y + '년' : (Number(y) === k.year && Number(m) === k.month ? '이번 달' : (Number(y) === k.year ? '' : y + '년 ') + Number(m) + '월'));
+                put(K('l1'), pocket ? '들어온 돈' : '총매출'); put(K('n1'), won(cur.sales));
+                put(K('chips'), cur.sales > 0 ? chips(cur.ch) : '<span class="v44s">아직 기록이 없어요 · 아래 ＋ 입력하기로 시작해요</span>', true);
+                const tone = cur.net > 0 ? ' v44up' : cur.net < 0 ? ' v44dn' : '';
+                K('n2').className = 'v44m' + tone;
+                if (pocket) { put(K('l2'), '남은 돈'); put(K('n2'), won(cur.net)); put(K('s2a'), ''); put(K('s2b'), ''); }
+                else {
+                    put(K('l2'), '이익률'); put(K('n2'), cur.margin + '%');
+                    const d = cur.sales > 0 && prev.sales > 0 ? Number((Number(cur.margin) - Number(prev.margin)).toFixed(1)) : null;
+                    put(K('s2a'), d === null ? '' : '<b class="' + (d > 0 ? 'v44up' : d < 0 ? 'v44dn' : '') + '">' + (d > 0 ? '▲' : d < 0 ? '▼' : '–') + Math.abs(d).toFixed(1) + '%p</b> <span>' + (all ? '전년 대비' : '전월 대비') + '</span>', true);
+                    put(K('s2b'), '<span>순이익</span> <b>' + won(cur.net) + '</b>', true);
+                }
+                put(K('l3'), pocket ? '나간 돈' : '지출'); put(K('n3'), won(cur.store));
+                put(K('s3a'), !pocket && cur.personal > 0 ? '<span>개인 소비</span> <b>' + won(cur.personal) + '</b>' : '', true);
+                put(K('s3b'), !pocket && cur.personal > 0 ? '<span>실잔여</span> <b>' + won(cur.net - cur.personal) + '</b>' : '', true);
+                (window.requestAnimationFrame || setTimeout)(() => { fit(K('n1'), 42); fit(K('n2'), 30); fit(K('n3'), 30); });
+            }
+            try { const prevDash = renderDashboard; renderDashboard = function () { const r = prevDash.apply(this, arguments); try { render(); } catch (e) {} return r; }; } catch (e) {}
+            window.addEventListener('resize', () => { fit(K('n1'), 42); fit(K('n2'), 30); fit(K('n3'), 30); });
+
+            // ---- ＋ 입력하기: ① 피클 AI 자동 입력 ② 직접 입력 ----
+            const sheet = document.createElement('div'); sheet.id = 'v44Sheet'; sheet.className = 'hidden'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'v44SheetTitle');
+            sheet.innerHTML = '<div class="v44bd" data-v44-close></div><div class="v44sh"><div class="v44grab"></div>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 id="v44SheetTitle">어떻게 입력할까요?</h3><button type="button" class="v44x" data-v44-close aria-label="닫기">✕</button></div>' +
+                '<div class="v44o"><p class="v44t">🤖 피클 AI로 자동 입력</p><p class="v44d">영수증 사진이나 배달앱 정산 캡처를 피클 채팅에 보내주세요!</p>' +
+                '<ol><li>아래 버튼으로 연동 프롬프트를 복사해요</li><li>피클 채팅창에 붙여넣어요 (처음 한 번만)</li><li>영수증 사진·정산 캡처를 보내면 가계부에 자동으로 적혀요</li></ol>' +
+                '<button type="button" id="v44Copy">📋 피클 연동 프롬프트 복사</button><button type="button" id="v44Guide">피클이 처음이에요 · 설치·연결 방법 보기</button></div>' +
+                '<button type="button" class="v44o" id="v44Manual"><span class="v44t">✍️ 내가 직접 입력하기</span><i aria-hidden="true">›</i><span class="v44d">수입/매출 · 고정비 · 변동비를 직접 적어요</span></button></div>';
+            document.body.appendChild(sheet);
+            let closeTimer = null, copyTimer = null;
+            function openSheet() { clearTimeout(closeTimer); sheet.classList.remove('hidden'); void sheet.offsetWidth; sheet.classList.add('on'); }
+            function closeSheet(now) { sheet.classList.remove('on'); clearTimeout(closeTimer); if (now) sheet.classList.add('hidden'); else closeTimer = setTimeout(() => sheet.classList.add('hidden'), 350); }
+            dash.querySelector('#v44Add').addEventListener('click', openSheet);
+            sheet.addEventListener('click', async e => { const t = e.target.closest ? e.target.closest('[data-v44-close],#v44Copy,#v44Guide,#v44Manual') : null; if (!t) return;
+                if (t.id === 'v44Copy') { // soloPickle.js 프롬프트를 쓰는 기존 복사 기능 그대로
+                    let ok = false; try { ok = await copyPickleStart(); } catch (err) {}
+                    if (!t.dataset.label) t.dataset.label = '📋 피클 연동 프롬프트 복사';
+                    t.textContent = ok ? '✅ 복사 완료! 피클 채팅창에 붙여넣으세요' : '복사가 안 됐어요. 미리보기를 열어 길게 눌러 복사해 주세요';
+                    clearTimeout(copyTimer); copyTimer = setTimeout(() => { t.textContent = t.dataset.label; }, 2500);
+                    if (!ok) { closeSheet(true); openPickleGuideModal(); }
+                    return; }
+                if (t.id === 'v44Guide') { closeSheet(true); openPickleGuideModal(); return; }
+                if (t.id === 'v44Manual') { closeSheet(true); const b = document.querySelector('#v30Quick button[data-v30-tab]'); if (b) b.click(); return; } // 기존 '적기' 화면(수입/매출·고정비·변동비 탭)으로 미끄러져 들어간다
+                closeSheet(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.classList.contains('hidden')) closeSheet(); });
+            window.addEventListener('popstate', () => { if (!sheet.classList.contains('hidden')) closeSheet(true); });
+            render();
+        })();
+        /* ==== V44_DASH_END ==== */
     </script>
 </body>
 </html>
