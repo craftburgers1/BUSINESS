@@ -1093,7 +1093,8 @@
             <p class="text-[10px] text-slate-300">© 용돈냥이. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v45 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v46 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v46 — 게시판에서 뒤로 버튼을 누르면 한 단계씩 뒤로, 앱을 끌 때 종료 확인</p>
                 <p class="mt-1 leading-relaxed break-keep">v45 — 앱에 AI 에이전트 지침 내장, ＋ 입력하기 3버튼(피클 처음 이용·바로가기·직접 입력), 게시판 사진 크게 보기</p>
                 <p class="mt-1 leading-relaxed break-keep">v44 — 계기판 첫 화면(총매출·이익률 큰 숫자), ＋ 입력하기(피클 AI 자동 입력 / 직접 입력), 아이폰처럼 미끄러지는 화면 전환</p>
             </details>
@@ -4757,7 +4758,7 @@
             function open(v, title, fn) { slide('push', () => { const was = main.dataset.v30View; setView(v, title); try { if (fn) fn(); } catch (e) {}
                 try { if (was === 'home') history.pushState({ v30: v }, ''); else history.replaceState({ v30: v }, ''); } catch (e) {} queue(); }); }
             function goHome(fromPop, ev) { if (main.dataset.v30View === 'home') return; if (!fromPop) { try { if (history.state && history.state.v30) { history.back(); return; } } catch (e) {} } slide('pop', () => { setView('home'); queue(); }, ev); }
-            window.addEventListener('popstate', e => goHome(true, e));
+            window.addEventListener('popstate', e => { if (history.state && history.state.v30 && history.state.v30 === main.dataset.v30View) return; goHome(true, e); }); // v46: 지금 화면 위에 열린 것(게시판)만 닫힌 뒤로가기는 화면을 그대로 둔다
             const call = (name, a) => { try { if (typeof window[name] === 'function') window[name](a); } catch (e) {} };
             main.addEventListener('click', e => { const b = e.target.closest ? e.target.closest('button[data-v30-go],button[data-v30-tab]') : null; if (!b) return;
                 if (b.dataset.v30Tab) { const t = b.dataset.v30Tab; return open('entry', b.textContent.replace(/[＋－]/g, '').replace(/\s+/g, ' ').trim(), () => call('switchTab', t)); }
@@ -5208,10 +5209,32 @@
                 if (t.id === 'v44Manual') { closeSheet(true); const b = document.querySelector('#v30Quick button[data-v30-tab]'); if (b) b.click(); return; } // 기존 '적기' 화면(수입/매출·고정비·변동비 탭)으로 미끄러져 들어간다
                 closeSheet(); });
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.classList.contains('hidden')) closeSheet(); });
-            window.addEventListener('popstate', () => { if (!sheet.classList.contains('hidden')) closeSheet(true); });
+            window.addEventListener('popstate', () => { if (!sheet.classList.contains('hidden')) { closeSheet(true); window.__v46SheetClosed = true; } }); // v46: 이 뒤로가기는 입력 창을 닫는 데 썼다고 알려 준다(종료 질문 안 함)
             render();
         })();
         /* ==== V44_DASH_END ==== */
+        /* ==== V46_EXIT_BEGIN: 📱 첫 화면에서 뒤로 버튼 = "종료하시겠습니까?" (휴대폰·홈 화면 앱에서만. PC 브라우저의 뒤로가기는 그대로) ====
+           방법: 첫 터치 때 방문 기록에 한 칸(v46)을 쌓아 둔다. 뒤로 버튼으로 그 칸이 빠지면(= 더 뒤로 가면 앱이 꺼지는 자리) 물어본다.
+           웹 앱은 스스로 꺼질 수 없는 기기가 있어서, 「확인」 뒤에도 화면이 남아 있으면 "한 번 더 누르면 종료" 안내를 띄운다. */
+        (function () {
+            let standalone = false; try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+            if (!standalone && !/Android/i.test(navigator.userAgent || '')) return;
+            const tr = s => (window.soloI18n ? soloI18n.t(s) : s);
+            const arm = () => { try { if (history.state == null) history.pushState({ v46: 1 }, ''); } catch (e) {} };
+            ['click', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, arm, true)); // 사용자가 화면을 만진 뒤에 쌓아야 브라우저가 건너뛰지 않는다
+            window.addEventListener('popstate', e => {
+                const sheetClosed = window.__v46SheetClosed; window.__v46SheetClosed = false;
+                if (e.state != null) return; // 아직 앱 안의 화면
+                if (sheetClosed || (window.soloBoard && soloBoard.isOpen())) return; // 입력 창·게시판이 닫히는 뒤로가기(다음 터치 때 다시 지킨다)
+                setTimeout(() => {
+                    if (history.state != null) return;
+                    if (!window.confirm(tr('용돈냥이를 종료하시겠습니까?'))) return; // 취소: 그대로 머문다
+                    try { history.back(); } catch (er) {} try { window.close(); } catch (er) {}
+                    setTimeout(() => { if (!document.hidden) try { showDemoToast(tr('뒤로 버튼을 한 번 더 누르면 종료돼요')); } catch (er) {} }, 500);
+                }, 0);
+            });
+        })();
+        /* ==== V46_EXIT_END ==== */
     </script>
 </body>
 </html>
