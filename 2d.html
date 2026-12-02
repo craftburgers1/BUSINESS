@@ -34,7 +34,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getDocsFromCache, terminate, clearIndexedDbPersistence, collection, doc, setDoc, getDocs, deleteDoc, query, where, getDoc, runTransaction, onSnapshot, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getDocsFromCache, Timestamp, terminate, clearIndexedDbPersistence, collection, doc, setDoc, getDocs, deleteDoc, query, where, getDoc, runTransaction, onSnapshot, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAemJzk3V5hKH0cb0jP_XxtVRaYOZzL848",
@@ -57,16 +57,29 @@
         window.firebaseAuth = auth;
         window.firebaseDb = db;
         window.googleProvider = provider;
+        // v30.1: 장부를 저장할 때 서버 시각(updatedAt)을 붙이고, 지울 때 '지운 기록'(…_deleted)을 남김 → 다른 기기는 바뀐 것만 받아오면 됨(읽기 비용 절약)
+        const V31_LEDGER = /^(users\/[^/]+\/(?:ledger|pocket_ledger))\/([^/]+)$/;
+        const v31SetDoc = function (ref, data, opts) {
+            const m = ref && typeof ref.path === 'string' && V31_LEDGER.exec(ref.path);
+            if (m && data && typeof data === 'object' && !Array.isArray(data)) data = Object.assign({}, data, { updatedAt: serverTimestamp() });
+            return opts === undefined ? setDoc(ref, data) : setDoc(ref, data, opts);
+        };
+        const v31DeleteDoc = async function (ref) {
+            const r = await deleteDoc(ref);
+            const m = ref && typeof ref.path === 'string' && V31_LEDGER.exec(ref.path);
+            if (m) { try { await setDoc(doc(db, m[1] + '_deleted', m[2]), { deletedAt: serverTimestamp() }); } catch (e) { console.warn('[v30.1] 지운 기록 남기기 실패', e); } }
+            return r;
+        };
         window.signInWithPopup = signInWithPopup;
         window.signOut = signOut;
         window.onAuthStateChanged = onAuthStateChanged;
-        window.setDoc = setDoc;
+        window.setDoc = v31SetDoc; // v30.1
         window.doc = doc;
         window.collection = collection;
-        window.getDocs = getDocs; window.getDocsFromCache = getDocsFromCache;
+        window.getDocs = getDocs; window.getDocsFromCache = getDocsFromCache; window.Timestamp = Timestamp;
         window.__v30ClearCache = async () => { try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) { console.warn('[v30] 기기 사본 지우기 실패', e); } }; // v30: 로그아웃 때 이 기기 사본만 지움(서버 원본은 그대로)
-        window.deleteDoc = deleteDoc;
-        window.__soloRawDeleteDoc = deleteDoc; // v28.1: 삭제 원본(지갑 되돌리기용 wrapper 가 이것만 부른다)
+        window.deleteDoc = v31DeleteDoc; // v30.1
+        window.__soloRawDeleteDoc = v31DeleteDoc; // v28.1: 삭제 원본(지갑 되돌리기용 wrapper 가 이것만 부른다)
         window.query = query;
         window.where = where;
         window.getDoc = getDoc; window.runTransaction = runTransaction; window.onSnapshot = onSnapshot; window.serverTimestamp = serverTimestamp; window.orderBy = orderBy; window.limit = limit; // v28 지갑
@@ -1469,6 +1482,7 @@
             if (confirm('로그아웃 하시겠습니까?')) {
                 await window.signOut(window.firebaseAuth);
                 if (window.__v30ClearCache) await window.__v30ClearCache(); // v30: 공용 컴퓨터에 내역이 남지 않게
+                try { Object.keys(localStorage).filter(k => k.indexOf('v31sync:') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
                 location.reload();
             }
         }
@@ -1478,10 +1492,10 @@
             const uid = currentUser.uid;
             const settingsRef = window.collection(window.firebaseDb, "users", uid, "settings");
             const ledgerRef = window.collection(window.firebaseDb, "users", uid, "ledger");
-            // v30: 서버 요청을 먼저 보내 두고, 이 기기에 사본이 있으면 바로 그린 뒤 서버 최신본으로 다시 그림
+            // v30: 설정은 서버에 먼저 요청해 두고, 이 기기에 사본이 있으면 바로 그림(원본은 항상 서버)
             const cfgReq = window.getDocs(settingsRef);
-            const ledgerReq = window.getDocs(ledgerRef);
-            cfgReq.catch(() => {}); ledgerReq.catch(() => {});
+            cfgReq.catch(() => {});
+            const clean = d => { const x = d.data(); delete x.updatedAt; return x; };
             let shownFromCache = false, cachedCfg = '';
             if (window.getDocsFromCache) {
                 try {
@@ -1490,7 +1504,7 @@
                     if (cfg && l.size > 0 && currentUser && currentUser.uid === uid) {
                         storeConfig = cfg.data(); cachedCfg = JSON.stringify(storeConfig);
                         applyStoreConfigUI();
-                        dbData = l.docs.map(d => d.data());
+                        dbData = l.docs.map(clean);
                         switchTab('sales');
                         renderDashboard();
                         shownFromCache = true;
@@ -1514,13 +1528,36 @@
                 applyStoreConfigUI();
             }
 
-            const ledgerSnap = await ledgerReq;
+            // v30.1: 장부는 '바뀐 것만' 서버에서 받고 나머지는 이 기기 사본을 씀. 처음 쓰는 기기이거나 7일이 지나면 전체를 다시 받아 맞춤
+            const SYNC_KEY = 'v31sync:' + ledgerRef.path, WEEK = 7 * 864e5, now = Date.now();
+            const ms = v => (v && typeof v.toMillis === 'function') ? v.toMillis() : 0;
+            let st = null; try { st = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) {}
+            let rows = null;
+            if (shownFromCache && st && now - st.f < WEEK && window.Timestamp && window.query && window.where && window.getDoc) {
+                try {
+                    const ch = await window.getDocs(window.query(ledgerRef, window.where('updatedAt', '>', window.Timestamp.fromMillis(st.u))));
+                    ch.forEach(d => { st.u = Math.max(st.u, ms(d.data().updatedAt)); });
+                    try {
+                        const delCol = window.collection(window.firebaseDb, ledgerRef.path + '_deleted');
+                        const gone = await window.getDocs(window.query(delCol, window.where('deletedAt', '>', window.Timestamp.fromMillis(st.d))));
+                        for (const g of gone.docs) {
+                            st.d = Math.max(st.d, ms(g.data().deletedAt));
+                            try { await window.getDoc(window.doc(window.firebaseDb, ledgerRef.path, g.id)); } catch (e) {} // 서버에 없으면 기기 사본에서도 빠짐
+                        }
+                    } catch (e) { console.warn('[v30.1] 지운 기록 읽기 실패(7일 전체 맞춤 때 반영)', e); }
+                    rows = (await window.getDocsFromCache(ledgerRef)).docs.map(clean);
+                } catch (e) { console.warn('[v30.1] 바뀐 내역 받기 실패, 기기 사본으로 표시', e); return; }
+            } else {
+                let snap;
+                try { snap = await window.getDocs(ledgerRef); }
+                catch (e) { if (shownFromCache) { console.warn('[v30.1] 서버 읽기 실패, 기기 사본으로 표시', e); return; } throw e; }
+                let u = 0; snap.forEach(d => { u = Math.max(u, ms(d.data().updatedAt)); });
+                st = { u: u, d: now - 864e5, f: now };
+                rows = snap.docs.map(clean);
+            }
             if (!currentUser || currentUser.uid !== uid) return;
-            dbData = [];
-            ledgerSnap.forEach(docSnap => {
-                dbData.push(docSnap.data());
-            });
-
+            try { localStorage.setItem(SYNC_KEY, JSON.stringify(st)); } catch (e) {}
+            dbData = rows;
             if (!shownFromCache) switchTab('sales');
             renderDashboard();
         }
