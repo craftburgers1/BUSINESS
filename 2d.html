@@ -34,7 +34,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, query, where, getDoc, runTransaction, onSnapshot, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getDocsFromCache, terminate, clearIndexedDbPersistence, collection, doc, setDoc, getDocs, deleteDoc, query, where, getDoc, runTransaction, onSnapshot, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAemJzk3V5hKH0cb0jP_XxtVRaYOZzL848",
@@ -48,7 +48,10 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        // v30: 기기(휴대폰·컴퓨터 브라우저)에 사본을 저장해 빨리 열기. 원본은 항상 서버(Firestore)에 있음. 저장이 안 되는 브라우저는 예전처럼 서버만 사용
+        let db;
+        try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+        catch (e) { console.warn('[v30] 기기 저장 사용 불가, 서버만 사용', e); db = getFirestore(app); }
         const provider = new GoogleAuthProvider();
 
         window.firebaseAuth = auth;
@@ -60,7 +63,8 @@
         window.setDoc = setDoc;
         window.doc = doc;
         window.collection = collection;
-        window.getDocs = getDocs;
+        window.getDocs = getDocs; window.getDocsFromCache = getDocsFromCache;
+        window.__v30ClearCache = async () => { try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) { console.warn('[v30] 기기 사본 지우기 실패', e); } }; // v30: 로그아웃 때 이 기기 사본만 지움(서버 원본은 그대로)
         window.deleteDoc = deleteDoc;
         window.__soloRawDeleteDoc = deleteDoc; // v28.1: 삭제 원본(지갑 되돌리기용 wrapper 가 이것만 부른다)
         window.query = query;
@@ -1464,14 +1468,38 @@
         async function handleLogout() {
             if (confirm('로그아웃 하시겠습니까?')) {
                 await window.signOut(window.firebaseAuth);
+                if (window.__v30ClearCache) await window.__v30ClearCache(); // v30: 공용 컴퓨터에 내역이 남지 않게
                 location.reload();
             }
         }
 
         async function loadUserDataFromCloud() {
             if (!currentUser) return;
+            const uid = currentUser.uid;
+            const settingsRef = window.collection(window.firebaseDb, "users", uid, "settings");
+            const ledgerRef = window.collection(window.firebaseDb, "users", uid, "ledger");
+            // v30: 서버 요청을 먼저 보내 두고, 이 기기에 사본이 있으면 바로 그린 뒤 서버 최신본으로 다시 그림
+            const cfgReq = window.getDocs(settingsRef);
+            const ledgerReq = window.getDocs(ledgerRef);
+            cfgReq.catch(() => {}); ledgerReq.catch(() => {});
+            let shownFromCache = false, cachedCfg = '';
+            if (window.getDocsFromCache) {
+                try {
+                    const [c, l] = await Promise.all([window.getDocsFromCache(settingsRef), window.getDocsFromCache(ledgerRef)]);
+                    const cfg = c.docs.find(d => d.id === 'config');
+                    if (cfg && l.size > 0 && currentUser && currentUser.uid === uid) {
+                        storeConfig = cfg.data(); cachedCfg = JSON.stringify(storeConfig);
+                        applyStoreConfigUI();
+                        dbData = l.docs.map(d => d.data());
+                        switchTab('sales');
+                        renderDashboard();
+                        shownFromCache = true;
+                    }
+                } catch (e) { /* 이 기기에 사본 없음 → 서버 결과를 기다림 */ }
+            }
 
-            const configSnap = await window.getDocs(window.collection(window.firebaseDb, "users", currentUser.uid, "settings"));
+            const configSnap = await cfgReq;
+            if (!currentUser || currentUser.uid !== uid) return;
             let foundConfig = false;
             configSnap.forEach(docSnap => {
                 if (docSnap.id === 'config') {
@@ -1482,18 +1510,18 @@
 
             if (!foundConfig) {
                 openWizardModal();
-            } else {
+            } else if (!shownFromCache || JSON.stringify(storeConfig) !== cachedCfg) {
                 applyStoreConfigUI();
             }
 
-            const ledgerRef = window.collection(window.firebaseDb, "users", currentUser.uid, "ledger");
-            const ledgerSnap = await window.getDocs(ledgerRef);
+            const ledgerSnap = await ledgerReq;
+            if (!currentUser || currentUser.uid !== uid) return;
             dbData = [];
             ledgerSnap.forEach(docSnap => {
                 dbData.push(docSnap.data());
             });
 
-            switchTab('sales');
+            if (!shownFromCache) switchTab('sales');
             renderDashboard();
         }
 
