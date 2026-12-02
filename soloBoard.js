@@ -1,4 +1,4 @@
-/* soloBoard.js (v42) — 💬 사장님 커뮤니티 게시판 (2D·3D 공용, 자체 화면)
+/* soloBoard.js (v45) — 💬 사장님 커뮤니티 게시판 (2D·3D 공용, 자체 화면)
    저장 위치: 기존 community_board 그대로. Firestore 규칙이 글 하나에 7개 칸(id·uid·author·content·isPrivate·createdAt·dateStr)만
    허용하고 수정을 막고 있어서, 새 기능은 전부 content 앞머리로 구분한다(오락실 랭킹 'ARCADE|…' 과 같은 방식).
      글      : 'BBS2|분류|업종|지역|사진수\n제목\n본문'      (앞머리 없는 예전 글은 그대로 '자유' 글로 보임)
@@ -6,7 +6,8 @@
      좋아요  : 'LIKE|글id'            (취소 = 내 좋아요 글 삭제)
      신고    : 'REPORT|글id|사유'      (비공개 글 → 작성자와 관리자만 읽음)
    사진만 새 컬렉션 board_photos/{글id}_{번호} 를 쓴다(줄인 JPEG 를 글자로 저장). 이 컬렉션은 Firestore 규칙에 한 번 추가해야 열린다
-   (docs/firestore_rules_board_photos.txt). 규칙이 없으면 사진만 실패하고 글은 그대로 올라간다. */
+   (docs/firestore_rules_board_photos.txt). 규칙이 없으면 사진만 실패하고 글은 그대로 올라간다.
+   v45: 사진 저장 실패 원인(저장소 닫힘·연결·용량)을 구분해 안내, 관리자용 '사진 저장소 상태' 카드, 글에서 사진 크게 보기 + 전체 화면 뷰어. */
 (function () {
   'use strict';
   var COL = 'community_board', PCOL = 'board_photos', PKEY = 'soloBoardProfile';
@@ -20,10 +21,11 @@
 
   var O = null, root = null, io = null;
   var S = { view: 'list', tab: 'all', chip: 'hot', q: '', searching: false, cur: null, posts: null, comments: {}, likes: {}, reports: [], err: '', busy: false,
-    draft: null, reDraft: '', photoCache: {}, sheet: null, viewer: '' };
+    draft: null, reDraft: '', photoCache: {}, sheet: null, viewer: null, store: '', storeBusy: false, rules: '' };
 
   /* ---------- 작은 도구 ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function tr(s) { try { return window.soloI18n ? window.soloI18n.t(s) : s; } catch (e) { return s; } } // confirm 창처럼 화면 밖 글자를 지금 언어로
   function nl(s) { return esc(s).replace(/\n/g, '<br>'); }
   function one(s) { return String(s || '').replace(/[\r\n|]+/g, ' ').trim(); }
   function me() { return O && O.user && O.user.uid ? O.user.uid : ''; }
@@ -123,7 +125,7 @@
           for (var tries = 0; tries < 6; tries++) {
             var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(h * sc));
             var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
-            for (var q = 0.8; q >= 0.5; q -= 0.1) { out = cv.toDataURL('image/jpeg', q); if (out.length <= PHOTO_LIMIT) break; }
+            for (var q = 0.82; q >= 0.5; q -= 0.1) { out = cv.toDataURL('image/jpeg', q); if (out.length <= PHOTO_LIMIT) break; } // 화질 우선: 0.82 → 0.72 → 0.62 → 0.52, 그래도 크면 크기를 줄인다
             if (out.length <= PHOTO_LIMIT) break; sc *= 0.75;
           }
           URL.revokeObjectURL(url); if (!out || out.length > PHOTO_LIMIT || out.indexOf('data:image/jpeg') !== 0) rej(new Error('big')); else res(out);
@@ -132,6 +134,45 @@
       im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('load')); };
       im.src = url;
     });
+  }
+
+  // 사진 저장 실패 원인: closed(규칙 미게시 = 저장소 닫힘) · net(연결) · big(용량) · auth(로그인 풀림) · etc
+  function photoErrKind(e) {
+    var c = String((e && (e.code || e.name)) || '').replace(/^firestore\//, '');
+    if (c === 'permission-denied') return 'closed';
+    if (c === 'unauthenticated') return 'auth';
+    if (c === 'unavailable' || c === 'deadline-exceeded' || c === 'cancelled' || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 'net';
+    if (c === 'invalid-argument' || c === 'resource-exhausted' || c === 'out-of-range') return 'big';
+    return 'etc';
+  }
+  var PHOTO_ERR = { closed: '게시판 사진 저장소가 아직 열리지 않았어요(관리자 설정 1회 필요).', net: '인터넷 연결이 불안정해서 사진을 올리지 못했어요.', big: '사진 용량이 커서 저장하지 못했어요.', auth: '로그인이 풀려서 사진을 올리지 못했어요.', etc: '사진을 올리지 못했어요.' };
+  var SHRINK_ERR = { type: '사진 파일만 올릴 수 있어요', load: '이 사진 형식은 열 수 없어요 (JPG·PNG로 바꿔서 올려 주세요)', big: '사진이 너무 커서 줄일 수 없어요' };
+
+  /* ---------- 관리자: 게시판 사진 저장소 상태 ---------- */
+  // 읽기 → (열려 있으면) 아주 작은 시험 사진 1장을 썼다가 바로 지워서 쓰기까지 확인한다. 관리자 계정에서만 부른다.
+  function checkStore() {
+    if (S.storeBusy || !O.isAdmin || !me()) return; S.storeBusy = true; S.store = ''; render();
+    var probe = O.fs.doc(O.db, PCOL, 'probe_' + me() + '_0');
+    O.fs.getDoc(probe).then(function (d) { // 지난번 시험 사진이 남아 있으면 먼저 지운다(규칙이 수정을 막고 있어 덮어쓸 수 없다)
+      return (d && d.exists && d.exists() ? O.fs.deleteDoc(probe) : Promise.resolve()).catch(function () {});
+    }).then(function () {
+      return O.fs.setDoc(probe, { uid: me(), postId: 'probe', idx: 0, data: 'data:image/jpeg;base64,', createdAt: Date.now() }).then(function () { S.store = 'open'; return O.fs.deleteDoc(probe).catch(function () {}); }, function (e) { S.store = photoErrKind(e) === 'closed' ? 'readonly' : 'error'; });
+    }, function (e) { S.store = photoErrKind(e) === 'closed' ? 'closed' : 'error'; })
+      .then(function () { S.storeBusy = false; render(); });
+  }
+  function copyRules() {
+    var done = function (t) { S.rules = t; var ok = function () { toast('규칙 블록을 복사했어요. Firebase 콘솔 규칙에 붙여넣고 [게시]를 눌러 주세요'); render(); }, no = function () { toast('복사가 안 됐어요. 아래 글상자를 길게 눌러 복사해 주세요', true); render(); };
+      try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, no); else no(); } catch (e) { no(); } };
+    if (S.rules) { done(S.rules); return; }
+    fetch('docs/firestore_rules_board_photos.txt', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); }).then(done).catch(function () { toast('규칙 파일을 불러오지 못했어요 (docs/firestore_rules_board_photos.txt)', true); });
+  }
+  function adminCard() {
+    var st = S.storeBusy ? '확인하는 중…' : S.store === 'open' ? '✅ 열림 (사진 올리기 가능)' : S.store === 'closed' ? '⛔ 닫힘 (규칙 게시 필요)' : S.store === 'readonly' ? '⛔ 읽기만 열림 · 쓰기 닫힘 (규칙 다시 게시 필요)' : S.store === 'error' ? '⚠️ 확인하지 못했어요 (연결을 확인해 주세요)' : '아직 확인하지 않았어요';
+    return '<section class="sb-card flat sb-adm"><b>🛠 게시판 사진 저장소 상태</b><p class="sb-admst" role="status">' + st + '</p>' +
+      '<div class="sb-rowbtn"><button type="button" class="sb-line" data-act="stchk"' + (S.storeBusy ? ' disabled' : '') + '>연결 확인</button><button type="button" class="sb-line" data-act="stcopy">규칙 블록 복사</button></div>' +
+      '<p class="sb-hint">Firebase 콘솔 → alluser-77808 → Firestore Database → 규칙에 붙여넣고 [게시]. 한 번만 하면 끝나요.</p>' +
+      (S.rules ? '<textarea class="sb-in sb-rules" readonly data-i18n-skip aria-label="Firestore 규칙 블록">' + esc(S.rules) + '</textarea>' : '') +
+      '<a class="sb-txtbtn" href="ai-agent.txt" target="_blank" rel="noopener noreferrer">🤖 AI 지침 보기</a></section>';
   }
 
   /* ---------- 쓰기 · 지우기 ---------- */
@@ -154,7 +195,8 @@
         .catch(function (e) {
           try { console.error('soloBoard photo', e); } catch (_) {}
           for (var i = 0; i < done; i++) O.fs.deleteDoc(photoDoc(id, i)).catch(function () {});
-          if (!window.confirm('사진을 올리지 못했어요. (사진 저장소가 아직 열리지 않았거나 연결이 불안정해요)\n\n사진 없이 글만 올릴까요?')) throw new Error('cancel');
+          var kind = photoErrKind(e); if (kind === 'closed') S.store = 'closed'; // 원인을 구분해서 정확히 알려 준다. 사진이 실패해도 글은 올릴 수 있다
+          if (!window.confirm(tr(PHOTO_ERR[kind]) + '\n\n' + tr('사진 없이 글만 올릴까요?'))) throw new Error('cancel');
           return 0;
         });
     }
@@ -210,6 +252,7 @@
     h += '<div class="sb-tabs" role="tablist">' + [['all', '전체'], ['ind', '내 업종'], ['reg', '내 지역'], ['mine', '내 글']].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     h += '<div class="sb-chips">' + [['hot', '추천'], ['new', '최신']].concat(CATS).map(function (c) { return '<button type="button" class="sb-chip" aria-pressed="' + (S.chip === c[0]) + '" data-act="chip" data-v="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
       (O.isAdmin ? '<button type="button" class="sb-chip" aria-pressed="' + (S.chip === 'report') + '" data-act="chip" data-v="report">🚨 신고 ' + S.reports.length + '</button>' : '') + '</div>';
+    if (O.isAdmin) h += adminCard();
     if (S.posts === null) return h + '<p class="sb-empty">불러오는 중…</p>';
     if (S.err) return h + '<p class="sb-empty">' + esc(S.err) + '</p><button type="button" class="sb-line" data-act="reload">다시 불러오기</button>';
     if (S.chip === 'report' && O.isAdmin) {
@@ -254,6 +297,7 @@
     h += '<textarea id="sbBody" class="sb-in" rows="8" maxlength="900" placeholder="' + (d.cat === 'ask' ? '앱에서 불편한 점, 있었으면 하는 기능을 자유롭게 적어 주세요.' : d.cat === 'log' ? '오늘 장사는 어땠나요? 잘된 점, 힘들었던 점을 편하게 남겨 보세요.' : '사장님들과 나누고 싶은 이야기를 적어 주세요.') + '" aria-label="내용">' + esc(d.body) + '</textarea>';
     h += '<div class="sb-photos">' + d.photos.map(function (u, i) { return '<div class="sb-pv"><img src="' + u + '" alt="첨부할 사진 ' + (i + 1) + '"><button type="button" data-act="prm" data-i="' + i + '" aria-label="사진 빼기">✕</button></div>'; }).join('') +
       (d.photos.length < MAX_PHOTO && !d.priv ? '<label class="sb-add"><input id="sbFile" type="file" accept="image/*" multiple hidden><span>📷</span><em>사진 ' + d.photos.length + '/' + MAX_PHOTO + '</em></label>' : '') + '</div>';
+    if (!d.priv) h += '<p class="sb-hint">📷 사진은 3장까지 올릴 수 있어요. 올린 사진은 글에서 크게 보여요.</p>' + (S.store === 'closed' ? '<p class="sb-hint warn">⚠️ 게시판 사진 저장소가 아직 열리지 않아, 지금은 사진이 저장되지 않을 수 있어요.</p>' : '');
     h += '<label class="sb-check"><input id="sbPriv" type="checkbox"' + (d.priv ? ' checked' : '') + '><span>🔒 운영자에게만 보이기 <small>(건의·문의용 · 사진은 못 올려요)</small></span></label>';
     h += '<div class="sb-who"><span>닉네임 <b>' + esc(pr.nick) + '</b>' + (pr.ind ? ' · ' + esc(pr.ind) : '') + (pr.reg ? ' · ' + esc(pr.reg) : '') + '</span><button type="button" class="sb-txtbtn" data-act="profile">바꾸기</button></div>';
     h += '<p class="sb-rule">손님·직원의 얼굴, 실명, 연락처, 차량번호가 보이는 글과 사진은 올리지 말아 주세요. 다른 사람을 비방하거나 광고하는 글은 신고되면 삭제될 수 있어요.</p>';
@@ -282,12 +326,15 @@
     if (S.view === 'list') h += '<button type="button" class="sb-fab" data-act="write">✏️ 글쓰기</button>';
     if (S.view === 'post' && findPost(S.cur) && !findPost(S.cur).priv) h += '<div class="sb-rebar"><textarea id="sbRe" rows="1" maxlength="300" placeholder="' + (me() ? '따뜻한 댓글을 남겨 주세요' : '로그인하면 댓글을 남길 수 있어요') + '" aria-label="댓글 쓰기"></textarea><button type="button" class="sb-done" data-act="resend">등록</button></div>';
     if (S.sheet === 'report') h += '<div class="sb-sheet" data-act="sheetx"><div class="sb-sheetin"><b>신고하는 이유를 골라 주세요</b>' + REPORT_REASONS.map(function (r) { return '<button type="button" class="sb-line wide" data-act="rsend" data-v="' + r + '">' + r + '</button>'; }).join('') + '<button type="button" class="sb-txtbtn" data-act="sheetx">취소</button></div></div>';
-    if (S.viewer) h += '<div class="sb-viewer" data-act="zoomx"><img src="' + S.viewer + '" alt="첨부 사진 크게 보기"></div>';
+    if (S.viewer) h += '<div class="sb-viewer" data-act="zoomx" tabindex="-1">' + (S.viewer.src ? '<img src="' + S.viewer.src + '" alt="첨부 사진 크게 보기">' : '<p class="sb-vmsg">' + (S.viewer.src === '' ? '사진을 불러오지 못했어요' : '불러오는 중…') + '</p>') +
+      '<button type="button" class="sb-vx" data-act="zoomx" aria-label="닫기">×</button>' +
+      (S.viewer.n > 1 ? '<span class="sb-vcnt" data-i18n-skip>' + (S.viewer.i + 1) + '/' + S.viewer.n + '</span><button type="button" class="sb-vnav prev" data-act="vprev" aria-label="이전 사진">‹</button><button type="button" class="sb-vnav next" data-act="vnext" aria-label="다음 사진">›</button>' : '') + '</div>';
     wrap.innerHTML = h;
     var nb = root.querySelector('.sb-body'); if (nb) nb.scrollTop = top; render.last = S.view;
     var re = root.querySelector('#sbRe'); if (re && S.reDraft) re.value = S.reDraft;
     if (act === 'sbQ') { var q = root.querySelector('#sbQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} } }
     hydratePhotos();
+    if (S.viewer) { var vx = root.querySelector('.sb-vx'); if (vx) try { vx.focus({ preventScroll: true }); } catch (e) {} } // 키보드(Esc · ← →)가 뷰어에 닿게
   }
 
   /* ---------- 이벤트 ---------- */
@@ -328,23 +375,35 @@
       case 'rsend': p = findPost(S.cur); if (p) report(p, b.dataset.v); return;
       case 'rdel': del(b.dataset.id).then(function () { S.reports = S.reports.filter(function (r) { return r.id !== b.dataset.id; }); render(); }).catch(function () { toast('지우지 못했어요', true); }); return;
       case 'sheetx': S.sheet = null; break;
-      case 'zoom': var im = b.querySelector('img'); if (!im) return; S.viewer = im.src; break;
-      case 'zoomx': S.viewer = ''; break;
+      case 'zoom': p = findPost(b.dataset.pid); if (!b.querySelector('img')) return; showPhoto(b.dataset.pid, +b.dataset.i, p ? p.photos : 1); return;
+      case 'zoomx': if (e.target.tagName === 'IMG') return; S.viewer = null; break; // 사진 자체를 눌러서는 닫히지 않는다(바깥·×·Esc)
+      case 'vprev': stepPhoto(-1); return;
+      case 'vnext': stepPhoto(1); return;
+      case 'stchk': checkStore(); return;
+      case 'stcopy': copyRules(); return;
       default: return;
     }
     render();
   }
+  // 전체 화면 뷰어: 여러 장이면 좌우로 넘긴다(스와이프 · ‹ › · 방향키)
+  function showPhoto(pid, i, n) { S.viewer = { pid: pid, i: i, n: Math.max(1, n), src: null }; var v = S.viewer; render(); getPhoto(pid, i).then(function (u) { if (S.viewer === v) { v.src = u || ''; render(); } }); }
+  function stepPhoto(d) { var v = S.viewer; if (!v || v.n < 2) return; showPhoto(v.pid, (v.i + d + v.n) % v.n, v.n); }
+  var sw = null;
+  function onTouchStart(e) { sw = S.viewer && e.touches && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }
+  function onTouchEnd(e) { if (!sw || !S.viewer) { sw = null; return; } var t = e.changedTouches && e.changedTouches[0]; if (!t) { sw = null; return; } var dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) stepPhoto(dx < 0 ? 1 : -1); }
   function onInput(e) { if (e.target.id === 'sbRe') { S.reDraft = e.target.value; return; } if (e.target.id === 'sbQ') { S.q = e.target.value; clearTimeout(onInput.t); onInput.t = setTimeout(render, 250); } }
   function onChange(e) {
     if (e.target.id === 'sbPriv') { keepDraft(); if (S.draft.priv) S.draft.photos = []; render(); return; }
     if (e.target.id !== 'sbFile') return;
-    keepDraft(); var files = Array.prototype.slice.call(e.target.files || [], 0, MAX_PHOTO - S.draft.photos.length); if (!files.length) return;
+    keepDraft(); var picked = (e.target.files || []).length, room = MAX_PHOTO - S.draft.photos.length, files = Array.prototype.slice.call(e.target.files || [], 0, room); if (!files.length) return;
+    var failMsg = picked > room ? '사진은 3장까지 올릴 수 있어요' : '';
     toast('사진을 줄이는 중…');
-    files.reduce(function (chain, f) { return chain.then(function () { return shrink(f).then(function (u) { if (S.draft && S.draft.photos.length < MAX_PHOTO) S.draft.photos.push(u); }).catch(function () { toast('이 사진은 올릴 수 없어요 (사진 파일만 가능)', true); }); }); }, Promise.resolve()).then(function () { keepDraft(); render(); });
+    files.reduce(function (chain, f) { return chain.then(function () { return shrink(f).then(function (u) { if (S.draft && S.draft.photos.length < MAX_PHOTO) S.draft.photos.push(u); }).catch(function (er) { failMsg = SHRINK_ERR[er && er.message] || '이 사진은 올릴 수 없어요 (사진 파일만 가능)'; }); }); }, Promise.resolve()).then(function () { keepDraft(); render(); if (failMsg) toast(failMsg, true); });
   }
   function onKey(e) {
     e.stopPropagation();
-    if (e.key === 'Escape') { if (S.viewer) { S.viewer = ''; render(); } else if (S.sheet) { S.sheet = null; render(); } else if (S.view === 'list') close(); return; }
+    if (S.viewer && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { stepPhoto(e.key === 'ArrowLeft' ? -1 : 1); return; }
+    if (e.key === 'Escape') { if (S.viewer) { S.viewer = null; render(); } else if (S.sheet) { S.sheet = null; render(); } else if (S.view === 'list') close(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('sb-card')) { e.preventDefault(); e.target.click(); }
   }
 
@@ -375,7 +434,9 @@
       '.sb-txt p{margin:0;font-size:13.5px;color:#4E5968;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.sb-q{font-style:normal;color:#3182F6;font-weight:800}' +
       '.sb-lock{margin:8px 0 0;color:#8B95A1;font-size:13px}' +
       '.sb-ph{background:#F2F4F6;border-radius:12px;overflow:hidden;color:#B0B8C1;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center}.sb-ph img{display:block;width:100%;height:100%;object-fit:cover}' +
-      '.sb-ph.thumb{flex:none;width:72px;height:72px}.sb-ph.thumb.none{display:none}.sb-ph.full{margin-top:10px;min-height:120px;cursor:zoom-in}.sb-ph.full img{height:auto;object-fit:contain}' +
+      '.sb-ph.thumb{flex:none;width:72px;height:72px}.sb-ph.thumb.none{display:none}' +
+      // v45: 글 안 사진은 카드 폭에 꽉 차게(좌우 여백 없이), 원본 비율, 높이는 화면의 70%까지. 여러 장이면 세로로 이어진다
+      '.sb-ph.full{margin:12px -16px 0;border-radius:0;min-height:120px;cursor:zoom-in}.sb-ph.full img{width:100%;height:auto;max-height:70vh;object-fit:contain}.sb-ph.full.none{min-height:56px;margin:12px 0 0;border-radius:12px;cursor:default}' +
       '.sb-foot{display:flex;align-items:center;gap:10px;margin-top:10px}.sb-tags{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}' +
       '.sb-cat,.sb-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;white-space:nowrap;background:#F2F4F6;color:#6B7684}.sb-tag.w{background:#E8F3FF;color:#1B64DA}.sb-tag.lock{background:#FFF3D6;color:#8A6100}' +
       '.sb-cat.c-qna{background:#E8F3FF;color:#1B64DA}.sb-cat.c-log{background:#E6F7EF;color:#0A7B4F}.sb-cat.c-info{background:#F3EEFF;color:#6541C7}.sb-cat.c-ask,.sb-cat.c-free{background:#FFF0E6;color:#B4540A}' +
@@ -395,14 +456,18 @@
       '.sb-rebar{flex:none;display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E5E8EB}.sb-rebar textarea{flex:1;border:1px solid #E5E8EB;border-radius:18px;background:#F9FAFB;padding:9px 14px;font-size:16px;font-family:inherit;line-height:1.4;resize:none;outline:none;max-height:96px}' +
       '.sb-form{padding:16px 14px}.sb-lab{margin:14px 2px 6px;font-size:13px;font-weight:800;color:#333D4B}.sb-form>.sb-lab:first-child{margin-top:0}.sb-form .sb-in+.sb-in{margin-top:8px}.sb-form textarea{resize:vertical;min-height:160px}' +
       '.sb-hint,.sb-rule{margin:6px 2px 0;font-size:12px;color:#8B95A1;line-height:1.55;word-break:keep-all}.sb-rule{margin-top:14px;padding:10px 12px;background:#fff;border-radius:12px}' +
-      '.sb-photos{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.sb-pv,.sb-add{position:relative;width:76px;height:76px;border-radius:14px;overflow:hidden;flex:none}.sb-pv img{width:100%;height:100%;object-fit:cover;display:block}' +
-      '.sb-pv button{position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:11px;line-height:1;padding:0}' +
+      '.sb-photos{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.sb-pv,.sb-add{position:relative;width:96px;height:96px;border-radius:16px;overflow:hidden;flex:none}.sb-pv img{width:100%;height:100%;object-fit:cover;display:block}' +
+      '.sb-pv button{position:absolute;top:0;right:0;width:36px;height:36px;border:0;border-radius:0 16px 0 16px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;padding:0}' +
+      '.sb-hint.warn{color:#B4540A;font-weight:700}.sb-adm{margin-bottom:4px}.sb-adm b{font-size:14px}.sb-admst{margin:6px 0 0;font-size:13px;font-weight:700;color:#333D4B}.sb-adm .sb-line{min-height:44px}.sb-adm .sb-line:disabled{color:#B0B8C1}.sb-adm .sb-txtbtn{display:inline-block;margin:8px 0 0;padding:8px 0;text-decoration:underline}.sb-rules{margin-top:8px;height:140px;font-size:11px;font-family:ui-monospace,Menlo,monospace;white-space:pre;resize:vertical}' +
       '.sb-add{border:1.5px dashed #B0B8C1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#6B7684}.sb-add span{font-size:22px;line-height:1.1}.sb-add em{font-style:normal;font-size:11px;font-weight:700}' +
       '.sb-check{display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:13px;font-weight:700;color:#333D4B;cursor:pointer}.sb-check input{width:18px;height:18px;margin:1px 0 0;accent-color:#3182F6;flex:none}.sb-check small{font-weight:500;color:#8B95A1}' +
       '.sb-who{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;background:#fff;border-radius:12px;font-size:13px;color:#4E5968}.sb-who span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb-who b{color:#191F28}' +
       '.sb-nickrow{display:flex;gap:8px}.sb-nickrow .sb-in{flex:1}.sb-nickrow .sb-line{flex:none;white-space:nowrap}' +
       '.sb-sheet{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:5}.sb-sheetin{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column}.sb-sheetin b{font-size:16px;margin-bottom:6px}.sb-sheetin .sb-txtbtn{margin:10px auto 0;padding:10px 20px;font-size:14px}' +
-      '.sb-viewer{position:absolute;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:6;cursor:zoom-out}.sb-viewer img{max-width:100%;max-height:100%;object-fit:contain}' +
+      '.sb-viewer{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:6;cursor:zoom-out;touch-action:pan-y;outline:none}.sb-viewer img{max-width:100%;max-height:100%;object-fit:contain;cursor:default}.sb-vmsg{color:#B0B8C1;font-size:13px}' +
+      '.sb-vx{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1}' +
+      '.sb-vcnt{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px}' +
+      '.sb-vnav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:30px;line-height:1}.sb-vnav.prev{left:0;border-radius:0 14px 14px 0}.sb-vnav.next{right:0;border-radius:14px 0 0 14px}' +
       '.sb-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:rgba(25,31,40,.92);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:10px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:88%;text-align:center;z-index:7}.sb-toast.on{opacity:1;transform:translateX(-50%)}';
     document.head.appendChild(s);
   }
@@ -414,11 +479,12 @@
       root = document.createElement('div'); root.id = 'soloBoard'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'sbH');
       root.innerHTML = '<div class="sb-wrap"></div><div class="sb-toast" role="status" aria-live="polite"></div>';
       root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onChange); root.addEventListener('keydown', onKey);
+      root.addEventListener('touchstart', onTouchStart, { passive: true }); root.addEventListener('touchend', onTouchEnd, { passive: true });
       // 3D 화면에서는 바닥의 시점 조작이 같이 움직이지 않게 막는다(2D에서는 영향 없음)
       ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'keyup'].forEach(function (t) { root.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
     }
     if (!root.parentNode) document.body.appendChild(root);
-    S.view = 'list'; S.cur = null; S.sheet = null; S.viewer = ''; S.q = ''; S.searching = false; S.busy = false; S.photoCache = {}; S.reDraft = ''; S.tab = 'all'; S.chip = 'hot';
+    S.view = 'list'; S.cur = null; S.sheet = null; S.viewer = null; S.q = ''; S.searching = false; S.busy = false; S.photoCache = {}; S.reDraft = ''; S.tab = 'all'; S.chip = 'hot';
     ensureNick();
     // 다른 기기에서 저장한 프로필이 있으면 가져온다(이 기기에 업종·지역이 비어 있을 때만)
     var pr = profile();
