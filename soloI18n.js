@@ -221,7 +221,7 @@
     if (l === 'ko' || DICT[l]) { if (DICT[l] && !DICT[l].__rev) { DICT[l].__rev = 1; indexRev(l); } return cb(); }
     if (loading[l]) return loading[l].push(cb);
     loading[l] = [cb];
-    var s = document.createElement('script'); s.src = base + 'soloI18n.' + l + '.js?v=48';
+    var s = document.createElement('script'); s.src = base + 'soloI18n.' + l + '.js?v=49';
     s.onload = s.onerror = function () { var q = loading[l]; loading[l] = null; if (DICT[l]) { DICT[l].__rev = 1; indexRev(l); } PAT[l] = null; q.forEach(function (f) { f(); }); };
     (document.head || document.documentElement).appendChild(s);
   }
@@ -392,7 +392,7 @@
   };
 
   // 시작: ko(+₩)면 아무것도 바꾸지 않는다. 다른 언어는 사전을 먼저 동기로 불러 첫 화면부터 번역
-  if (lang !== 'ko' && !DICT[lang] && document.readyState === 'loading') { try { document.write('<script src="' + base + 'soloI18n.' + lang + '.js?v=48"><\/script>'); } catch (e) {} }
+  if (lang !== 'ko' && !DICT[lang] && document.readyState === 'loading') { try { document.write('<script src="' + base + 'soloI18n.' + lang + '.js?v=49"><\/script>'); } catch (e) {} }
   if (!plain()) { document.documentElement.setAttribute('lang', lang); }
   function boot() { load(lang, function () { refresh(); }); mountLoop(); legacyAuthCheck(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

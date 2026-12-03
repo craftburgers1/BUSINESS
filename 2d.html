@@ -213,7 +213,7 @@
 <style>.solo-legal h3{font-size:14px;font-weight:800;color:#0f172a;margin:2px 0 8px}.solo-legal h4{font-size:12.5px;font-weight:800;color:#1e293b;margin:14px 0 4px}.solo-legal p,.solo-legal li{font-size:11.5px;line-height:1.65;color:#475569;word-break:keep-all}.solo-legal ul{margin:0;padding-left:16px;list-style:disc}.solo-legal li{margin:3px 0}</style>
 </head>
 <body>
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><b>용돈냥이</b><span>오늘의 돈, 한눈에</span><small>v48</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><b>용돈냥이</b><span>오늘의 돈, 한눈에</span><small>v49</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -1126,7 +1126,8 @@
             <p class="text-[10px] text-slate-300">© 용돈냥이. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v48 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v49 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v49 — 첫 화면 다듬기: 연·월 같은 폭, 전체 메뉴 버튼, 업종을 가게 이름 옆으로</p>
                 <p class="mt-1 leading-relaxed break-keep">v48 — 여는 화면·고양이 발자국 로고, 맨 위 앱 이름과 설정 버튼, 화면에 꽉 차는 첫 화면, 앱 버전 표시</p>
                 <p class="mt-1 leading-relaxed break-keep">v47 — 화면을 끝까지 밀면 살짝 늘어났다 돌아오는 효과</p>
                 <p class="mt-1 leading-relaxed break-keep">v46 — 게시판에서 뒤로 버튼을 누르면 한 단계씩 뒤로, 앱을 끌 때 종료 확인</p>
@@ -5156,7 +5157,13 @@
                 '#v48Gear{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border:0;border-radius:50%;background:transparent;color:#4E5968;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center}#v48Gear:active{background:#F2F4F6}' +
                 'header.ios-header [data-v48="tile"]{display:none}header.ios-header #displayStoreName{font-size:14px}' +
                 '#v44Sheet .v48row{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:0 18px;border-radius:18px;background:#F7F8FA;border:0;font:inherit;font-size:15px;font-weight:700;color:#191F28;width:100%;text-align:left}#v44Sheet .v48row i{font-style:normal;color:#B0B8C1;font-size:20px}#v44Sheet div.v48row{cursor:default}#v44Sheet .v48row em{font-style:normal;font-weight:800;color:#3182F6;font-variant-numeric:tabular-nums}' +
-                '#v44Dash #v44More{grid-column:1/-1;min-height:40px;background:transparent;color:#6B7684;font-size:13px;font-weight:700}' +
+                // v49: 전체 메뉴 버튼도 ＋ 입력하기와 같은 크기·모양(색만 연하게 해서 주 버튼과 구분)
+                '#v44Dash #v44More{grid-column:1/-1;min-height:54px;border-radius:20px;background:#E8F3FF;color:#1B64DA;font-size:clamp(13px,3.9vw,16px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}' +
+                // v49: 연·월 고르기를 같은 폭으로(휴대폰)
+                '@media (max-width:639.98px){#yearSelect,#monthSelect{flex:1 1 0;min-width:0;min-height:46px}}' +
+                // v49: 업종을 가게 이름 바로 오른쪽에(한 줄). 이름이 길면 이름이 먼저 줄어든다
+                'header.ios-header [data-v31="txt"]{display:flex!important;align-items:center;gap:6px;min-width:0;flex:1 1 auto}header.ios-header [data-v31="txt"]>div:first-child{order:1;flex:0 1 auto;min-width:0}header.ios-header #displayStoreName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+                'header.ios-header #displayIndustry{order:2;flex:0 0 auto;max-width:45%;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header.ios-header #v25Tier{order:3;flex:none;margin-left:0!important}header.ios-header #v28Chip{order:4;flex:none;margin-left:0!important}' +
                 // ＋ 입력하기 창(아래에서 올라옴)
                 '#v44Sheet{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center}#v44Sheet.hidden{display:none}' +
                 '#v44Sheet .v44bd{position:absolute;inset:0;background:rgba(15,23,42,.45);opacity:0;transition:opacity .3s}' +
@@ -5207,7 +5214,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v48'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v49'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
