@@ -2307,6 +2307,14 @@
 "용돈냥이를 종료하시겠습니까?":"Close PocketNyan?",
 "뒤로 버튼을 한 번 더 누르면 종료돼요":"Press Back once more to exit",
 "v{0} — 게시판에서 뒤로 버튼을 누르면 한 단계씩 뒤로, 앱을 끌 때 종료 확인":"v{0} — On the board, Back goes one step at a time; asks before closing the app",
-"v{0} — 화면을 끝까지 밀면 살짝 늘어났다 돌아오는 효과":"v{0} — When you push past the end of a screen, it stretches slightly and springs back"};
+"v{0} — 화면을 끝까지 밀면 살짝 늘어났다 돌아오는 효과":"v{0} — When you push past the end of a screen, it stretches slightly and springs back",
+"오늘의 돈, 한눈에":"Today's money at a glance",
+"설정":"Settings",
+"✏️ 이름·업종 바꾸기":"✏️ Change name & business type",
+"🎨 꾸미기 (테마·글꼴)":"🎨 Appearance (theme & font)",
+"👤 내정보 · 로그아웃":"👤 My info · Sign out",
+"앱 버전":"App version",
+"바꾸지 않고 닫기":"Close without changing",
+"v{0} — 여는 화면·고양이 발자국 로고, 맨 위 앱 이름과 설정 버튼, 화면에 꽉 차는 첫 화면, 앱 버전 표시":"v{0} — New opening screen and cat-paw logo, app name and Settings button at the top, home screen that fills the display, app version shown"};
 (window.soloI18nDemo = window.soloI18nDemo || {}).en = {"용돈냥이 PRO 체험 매장":"PocketNyan PRO Demo Diner","홀 매출":"Dine-in sales","배민 매출":"DoorDash sales","쿠팡이츠 매출":"Uber Eats sales","주말 홀 매출":"Weekend dine-in","배민 주문":"DoorDash orders","쿠팡이츠 주문":"Uber Eats orders","배달앱 수수료":"Delivery app fees","배달앱 광고 충전":"Delivery app ads top-up","배민·쿠팡이츠 중개·결제 수수료 약 {0}% ({1}일분)":"DoorDash/Uber Eats commission ~{0}% (day {1})","배민·쿠팡이츠 중개·결제 수수료 약 {0}% ({1}~{2}일분)":"DoorDash/Uber Eats commission ~{0}% (days {1}–{2})","가게 부담 배달비 {0}건×{1}원 ({2}일분)":"Delivery fees paid by shop, {0} orders (day {2})","가게 부담 배달비 {0}건×{1}원 ({2}~{3}일분)":"Delivery fees paid by shop, {0} orders (days {2}–{3})","{0}월 알바 급여 {1}명 (주휴 포함)":"Part-time payroll for {M0}, {1} staff","{0}월 매장 월세":"Shop rent ({M0})","{0}월 상가 관리비":"Building maintenance fee ({M0})","인터넷·포스 회선":"Internet & POS line","화재·영업배상 보험":"Fire & liability insurance","식자재 도매 (패티·번)":"Wholesale (patties & buns)","야채 도매 (양상추·토마토)":"Produce (lettuce & tomatoes)","정육 (다짐육)":"Butcher (ground beef)","치즈·소스 일괄 구매":"Cheese & sauces (bulk)","떡볶이":"Pizza slice","심부름":"Helping out at home","이번 달 용돈":"This month's allowance","공책·펜":"Notebook & pens","버스":"Bus","민지":"Mia","준호":"Jake","수아":"Sophie","하린":"Hannah","자전거 사기":"Buy a bike"};
 if (window.soloI18n && window.soloI18n._dictReady) window.soloI18n._dictReady("en");
