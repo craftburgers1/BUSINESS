@@ -213,7 +213,7 @@
 <style>.solo-legal h3{font-size:14px;font-weight:800;color:#0f172a;margin:2px 0 8px}.solo-legal h4{font-size:12.5px;font-weight:800;color:#1e293b;margin:14px 0 4px}.solo-legal p,.solo-legal li{font-size:11.5px;line-height:1.65;color:#475569;word-break:keep-all}.solo-legal ul{margin:0;padding-left:16px;list-style:disc}.solo-legal li{margin:3px 0}</style>
 </head>
 <body>
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><b>용돈냥이</b><span>오늘의 돈, 한눈에</span><small>v52</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><b>용돈냥이</b><span>오늘의 돈, 한눈에</span><small>v53</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -1126,7 +1126,8 @@
             <p class="text-[10px] text-slate-300">© 용돈냥이. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v52 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v53 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v53 — 게시판에 운영규칙 추가(📋 버튼 · 글쓰기 화면)</p>
                 <p class="mt-1 leading-relaxed break-keep">v52 — 테마별 스티커 144개, 스티커는 버튼을 누르면 고르는 창이 열림, 첫 화면 머리글 정리</p>
                 <p class="mt-1 leading-relaxed break-keep">v51 — 이용약관에 AI 비서(AI 에이전트) 사용 책임 조항 추가</p>
                 <p class="mt-1 leading-relaxed break-keep">v50 — 첫 화면에서 옆으로 넘기면 전체 메뉴, 반대로 넘기면 첫 화면</p>
@@ -5293,7 +5294,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v52'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v53'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
