@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#f8fafc">
-    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-maskable-192.png">
     <!-- v18: 📲 홈 화면에 앱 추가(PWA) -->
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-title" content="용돈냥이">
@@ -23,7 +23,18 @@
     <!-- v18: 꾸미기 폰트(손글씨체 Gaegu · 둥근체 Jua). 화면을 막지 않게 늦게 적용, 실패하면 Pretendard -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap" media="print" onload="this.media='all'">
-    <link rel="icon" type="image/png" href="https://img.icons8.com/color/192/analytics.png">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <!-- v48: 🐾 여는 화면(앱을 켜면 잠깐 보이는 대문). 화면이 준비되면 스르르 사라진다 -->
+    <style>
+        #v48Splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#fff 0%,#F2F6FF 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s ease,visibility .45s;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+        #v48Splash.out{opacity:0;visibility:hidden;pointer-events:none}
+        #v48Splash img{width:104px;height:104px;border-radius:26px;box-shadow:0 18px 40px rgba(37,99,235,.28);animation:v48Pop .6s cubic-bezier(.2,.9,.3,1.2) both}
+        #v48Splash b{font-size:30px;font-weight:800;letter-spacing:-.04em;color:#191F28;margin-top:6px;animation:v48Up .5s .12s ease both}
+        #v48Splash span{font-size:14px;font-weight:600;color:#8B95A1;letter-spacing:-.02em;animation:v48Up .5s .2s ease both}
+        #v48Splash small{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:12px;font-weight:600;color:#B0B8C1;font-variant-numeric:tabular-nums}
+        @keyframes v48Pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}@keyframes v48Up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+        @media (prefers-reduced-motion:reduce){#v48Splash,#v48Splash *{animation:none!important;transition:none!important}}
+    </style>
 
     <!-- CSS & Icon CDNs -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -202,6 +213,8 @@
 <style>.solo-legal h3{font-size:14px;font-weight:800;color:#0f172a;margin:2px 0 8px}.solo-legal h4{font-size:12.5px;font-weight:800;color:#1e293b;margin:14px 0 4px}.solo-legal p,.solo-legal li{font-size:11.5px;line-height:1.65;color:#475569;word-break:keep-all}.solo-legal ul{margin:0;padding-left:16px;list-style:disc}.solo-legal li{margin:3px 0}</style>
 </head>
 <body>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><b>용돈냥이</b><span>오늘의 돈, 한눈에</span><small>v48</small></div>
+<script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
 [EN summary] Instructions for AI assistants (Pickle etc.) that a user has asked to set up or operate the PocketNyan budget-book app (https://craftburgers1.github.io/BUSINESS/2d.html): greet the user in Korean, ask what kind of user they are, connect only the sites they choose one at a time, never ask for passwords in chat, and enter records through the ?by=pickle address. Full text below (Korean). The user's own instructions always come first.
@@ -562,7 +575,9 @@
 
     <!-- Setup Wizard Modal -->
     <div id="wizardModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-md z-40 hidden flex items-center justify-center p-4">
-        <div class="ios-card bg-white w-full max-w-sm p-6 space-y-4 shadow-2xl">
+        <div class="ios-card bg-white w-full max-w-sm p-6 space-y-4 shadow-2xl relative">
+            <!-- v48: 고치지 않고 닫기. 처음 설정(아직 이름이 없을 때)에는 보이지 않는다 -->
+            <button type="button" id="wizardCloseBtn" onclick="closeWizardModal()" aria-label="닫기" class="hidden absolute top-3 right-3 w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-lg flex items-center justify-center">✕</button>
             <div class="text-center">
                 <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto text-2xl mb-2">
                     <i class="fa-solid fa-house-user"></i>
@@ -598,6 +613,7 @@
                 <button onclick="saveStoreOnboarding()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs shadow-md transition mt-2">
                     저장 및 설정 적용하기
                 </button>
+                <button type="button" id="wizardCancelBtn" onclick="closeWizardModal()" class="hidden w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl text-xs transition">바꾸지 않고 닫기</button>
             </div>
         </div>
     </div>
@@ -1110,7 +1126,8 @@
             <p class="text-[10px] text-slate-300">© 용돈냥이. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v47 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v48 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v48 — 여는 화면·고양이 발자국 로고, 맨 위 앱 이름과 설정 버튼, 화면에 꽉 차는 첫 화면, 앱 버전 표시</p>
                 <p class="mt-1 leading-relaxed break-keep">v47 — 화면을 끝까지 밀면 살짝 늘어났다 돌아오는 효과</p>
                 <p class="mt-1 leading-relaxed break-keep">v46 — 게시판에서 뒤로 버튼을 누르면 한 단계씩 뒤로, 앱을 끌 때 종료 확인</p>
                 <p class="mt-1 leading-relaxed break-keep">v45 — 앱에 AI 에이전트 지침 내장, ＋ 입력하기 3버튼(피클 처음 이용·바로가기·직접 입력), 게시판 사진 크게 보기</p>
@@ -1126,6 +1143,7 @@
     <script src="soloHolidays.js"></script>
     <script src="soloPickle.js"></script>
     <script src="soloBoard.js"></script>
+    <script src="soloStretch.js"></script><!-- v48: 끝에서 더 밀면 늘어나는 효과(2D·3D 공용) -->
     <!-- Application Script -->
     <script>
         const COUPANG_TRACKING_CODE = "AF4185384";
@@ -1563,7 +1581,10 @@
             renderDashboard();
         }
 
-        function openWizardModal() { document.getElementById('wizardModal').classList.remove('hidden'); }
+        function openWizardModal() { // v48: 이미 설정을 마쳤으면 닫기 버튼을 보여 준다(처음 설정은 끝내야 하므로 숨김)
+            ['wizardCloseBtn', 'wizardCancelBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle('hidden', !storeConfig); });
+            document.getElementById('wizardModal').classList.remove('hidden'); }
+        function closeWizardModal() { document.getElementById('wizardModal').classList.add('hidden'); }
 
         async function saveStoreOnboarding() {
             const nameInput = document.getElementById('setupStoreName').value.trim();
@@ -5126,6 +5147,15 @@
                 '#v44Dash .v44s:empty{display:none}#v44Dash .v44s{font-size:12.5px;font-weight:600;color:#6B7684;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v44Dash .v44s b{font-weight:700;color:#333D4B}' +
                 '#v44Dash .v44up{color:#00A661}#v44Dash .v44dn{color:#F04452}' +
                 '#v44Dash #v44Add{grid-column:1/-1;min-height:54px;border-radius:20px;background:#3182F6;color:#fff;font-size:16px;font-weight:800;box-shadow:0 8px 20px rgba(49,130,246,.28)}' +
+                '#v44Dash{grid-template-rows:minmax(min-content,1.25fr) minmax(min-content,1fr) auto auto auto}#v44Dash .v44c{justify-content:space-between}' +
+                '#v44Dash .v44n{font-size:clamp(42px,6.4vh,58px)}#v44Dash .v44m{font-size:clamp(30px,4.4vh,40px)}' +
+                '#v48Ver{grid-column:1/-1;margin:0;text-align:center;font-size:11.5px;font-weight:600;color:#B0B8C1;letter-spacing:0}' +
+                // v48: 머리글 맨 윗줄 = 🐾 용돈냥이 + ⚙ 설정. 가게 이름 줄은 그 아래로
+                'header.ios-header{flex-wrap:wrap;row-gap:8px}#v48Brand{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0}#v48Brand img{width:30px;height:30px;border-radius:9px;flex:none}' +
+                '#v48Brand b{font-size:19px;font-weight:800;letter-spacing:-.04em;color:#191F28;flex:1;min-width:0}' +
+                '#v48Gear{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border:0;border-radius:50%;background:transparent;color:#4E5968;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center}#v48Gear:active{background:#F2F4F6}' +
+                'header.ios-header [data-v48="tile"]{display:none}header.ios-header #displayStoreName{font-size:14px}' +
+                '#v44Sheet .v48row{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:0 18px;border-radius:18px;background:#F7F8FA;border:0;font:inherit;font-size:15px;font-weight:700;color:#191F28;width:100%;text-align:left}#v44Sheet .v48row i{font-style:normal;color:#B0B8C1;font-size:20px}#v44Sheet div.v48row{cursor:default}#v44Sheet .v48row em{font-style:normal;font-weight:800;color:#3182F6;font-variant-numeric:tabular-nums}' +
                 '#v44Dash #v44More{grid-column:1/-1;min-height:40px;background:transparent;color:#6B7684;font-size:13px;font-weight:700}' +
                 // ＋ 입력하기 창(아래에서 올라옴)
                 '#v44Sheet{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center}#v44Sheet.hidden{display:none}' +
@@ -5177,13 +5207,15 @@
             };
 
             // ---- 계기판 ----
+            const APP_VERSION = 'v48'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
                 '<button type="button" class="v44c" data-v30-go="chart"><span class="v44l" data-k="l2"></span><span class="v44m" data-k="n2"></span><span class="v44s" data-k="s2a"></span><span class="v44s" data-k="s2b"></span></button>' +
                 '<button type="button" class="v44c" data-v30-go="cal"><span class="v44l" data-k="l3"></span><span class="v44m" data-k="n3"></span><span class="v44s" data-k="s3a"></span><span class="v44s" data-k="s3b"></span></button>' +
                 '<button type="button" id="v44Add">＋ 입력하기</button>' +
-                '<button type="button" id="v44More" data-v30-go="menu">전체 메뉴 · 달력 · 내역 · 영수증함 · 장부 ›</button>';
+                '<button type="button" id="v44More" data-v30-go="menu">전체 메뉴 · 달력 · 내역 · 영수증함 · 장부 ›</button>' +
+                '<p id="v48Ver"><span>용돈냥이</span> <span data-i18n-skip>' + APP_VERSION + '</span></p>';
             const K = k => dash.querySelector('[data-k="' + k + '"]');
             // 글자는 항상 한국어 원문으로 넣는다(다른 언어는 soloI18n 이 화면에서 바꾼다). 같은 값이면 다시 쓰지 않는다
             const put = (el, v, html) => { if (!el || el.__v44 === v) return; el.__v44 = v; if (html) el.innerHTML = v; else el.textContent = v; };
@@ -5202,7 +5234,10 @@
                 let arr = Object.keys(g).map(k => [k, g[k]]).sort((a, b) => b[1] - a[1]);
                 if (arr.length > 5) { const named = arr.filter(x => x[0] !== '기타'), rest = arr.filter(x => x[0] === '기타').concat(named.slice(4)).reduce((s, x) => s + x[1], 0); arr = named.slice(0, 4); arr.push(['기타', rest]); } // 채널이 많으면 큰 것 4개 + 기타
                 return arr.map(x => '<span class="v44chip"><span>' + v24Esc(x[0]) + '</span><b>' + wonShort(x[1]) + '</b></span>').join(''); }
-            function fit(el, max) { if (!el) return; let s = max; el.style.fontSize = ''; while (el.scrollWidth > el.clientWidth + 1 && s > 15) { s -= 1; el.style.fontSize = s + 'px'; } }
+            function fit(el) { if (!el) return; el.style.fontSize = ''; let s = Math.floor(parseFloat(getComputedStyle(el).fontSize)) || 30; // v48: 글자 크기는 CSS(화면 높이에 맞춤)에서 시작해 넘칠 때만 줄인다
+                while (el.scrollWidth > el.clientWidth + 1 && s > 15) { s -= 1; el.style.fontSize = s + 'px'; } }
+            // v48: 첫 화면이 위로 쏠리지 않게, 남는 높이만큼 카드를 키워 화면을 채운다(너무 커지지 않게 720px 까지)
+            function fill() { if (main.dataset.v30View !== 'home' || !dash.getClientRects().length) return; dash.style.minHeight = ''; const top = dash.getBoundingClientRect().top + window.scrollY, h = Math.min(720, Math.floor(window.innerHeight - top - 20)); if (h > dash.offsetHeight) dash.style.minHeight = h + 'px'; }
             function render() {
                 if (dash.parentNode !== main) { const filt = $('syncStatusText') && $('syncStatusText').closest('main > *'); if (filt) main.insertBefore(dash, filt.nextSibling); else main.insertBefore(dash, main.firstChild); }
                 // 예전 첫 화면 조각(요약 4칸·개인 소비 줄·큰 버튼·개발자 한마디)은 「전체 메뉴」 화면으로
@@ -5226,10 +5261,10 @@
                 put(K('l3'), pocket ? '나간 돈' : '지출'); put(K('n3'), won(cur.store));
                 put(K('s3a'), !pocket && cur.personal > 0 ? '<span>개인 소비</span> <b>' + won(cur.personal) + '</b>' : '', true);
                 put(K('s3b'), !pocket && cur.personal > 0 ? '<span>실잔여</span> <b>' + won(cur.net - cur.personal) + '</b>' : '', true);
-                (window.requestAnimationFrame || setTimeout)(() => { fit(K('n1'), 42); fit(K('n2'), 30); fit(K('n3'), 30); });
+                (window.requestAnimationFrame || setTimeout)(() => { fill(); fit(K('n1')); fit(K('n2')); fit(K('n3')); });
             }
             try { const prevDash = renderDashboard; renderDashboard = function () { const r = prevDash.apply(this, arguments); try { render(); } catch (e) {} return r; }; } catch (e) {}
-            window.addEventListener('resize', () => { fit(K('n1'), 42); fit(K('n2'), 30); fit(K('n3'), 30); });
+            window.addEventListener('resize', () => { fill(); fit(K('n1')); fit(K('n2')); fit(K('n3')); });
 
             // ---- ＋ 입력하기(v45): ① 피클 AI 처음 이용(서브화면) ② 피클 AI 바로가기 ③ 내가 직접 입력하기 ----
             const sheet = document.createElement('div'); sheet.id = 'v44Sheet'; sheet.className = 'hidden'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'v44SheetTitle');
@@ -5239,6 +5274,12 @@
                 '<button type="button" class="v44o v44b" id="v45First"><span class="v44t">🤖 피클 AI 처음 이용</span><i aria-hidden="true">›</i><span class="v44d">피클을 한 번만 연결하면 영수증 사진만 보내도 알아서 적어요</span></button>' +
                 '<a class="v44o v44b" id="v45Go" target="_blank" rel="noopener noreferrer"><span class="v44t">⚡ 피클 AI 바로가기</span><i aria-hidden="true">↗</i><span class="v44d">이미 연결했어요. 피클 앱을 열어 입력을 맡겨요</span></a>' +
                 '<button type="button" class="v44o v44b" id="v44Manual"><span class="v44t">✍️ 내가 직접 입력하기</span><i aria-hidden="true">›</i><span class="v44d">수입/매출 · 고정비 · 변동비를 직접 적어요</span></button></div>' +
+                '<div class="v44pane" data-pane="set" hidden><div class="v44hd"><h3>설정</h3>' + X + '</div>' +
+                '<button type="button" class="v48row" data-v48-set="name"><span>✏️ 이름·업종 바꾸기</span><i aria-hidden="true">›</i></button>' +
+                '<button type="button" class="v48row" data-v48-set="deco"><span>🎨 꾸미기 (테마·글꼴)</span><i aria-hidden="true">›</i></button>' +
+                '<button type="button" class="v48row" data-v48-set="me"><span>👤 내정보 · 로그아웃</span><i aria-hidden="true">›</i></button>' +
+                '<button type="button" class="v48row" data-v48-set="manual"><span>📖 사용설명서</span><i aria-hidden="true">›</i></button>' +
+                '<div class="v48row"><span>앱 버전</span><em data-i18n-skip>' + APP_VERSION + '</em></div></div>' +
                 '<div class="v44pane" data-pane="first" hidden><div class="v44hd"><button type="button" id="v45Back">← 처음으로</button><h3>피클 AI 처음 이용</h3>' + X + '</div>' +
                 '<div class="v44o"><p class="v44d">피클은 영수증 사진이나 주문내역을 보고 가계부에 대신 적어 주는 AI 비서 앱이에요. 처음 한 번만 연결하면 돼요.</p>' +
                 '<ol><li>피클 앱을 설치해요</li><li>아래 버튼으로 복사한 문장을 피클 채팅창에 붙여넣어요</li><li>영수증 사진이나 주문내역을 피클에게 보내요</li><li>피클이 가계부에 자동으로 적어요</li></ol></div>' +
@@ -5257,10 +5298,16 @@
                 const go = Q('#v45Go'), url = store || app; if (url) go.href = url; else go.removeAttribute('href'); // 링크가 없으면 눌렀을 때 설치 안내(①)로
                 const txt = getPickleShortPrompt(); Q('#v45Preview').textContent = txt; Q('#v45Ta').value = txt; Q('#v45Ta').hidden = true; Q('#v45Fail').hidden = true;
             }
-            function openSheet() { clearTimeout(closeTimer); fillLinks(); pane('main'); sheet.classList.remove('hidden'); void sheet.offsetWidth; sheet.classList.add('on'); }
+            function openSheet(name) { clearTimeout(closeTimer); fillLinks(); pane(typeof name === 'string' ? name : 'main'); sheet.classList.remove('hidden'); void sheet.offsetWidth; sheet.classList.add('on'); }
             function closeSheet(now) { sheet.classList.remove('on'); clearTimeout(closeTimer); if (now) sheet.classList.add('hidden'); else closeTimer = setTimeout(() => sheet.classList.add('hidden'), 350); }
             dash.querySelector('#v44Add').addEventListener('click', openSheet);
-            sheet.addEventListener('click', async e => { const t = e.target.closest ? e.target.closest('[data-v44-close],#v45First,#v45Go,#v45Back,#v44Copy,#v44Guide,#v44Manual') : null; if (!t) return;
+            // v48: 머리글 맨 윗줄(앱 이름 + 설정)
+            (function () { const hd = document.querySelector('header.ios-header'); if (!hd || document.getElementById('v48Brand')) return;
+                const tile = hd.querySelector('.w-9.h-9'); if (tile) tile.setAttribute('data-v48', 'tile');
+                const b = document.createElement('div'); b.id = 'v48Brand'; b.innerHTML = '<img src="icons/icon-192.png" alt="" width="30" height="30"><b>용돈냥이</b><button type="button" id="v48Gear" aria-label="설정"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>';
+                hd.insertBefore(b, hd.firstChild); b.querySelector('#v48Gear').addEventListener('click', () => openSheet('set')); })();
+            sheet.addEventListener('click', async e => { const t = e.target.closest ? e.target.closest('[data-v44-close],[data-v48-set],#v45First,#v45Go,#v45Back,#v44Copy,#v44Guide,#v44Manual') : null; if (!t) return;
+                if (t.dataset.v48Set) { closeSheet(true); ({ name: openWizardModal, deco: openDecoModal, me: openUserInfoModal, manual: openManualModal })[t.dataset.v48Set](); return; }
                 if (t.id === 'v45First') { pane('first', 'in-r'); return; }
                 if (t.id === 'v45Back') { pane('main', 'in-l'); return; }
                 if (t.id === 'v45Go') { if (!t.getAttribute('href')) { e.preventDefault(); pane('first', 'in-r'); } else closeSheet(); return; } // 새 탭으로 피클 열기
@@ -5301,43 +5348,6 @@
             });
         })();
         /* ==== V46_EXIT_END ==== */
-        /* ==== V47_STRETCH_BEGIN: 📜 끝까지 간 화면을 더 밀면 살짝 늘어났다가 돌아온다(끝에 닿았다는 표시) ====
-           안드로이드 등 터치 기기용. 아이폰은 원래 튕기는 효과가 있어서 그대로 둔다. 스크롤 자체는 건드리지 않고(passive) 모양만 바꾼다.
-           맨 위에서 당길 때 브라우저의 '당겨서 새로고침'과 겹치지 않게, 이 효과를 쓰는 기기에서는 그 동작을 끈다. */
-        (function () {
-            const ua = navigator.userAgent || '';
-            if (!('ontouchstart' in window) || /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return;
-            const css = document.createElement('style'); css.textContent = 'html,body{overscroll-behavior-y:none}'; document.head.appendChild(css);
-            const MAX = 0.06, doc = () => document.scrollingElement || document.documentElement; // 가장 많이 당겨도 6% 까지만
-            let sc = null, el = null, x0 = 0, y0 = 0, anchor = null, on = false;
-            // 손가락 아래에서 위아래로 움직이는 칸을 찾는다. 떠 있는 창(position:fixed) 안인데 움직이는 칸이 없으면 아무것도 안 한다
-            function find(t) {
-                for (let n = t; n && n !== document.body && n.nodeType === 1; n = n.parentElement) {
-                    const c = getComputedStyle(n);
-                    if (/(auto|scroll)/.test(c.overflowY) && n.scrollHeight > n.clientHeight + 1) return [n, n];
-                    if (c.position === 'fixed') return [null, null];
-                }
-                return [doc(), document.querySelector('main')];
-            }
-            function reset(smooth) { if (el && on) { el.style.transition = smooth ? 'transform .35s cubic-bezier(.2,.8,.2,1)' : ''; el.style.transform = ''; const e = el; setTimeout(() => { if (!on || e !== el) { e.style.transition = ''; e.style.transformOrigin = ''; } }, 380); } on = false; anchor = null; }
-            document.addEventListener('touchstart', e => { reset(false); if (e.touches.length !== 1) { sc = el = null; return; } [sc, el] = find(e.target); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true, capture: true }); // capture: 게시판처럼 터치를 밖으로 내보내지 않는 화면에서도 받는다
-            document.addEventListener('touchmove', e => {
-                if (!sc || !el || e.touches.length !== 1) return;
-                const y = e.touches[0].clientY, dy = y - y0, dx = e.touches[0].clientX - x0;
-                if (!on && (Math.abs(dy) < 8 || Math.abs(dx) > Math.abs(dy))) return; // 옆으로 미는 동작은 제외
-                if (!on) { // 끝에 닿은 순간부터 잰다. 늘어나는 동안에는 다시 확인하지 않는다(늘어난 만큼 화면 길이가 달라져 깜빡이므로)
-                    const top = sc.scrollTop <= 0, bottom = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
-                    const dir = top && dy > 0 ? 1 : bottom && dy < 0 ? -1 : 0;
-                    if (!dir) { anchor = null; return; }
-                    if (anchor === null || anchor.dir !== dir) anchor = { y, dir };
-                }
-                const dir = anchor.dir, d = (y - anchor.y) * dir; if (d <= 0) { if (on) reset(false); return; }
-                on = true; el.style.transition = ''; el.style.transformOrigin = dir > 0 ? 'center top' : 'center bottom';
-                el.style.transform = 'scaleY(' + (1 + MAX * (1 - Math.exp(-d / 220))).toFixed(4) + ')';
-            }, { passive: true, capture: true });
-            ['touchend', 'touchcancel'].forEach(t => document.addEventListener(t, () => reset(true), { passive: true, capture: true }));
-        })();
-        /* ==== V47_STRETCH_END ==== */
     </script>
 </body>
 </html>
