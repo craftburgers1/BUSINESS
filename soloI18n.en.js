@@ -2319,6 +2319,18 @@
 "v{0} — 첫 화면 다듬기: 연·월 같은 폭, 전체 메뉴 버튼, 업종을 가게 이름 옆으로":"v{0} — Home screen polish: equal-width year and month, All menus button, business type next to the store name",
 "v{0} — 첫 화면에서 옆으로 넘기면 전체 메뉴, 반대로 넘기면 첫 화면":"v{0} — Swipe sideways on the home screen for All menus, swipe back to return home",
 "⚠️ AI 비서는 다른 회사의 서비스예요. AI 비서 사용으로 생긴 데이터 손실·유출·해킹 등의 피해는 용돈냥이가 보상하지 않아요. (이용약관 제{0}조 보기)":"⚠️ AI assistants are services run by other companies. PocketNyan does not compensate for data loss, leaks, hacking or other damage caused by using an AI assistant. (See Terms of Use, Article {0})",
-"v{0} — 이용약관에 AI 비서(AI 에이전트) 사용 책임 조항 추가":"v{0} — Added a clause to the Terms of Use on responsibility for using AI assistants (AI agents)"};
+"v{0} — 이용약관에 AI 비서(AI 에이전트) 사용 책임 조항 추가":"v{0} — Added a clause to the Terms of Use on responsibility for using AI assistants (AI agents)",
+"스티커 붙이기":"Add sticker",
+"스티커 바꾸기":"Change sticker",
+"스티커 고르기":"Choose a sticker",
+"기분":"Mood",
+"돈·가게":"Money & shop",
+"음식·카페":"Food & café",
+"고양이·동물":"Cats & animals",
+"날씨·계절":"Weather & seasons",
+"일상·할 일":"Daily & to-do",
+"축하·기념":"Celebration",
+"운동·취미":"Sports & hobbies",
+"v{0} — 테마별 스티커 {1}개, 스티커는 버튼을 누르면 고르는 창이 열림, 첫 화면 머리글 정리":"v{0} — {1} stickers in themed packs, a sticker picker that opens from one button, a tidier home header"};
 (window.soloI18nDemo = window.soloI18nDemo || {}).en = {"용돈냥이 PRO 체험 매장":"PocketNyan PRO Demo Diner","홀 매출":"Dine-in sales","배민 매출":"DoorDash sales","쿠팡이츠 매출":"Uber Eats sales","주말 홀 매출":"Weekend dine-in","배민 주문":"DoorDash orders","쿠팡이츠 주문":"Uber Eats orders","배달앱 수수료":"Delivery app fees","배달앱 광고 충전":"Delivery app ads top-up","배민·쿠팡이츠 중개·결제 수수료 약 {0}% ({1}일분)":"DoorDash/Uber Eats commission ~{0}% (day {1})","배민·쿠팡이츠 중개·결제 수수료 약 {0}% ({1}~{2}일분)":"DoorDash/Uber Eats commission ~{0}% (days {1}–{2})","가게 부담 배달비 {0}건×{1}원 ({2}일분)":"Delivery fees paid by shop, {0} orders (day {2})","가게 부담 배달비 {0}건×{1}원 ({2}~{3}일분)":"Delivery fees paid by shop, {0} orders (days {2}–{3})","{0}월 알바 급여 {1}명 (주휴 포함)":"Part-time payroll for {M0}, {1} staff","{0}월 매장 월세":"Shop rent ({M0})","{0}월 상가 관리비":"Building maintenance fee ({M0})","인터넷·포스 회선":"Internet & POS line","화재·영업배상 보험":"Fire & liability insurance","식자재 도매 (패티·번)":"Wholesale (patties & buns)","야채 도매 (양상추·토마토)":"Produce (lettuce & tomatoes)","정육 (다짐육)":"Butcher (ground beef)","치즈·소스 일괄 구매":"Cheese & sauces (bulk)","떡볶이":"Pizza slice","심부름":"Helping out at home","이번 달 용돈":"This month's allowance","공책·펜":"Notebook & pens","버스":"Bus","민지":"Mia","준호":"Jake","수아":"Sophie","하린":"Hannah","자전거 사기":"Buy a bike"};
 if (window.soloI18n && window.soloI18n._dictReady) window.soloI18n._dictReady("en");

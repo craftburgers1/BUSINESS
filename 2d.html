@@ -213,7 +213,7 @@
 <style>.solo-legal h3{font-size:14px;font-weight:800;color:#0f172a;margin:2px 0 8px}.solo-legal h4{font-size:12.5px;font-weight:800;color:#1e293b;margin:14px 0 4px}.solo-legal p,.solo-legal li{font-size:11.5px;line-height:1.65;color:#475569;word-break:keep-all}.solo-legal ul{margin:0;padding-left:16px;list-style:disc}.solo-legal li{margin:3px 0}</style>
 </head>
 <body>
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><b>용돈냥이</b><span>오늘의 돈, 한눈에</span><small>v51</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><b>용돈냥이</b><span>오늘의 돈, 한눈에</span><small>v52</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -1126,7 +1126,8 @@
             <p class="text-[10px] text-slate-300">© 용돈냥이. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v51 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v52 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v52 — 테마별 스티커 144개, 스티커는 버튼을 누르면 고르는 창이 열림, 첫 화면 머리글 정리</p>
                 <p class="mt-1 leading-relaxed break-keep">v51 — 이용약관에 AI 비서(AI 에이전트) 사용 책임 조항 추가</p>
                 <p class="mt-1 leading-relaxed break-keep">v50 — 첫 화면에서 옆으로 넘기면 전체 메뉴, 반대로 넘기면 첫 화면</p>
                 <p class="mt-1 leading-relaxed break-keep">v49 — 첫 화면 다듬기: 연·월 같은 폭, 전체 메뉴 버튼, 업종을 가게 이름 옆으로</p>
@@ -5025,6 +5026,79 @@
                 '#dayStickerButtons button.sticker-btn:not([aria-pressed]){font-size:12px!important;color:#6B7684!important;padding:0 12px!important}';
             document.head.appendChild(css); })();
         /* ==== V36_STICKER_FIX_END ==== */
+
+        /* ==== V52_STICKER_BEGIN: 테마별 스티커 144개(stickers/*.webp · Microsoft Fluent Emoji, MIT). 날짜 창에는 버튼 하나만 두고, 누르면 고르는 창이 올라온다.
+           저장값은 예전 그대로 이모지 글자 1개(soloGagebuStickers:* · settings/stickers) → 3D·예전 기록과 그대로 호환. 팩을 잠그려면 lock: 1 ==== */
+        (function () {
+            const PACKS = [
+                { id: 'mood', name: '기분', lock: 0, items: '😊:smiling_face_with_smiling_eyes 😄:grinning_face_with_smiling_eyes 🥰:smiling_face_with_hearts 😍:smiling_face_with_heart_eyes 🤩:star_struck 🥳:partying_face 😎:smiling_face_with_sunglasses 😌:relieved_face 🤔:thinking_face 😴:sleeping_face 😢:crying_face 😭:loudly_crying_face 😡:pouting_face 🤯:exploding_head 🥵:hot_face 🥶:cold_face 😵‍💫:face_with_spiral_eyes 🫠:melting_face' },
+                { id: 'money', name: '돈·가게', lock: 0, items: '💸:money_with_wings 💰:money_bag 🪙:coin 💵:dollar_banknote 💳:credit_card 🧾:receipt 📈:chart_increasing 📉:chart_decreasing 🛒:shopping_cart 🛍️:shopping_bags 🏪:convenience_store 🏦:bank 💎:gem_stone 📦:package 🚚:delivery_truck 🛵:motor_scooter 🧮:abacus 💼:briefcase' },
+                { id: 'food', name: '음식·카페', lock: 0, items: '🍔:hamburger 🍟:french_fries 🍕:pizza 🍗:poultry_leg 🍜:steaming_bowl 🍣:sushi 🍙:rice_ball 🍱:bento_box 🥗:green_salad ☕:hot_beverage 🧋:bubble_tea 🍰:shortcake 🍩:doughnut 🍦:soft_ice_cream 🥐:croissant 🍺:beer_mug 🍻:clinking_beer_mugs 🥂:clinking_glasses' },
+                { id: 'cat', name: '고양이·동물', lock: 0, items: '🐱:cat_face 😺:grinning_cat 😸:grinning_cat_with_smiling_eyes 😻:smiling_cat_with_heart_eyes 😹:cat_with_tears_of_joy 😿:crying_cat 😾:pouting_cat 🙀:weary_cat 🐈‍⬛:black_cat 🐾:paw_prints 🐶:dog_face 🐰:rabbit_face 🐻:bear 🐼:panda 🦊:fox 🐹:hamster 🐥:front_facing_baby_chick 🐧:penguin' },
+                { id: 'weather', name: '날씨·계절', lock: 0, items: '☀️:sun ⛅:sun_behind_cloud 🌧️:cloud_with_rain ⛈️:cloud_with_lightning_and_rain ❄️:snowflake ⛄:snowman_without_snow 🌈:rainbow ☂️:umbrella 🌙:crescent_moon ⭐:star 🌸:cherry_blossom 🌷:tulip 🌻:sunflower 🍀:four_leaf_clover 🍁:maple_leaf 🎄:christmas_tree 🔥:fire ⚡:high_voltage' },
+                { id: 'daily', name: '일상·할 일', lock: 0, items: '✅:check_mark_button ⏰:alarm_clock 📅:calendar 📌:pushpin 💡:light_bulb 📚:books 💻:laptop 📱:mobile_phone 🏠:house 🚗:automobile 🚌:bus ✈️:airplane 🏥:hospital 💊:pill ✂️:scissors 🧹:broom 🧺:basket 🔑:key' },
+                { id: 'party', name: '축하·기념', lock: 0, items: '🎉:party_popper 🎊:confetti_ball 🎈:balloon 🎂:birthday_cake 🎁:wrapped_gift 🏆:trophy 🥇:1st_place_medal 👑:crown ✨:sparkles 🌟:glowing_star ❤️:red_heart 💖:sparkling_heart 💐:bouquet 🎀:ribbon 💯:hundred_points 🧨:firecracker 🎆:fireworks 🍾:bottle_with_popping_cork' },
+                { id: 'hobby', name: '운동·취미', lock: 0, items: '💪:flexed_biceps 👟:running_shoe ⚽:soccer_ball ⚾:baseball 🏀:basketball 🎾:tennis ⛳:flag_in_hole 🚲:bicycle 🎣:fishing_pole ⛺:tent ⛰️:mountain 🎸:guitar 🎧:headphone 🎮:video_game 📷:camera 🎨:artist_palette 🎬:clapper_board 🧩:puzzle_piece' }
+            ];
+            const SLUG = {}; PACKS.forEach(p => { p.items = p.items.split(' ').map(x => { const i = x.lastIndexOf(':'), e = x.slice(0, i); SLUG[e] = x.slice(i + 1); return e; }); });
+            // 그림이 없거나(예전 값) 불러오지 못하면 이모지 글자로 보여 준다
+            function pic(e, px) { if (!SLUG[e]) return document.createTextNode(e); const im = new Image(px, px); im.alt = e; im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false; im.onerror = () => im.replaceWith(document.createTextNode(e)); im.src = 'stickers/' + SLUG[e] + '.webp'; return im; }
+            window.v52StickerPacks = PACKS;
+            const css = document.createElement('style'); css.id = 'v52Style';
+            css.textContent = '#dayStickerRow{display:flex;align-items:center;justify-content:space-between;gap:10px}#dayStickerRow>p{margin:0!important}#dayStickerButtons{display:flex;align-items:center;gap:8px;flex-wrap:nowrap!important}' +
+                '.v52open{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 8px;border:0;border-radius:999px;background:#F2F4F6;color:#333D4B;font-size:13px;font-weight:700;-webkit-tap-highlight-color:transparent;transition:transform .12s}.v52open:active{transform:scale(.95)}.v52open img{width:28px;height:28px}.v52open .v52plus{width:28px;height:28px;border-radius:50%;background:#fff;color:#8B95A1;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:500}' +
+                '.v52del{border:0;background:none;color:#8B95A1;font-size:12px;font-weight:600;padding:8px 4px}' +
+                '#v52Stk{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}#v52Stk.hidden{display:none}#v52Stk .bg{position:absolute;inset:0;background:rgba(0,0,0,.4);animation:v52f .2s}' +
+                '#v52Stk .box{position:relative;width:100%;max-width:480px;background:#fff;border-radius:28px 28px 0 0;padding:10px 0 calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 40px rgba(0,0,0,.12);animation:v52u .28s cubic-bezier(.2,.8,.2,1)}' +
+                '#v52Stk .grab{width:40px;height:4px;border-radius:2px;background:#E5E8EB;margin:0 auto 12px}#v52Stk h3{margin:0 20px 12px;font-size:17px;font-weight:800;color:#191F28;letter-spacing:-.02em}' +
+                '#v52Stk .tabs{display:flex;gap:6px;overflow-x:auto;padding:0 20px 12px;scrollbar-width:none}#v52Stk .tabs::-webkit-scrollbar{display:none}' +
+                '#v52Stk .tabs button{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:#F2F4F6;color:#4E5968;font-size:13px;font-weight:700;white-space:nowrap}#v52Stk .tabs button[aria-selected="true"]{background:#191F28;color:#fff}' +
+                '#v52Stk .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:0 14px;height:216px;overflow-y:auto;align-content:start}' +
+                '#v52Stk .grid button{aspect-ratio:1;border:0;border-radius:16px;background:none;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .12s}#v52Stk .grid button:active{transform:scale(.85)}' +
+                '#v52Stk .grid img{width:76%;height:76%}#v52Stk .grid button[aria-pressed="true"]{background:#E8F3FF;box-shadow:inset 0 0 0 2px #3182F6}#v52Stk .grid.lock button{opacity:.35}' +
+                '.day-sticker img{width:16px;height:16px;display:block}' +
+                '@keyframes v52f{from{opacity:0}}@keyframes v52u{from{transform:translateY(100%)}}@media (prefers-reduced-motion:reduce){#v52Stk .bg,#v52Stk .box{animation:none}}' +
+                /* 첫 화면은 계기판만: 머리글의 바로가기 줄(근태관리·일터입장·게시판·내정보)은 전체 메뉴에서 보인다 */
+                'body:has(main[data-v30-view="home"]) header div:has(>#staffAppExternalLink){display:none!important}';
+            document.head.appendChild(css);
+
+            let sheet, tab = 0;
+            function close() { if (sheet) sheet.classList.add('hidden'); }
+            function draw() {
+                const cur = v18LoadStickers()[currentActiveDetailDate] || '', pk = PACKS[tab], g = sheet.querySelector('.grid');
+                sheet.querySelectorAll('.tabs button').forEach((b, i) => b.setAttribute('aria-selected', i === tab ? 'true' : 'false'));
+                g.innerHTML = ''; g.scrollTop = 0; g.classList.toggle('lock', !!pk.lock);
+                pk.items.forEach(e => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', e); b.setAttribute('aria-pressed', e === cur ? 'true' : 'false'); b.appendChild(pic(e, 40));
+                    b.onclick = () => { if (pk.lock) return; if (e !== cur) setDaySticker(e); close(); }; g.appendChild(b); });
+            }
+            function open() {
+                if (!sheet) {
+                    sheet = document.createElement('div'); sheet.id = 'v52Stk'; sheet.className = 'hidden'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+                    sheet.innerHTML = '<div class="bg"></div><div class="box"><div class="grab"></div><h3>스티커 고르기</h3><div class="tabs" role="tablist"></div><div class="grid"></div></div>';
+                    const tabs = sheet.querySelector('.tabs');
+                    PACKS.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = p.name; b.onclick = () => { tab = i; draw(); }; tabs.appendChild(b); });
+                    sheet.querySelector('.bg').onclick = close;
+                    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+                    document.body.appendChild(sheet);
+                }
+                const cur = v18LoadStickers()[currentActiveDetailDate] || '', at = PACKS.findIndex(p => p.items.indexOf(cur) >= 0); if (at >= 0) tab = at;
+                sheet.classList.remove('hidden'); draw();
+            }
+            // 날짜 창: 스티커 10개를 늘어놓던 줄 → 버튼 하나(지금 붙인 스티커가 보임)
+            renderStickerRow = function (dateStr) {
+                const box = document.getElementById('dayStickerButtons'); if (!box || !dateStr) return;
+                const cur = v18LoadStickers()[dateStr] || ''; box.innerHTML = '';
+                if (cur) { const d = document.createElement('button'); d.type = 'button'; d.className = 'v52del'; d.textContent = '지우기'; d.onclick = () => setDaySticker(''); box.appendChild(d); }
+                const b = document.createElement('button'); b.type = 'button'; b.id = 'v52Open'; b.className = 'v52open';
+                if (cur) b.appendChild(pic(cur, 28)); else { const s = document.createElement('span'); s.className = 'v52plus'; s.textContent = '+'; s.setAttribute('data-i18n-skip', ''); b.appendChild(s); }
+                const t = document.createElement('span'); t.textContent = cur ? '스티커 바꾸기' : '스티커 붙이기'; b.appendChild(t); b.onclick = open; box.appendChild(b);
+            };
+            const cal = renderCalendarView;
+            renderCalendarView = function (container) { const r = cal(container); if (container) container.querySelectorAll('.day-sticker').forEach(st => { const e = st.textContent; if (SLUG[e]) { st.textContent = ''; st.appendChild(pic(e, 16)); } }); return r; };
+            const closeDay = closeDayDetailModal; closeDayDetailModal = function () { close(); return closeDay.apply(this, arguments); };
+            // shortcut: 휴대폰 뒤로 버튼으로는 이 창이 닫히지 않는다(다른 모달과 같음), 모달 뒤로가기를 한꺼번에 손볼 때 같이
+        })();
+        /* ==== V52_STICKER_END ==== */
         /* ==== V37_ENTER_BEGIN: 첫 화면을 2D로 바꾸고(3D는 3d.html), 머리글의 3D 버튼을 잘 보이는 「🏪 일터입장」 버튼으로 ==== */
         (function () { if (document.getElementById('v37Style')) return; const css = document.createElement('style'); css.id = 'v37Style';
             css.textContent = '#solo3dLink{display:inline-flex!important;align-items:center;gap:5px;flex:none;white-space:nowrap;height:36px;padding:0 14px!important;border-radius:999px!important;border:0!important;' +
@@ -5219,7 +5293,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v51'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v52'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
