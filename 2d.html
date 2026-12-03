@@ -1110,7 +1110,8 @@
             <p class="text-[10px] text-slate-300">© 용돈냥이. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v46 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v47 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v47 — 화면을 끝까지 밀면 살짝 늘어났다 돌아오는 효과</p>
                 <p class="mt-1 leading-relaxed break-keep">v46 — 게시판에서 뒤로 버튼을 누르면 한 단계씩 뒤로, 앱을 끌 때 종료 확인</p>
                 <p class="mt-1 leading-relaxed break-keep">v45 — 앱에 AI 에이전트 지침 내장, ＋ 입력하기 3버튼(피클 처음 이용·바로가기·직접 입력), 게시판 사진 크게 보기</p>
                 <p class="mt-1 leading-relaxed break-keep">v44 — 계기판 첫 화면(총매출·이익률 큰 숫자), ＋ 입력하기(피클 AI 자동 입력 / 직접 입력), 아이폰처럼 미끄러지는 화면 전환</p>
@@ -5300,6 +5301,43 @@
             });
         })();
         /* ==== V46_EXIT_END ==== */
+        /* ==== V47_STRETCH_BEGIN: 📜 끝까지 간 화면을 더 밀면 살짝 늘어났다가 돌아온다(끝에 닿았다는 표시) ====
+           안드로이드 등 터치 기기용. 아이폰은 원래 튕기는 효과가 있어서 그대로 둔다. 스크롤 자체는 건드리지 않고(passive) 모양만 바꾼다.
+           맨 위에서 당길 때 브라우저의 '당겨서 새로고침'과 겹치지 않게, 이 효과를 쓰는 기기에서는 그 동작을 끈다. */
+        (function () {
+            const ua = navigator.userAgent || '';
+            if (!('ontouchstart' in window) || /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return;
+            const css = document.createElement('style'); css.textContent = 'html,body{overscroll-behavior-y:none}'; document.head.appendChild(css);
+            const MAX = 0.06, doc = () => document.scrollingElement || document.documentElement; // 가장 많이 당겨도 6% 까지만
+            let sc = null, el = null, x0 = 0, y0 = 0, anchor = null, on = false;
+            // 손가락 아래에서 위아래로 움직이는 칸을 찾는다. 떠 있는 창(position:fixed) 안인데 움직이는 칸이 없으면 아무것도 안 한다
+            function find(t) {
+                for (let n = t; n && n !== document.body && n.nodeType === 1; n = n.parentElement) {
+                    const c = getComputedStyle(n);
+                    if (/(auto|scroll)/.test(c.overflowY) && n.scrollHeight > n.clientHeight + 1) return [n, n];
+                    if (c.position === 'fixed') return [null, null];
+                }
+                return [doc(), document.querySelector('main')];
+            }
+            function reset(smooth) { if (el && on) { el.style.transition = smooth ? 'transform .35s cubic-bezier(.2,.8,.2,1)' : ''; el.style.transform = ''; const e = el; setTimeout(() => { if (!on || e !== el) { e.style.transition = ''; e.style.transformOrigin = ''; } }, 380); } on = false; anchor = null; }
+            document.addEventListener('touchstart', e => { reset(false); if (e.touches.length !== 1) { sc = el = null; return; } [sc, el] = find(e.target); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true, capture: true }); // capture: 게시판처럼 터치를 밖으로 내보내지 않는 화면에서도 받는다
+            document.addEventListener('touchmove', e => {
+                if (!sc || !el || e.touches.length !== 1) return;
+                const y = e.touches[0].clientY, dy = y - y0, dx = e.touches[0].clientX - x0;
+                if (!on && (Math.abs(dy) < 8 || Math.abs(dx) > Math.abs(dy))) return; // 옆으로 미는 동작은 제외
+                if (!on) { // 끝에 닿은 순간부터 잰다. 늘어나는 동안에는 다시 확인하지 않는다(늘어난 만큼 화면 길이가 달라져 깜빡이므로)
+                    const top = sc.scrollTop <= 0, bottom = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+                    const dir = top && dy > 0 ? 1 : bottom && dy < 0 ? -1 : 0;
+                    if (!dir) { anchor = null; return; }
+                    if (anchor === null || anchor.dir !== dir) anchor = { y, dir };
+                }
+                const dir = anchor.dir, d = (y - anchor.y) * dir; if (d <= 0) { if (on) reset(false); return; }
+                on = true; el.style.transition = ''; el.style.transformOrigin = dir > 0 ? 'center top' : 'center bottom';
+                el.style.transform = 'scaleY(' + (1 + MAX * (1 - Math.exp(-d / 220))).toFixed(4) + ')';
+            }, { passive: true, capture: true });
+            ['touchend', 'touchcancel'].forEach(t => document.addEventListener(t, () => reset(true), { passive: true, capture: true }));
+        })();
+        /* ==== V47_STRETCH_END ==== */
     </script>
 </body>
 </html>
