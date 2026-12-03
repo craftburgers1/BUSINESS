@@ -18,6 +18,8 @@
   var REGS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
   var ADJ = ['유쾌한', '부지런한', '솔직한', '힘찬', '말끔한', '든든한', '상쾌한', '꼼꼼한', '씩씩한', '느긋한'], ANI = ['고양이', '부엉이', '기린', '비버', '쿼카', '강아지', '너구리', '펭귄', '다람쥐', '고래'];
   var MAX_PHOTO = 3, PHOTO_LIMIT = 240000, REPORT_REASONS = ['광고·도배', '욕설·비방', '개인정보 노출', '기타'];
+  // v53: 게시판 운영규칙(머리글 📋 · 글쓰기 화면에서 열림). 이용약관 제5조·제10조와 같은 내용을 쉬운 말로
+  var RULES = [["올리면 안 되는 글", ["손님·직원 등 다른 사람의 얼굴, 실명, 연락처, 주소, 차량번호가 보이는 글과 사진", "욕설, 비방, 차별, 특정 가게나 사람을 깎아내리는 글", "광고, 홍보 링크, 같은 내용을 여러 번 올리는 도배", "음란물, 불법 정보, 사기·도박 권유", "다른 사람의 글과 사진을 허락 없이 가져온 것"]], ["신고와 삭제", ["규칙에 어긋난 글은 글 아래 「신고」로 알려 주세요. 운영자가 확인합니다.", "규칙에 어긋난 글과 댓글은 미리 알리지 않고 지우거나 숨길 수 있어요.", "같은 일이 반복되거나 정도가 심하면 게시판 이용을 제한할 수 있어요."]], ["글의 책임", ["글과 사진의 책임은 올린 사람에게 있어요.", "세금·노무·법률 이야기는 사장님들의 경험담이에요. 중요한 결정은 전문가에게 확인해 주세요."]], ["내 글과 문의", ["내가 쓴 글과 댓글은 언제든 직접 지울 수 있어요.", "삭제 요청이나 건의는 글쓰기의 「운영자에게만 보이기」로 보내 주세요."]]];
   var STARTERS = [['log', '오늘 장사 어땠어요?'], ['qna', '다른 사장님들께 물어보기'], ['info', '써 보니 좋았던 것 공유'], ['daily', '그냥 수다 떨기']];
 
   var O = null, root = null, io = null;
@@ -327,7 +329,7 @@
     if (!d.priv) h += '<p class="sb-hint">📷 사진은 3장까지 올릴 수 있어요. 올린 사진은 글에서 크게 보여요.</p>' + (S.store === 'closed' ? '<p class="sb-hint warn">⚠️ 게시판 사진 저장소가 아직 열리지 않아, 지금은 사진이 저장되지 않을 수 있어요.</p>' : '');
     h += '<label class="sb-check"><input id="sbPriv" type="checkbox"' + (d.priv ? ' checked' : '') + '><span>🔒 운영자에게만 보이기 <small>(건의·문의용 · 사진은 못 올려요)</small></span></label>';
     h += '<div class="sb-who"><span>닉네임 <b>' + esc(pr.nick) + '</b>' + (pr.ind ? ' · ' + esc(pr.ind) : '') + (pr.reg ? ' · ' + esc(pr.reg) : '') + '</span><button type="button" class="sb-txtbtn" data-act="profile">바꾸기</button></div>';
-    h += '<p class="sb-rule">손님·직원의 얼굴, 실명, 연락처, 차량번호가 보이는 글과 사진은 올리지 말아 주세요. 다른 사람을 비방하거나 광고하는 글은 신고되면 삭제될 수 있어요.</p>';
+    h += '<p class="sb-rule">손님·직원의 얼굴, 실명, 연락처, 차량번호가 보이는 글과 사진은 올리지 말아 주세요. 다른 사람을 비방하거나 광고하는 글은 신고되면 삭제될 수 있어요. <button type="button" class="sb-txtbtn" data-act="rules">운영규칙 보기</button></p>';
     return h + '</div>';
   }
   function profileView() {
@@ -343,7 +345,7 @@
   function render() {
     if (!root) return;
     var title = S.view === 'list' ? '사장님 커뮤니티' : S.view === 'post' ? '게시글' : S.view === 'write' ? '글쓰기' : '내 프로필', right = '';
-    if (S.view === 'list') right = '<button type="button" class="sb-ico" data-act="search" aria-label="검색">🔍</button><button type="button" class="sb-ico" data-act="profile" aria-label="내 프로필">👤</button>';
+    if (S.view === 'list') right = '<button type="button" class="sb-ico" data-act="rules" aria-label="운영규칙">📋</button><button type="button" class="sb-ico" data-act="search" aria-label="검색">🔍</button><button type="button" class="sb-ico" data-act="profile" aria-label="내 프로필">👤</button>';
     else if (S.view === 'write') right = '<button type="button" class="sb-done" data-act="submit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? '올리는 중…' : '등록') + '</button>';
     var body = S.view === 'list' ? listView() : S.view === 'post' ? postView() : S.view === 'write' ? writeView() : profileView();
     var wrap = root.querySelector('.sb-wrap'), keep = root.querySelector('.sb-body'), top = keep && S.view === render.last ? keep.scrollTop : 0;
@@ -353,6 +355,7 @@
     if (S.view === 'list') h += '<button type="button" class="sb-fab" data-act="write">✏️ 글쓰기</button>';
     if (S.view === 'post' && findPost(S.cur) && !findPost(S.cur).priv) h += '<div class="sb-rebar"><textarea id="sbRe" rows="1" maxlength="300" placeholder="' + (me() ? '따뜻한 댓글을 남겨 주세요' : '로그인하면 댓글을 남길 수 있어요') + '" aria-label="댓글 쓰기"></textarea><button type="button" class="sb-done" data-act="resend">등록</button></div>';
     if (S.sheet === 'report') h += '<div class="sb-sheet" data-act="sheetx"><div class="sb-sheetin"><b>신고하는 이유를 골라 주세요</b>' + REPORT_REASONS.map(function (r) { return '<button type="button" class="sb-line wide" data-act="rsend" data-v="' + r + '">' + r + '</button>'; }).join('') + '<button type="button" class="sb-txtbtn" data-act="sheetx">취소</button></div></div>';
+    if (S.sheet === 'rules') h += '<div class="sb-sheet" data-act="sheetx"><div class="sb-sheetin sb-rulebox"><b>게시판 운영규칙</b><div class="sb-rulesc">' + RULES.map(function (r) { return '<p class="sb-ruleh">' + r[0] + '</p><ul>' + r[1].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }).join('') + '<p class="sb-rulef">자세한 내용은 용돈냥이 이용약관을 따릅니다.</p></div><button type="button" class="sb-line wide" data-act="sheetx">확인</button></div></div>';
     if (S.viewer) h += '<div class="sb-viewer" data-act="zoomx" tabindex="-1">' + (S.viewer.src ? '<img src="' + S.viewer.src + '" alt="첨부 사진 크게 보기">' : '<p class="sb-vmsg">' + (S.viewer.src === '' ? '사진을 불러오지 못했어요' : '불러오는 중…') + '</p>') +
       '<button type="button" class="sb-vx" data-act="zoomx" aria-label="닫기">×</button>' +
       (S.viewer.n > 1 ? '<span class="sb-vcnt" data-i18n-skip>' + (S.viewer.i + 1) + '/' + S.viewer.n + '</span><button type="button" class="sb-vnav prev" data-act="vprev" aria-label="이전 사진">‹</button><button type="button" class="sb-vnav next" data-act="vnext" aria-label="다음 사진">›</button>' : '') + '</div>';
@@ -371,7 +374,7 @@
   function onClick(e) {
     var b = e.target.closest ? e.target.closest('[data-act]') : null; if (!b || !root.contains(b)) return;
     var act = b.dataset.act, p;
-    if (act === 'sheetx' && e.target !== b && !e.target.closest('.sb-txtbtn')) return;
+    if (act === 'sheetx' && e.target !== b && !e.target.closest('.sb-txtbtn,.sb-line')) return;
     keepDraft();
     switch (act) {
       case 'back':
@@ -403,6 +406,7 @@
       case 'rsend': p = findPost(S.cur); if (p) report(p, b.dataset.v); return;
       case 'rdel': del(b.dataset.id).then(function () { S.reports = S.reports.filter(function (r) { return r.id !== b.dataset.id; }); render(); }).catch(function () { toast('지우지 못했어요', true); }); return;
       case 'sheetx': S.sheet = null; break;
+      case 'rules': S.sheet = 'rules'; break;
       case 'zoom': p = findPost(b.dataset.pid); if (!b.querySelector('img')) return; showPhoto(b.dataset.pid, +b.dataset.i, p ? p.photos : 1); return;
       case 'zoomx': if (e.target.tagName === 'IMG') return; S.viewer = null; break; // 사진 자체를 눌러서는 닫히지 않는다(바깥·×·Esc)
       case 'vprev': stepPhoto(-1); return;
@@ -491,6 +495,7 @@
       '.sb-check{display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:13px;font-weight:700;color:#333D4B;cursor:pointer}.sb-check input{width:18px;height:18px;margin:1px 0 0;accent-color:#3182F6;flex:none}.sb-check small{font-weight:500;color:#8B95A1}' +
       '.sb-who{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;background:#fff;border-radius:12px;font-size:13px;color:#4E5968}.sb-who span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb-who b{color:#191F28}' +
       '.sb-nickrow{display:flex;gap:8px}.sb-nickrow .sb-in{flex:1}.sb-nickrow .sb-line{flex:none;white-space:nowrap}' +
+      '.sb-rulebox{max-height:86%}.sb-rulesc{overflow-y:auto;min-height:0;margin-top:4px}.sb-ruleh{margin:14px 0 4px;font-size:13px;font-weight:800;color:#191F28}.sb-rulesc ul{margin:0;padding-left:18px;list-style:disc}.sb-rulesc li{font-size:13px;line-height:1.6;color:#4E5968;word-break:keep-all}.sb-rulef{margin:14px 0 0;font-size:12px;color:#8B95A1}.sb-rule .sb-txtbtn{padding:0;text-decoration:underline}' +
       '.sb-sheet{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:5}.sb-sheetin{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column}.sb-sheetin b{font-size:16px;margin-bottom:6px}.sb-sheetin .sb-txtbtn{margin:10px auto 0;padding:10px 20px;font-size:14px}' +
       '.sb-viewer{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:6;cursor:zoom-out;touch-action:pan-y;outline:none}.sb-viewer img{max-width:100%;max-height:100%;object-fit:contain;cursor:default}.sb-vmsg{color:#B0B8C1;font-size:13px}' +
       '.sb-vx{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1}' +
