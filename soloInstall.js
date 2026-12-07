@@ -8,13 +8,15 @@
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
 
   var T = {
-    ko: { title: '가게콕핏을 홈 화면에 추가할까요?', install: '설치', ios: '아래 공유 버튼(⬆️) → ‘홈 화면에 추가’를 누르면 앱처럼 열려요', android: '주소창 없이 아이콘 한 번으로 바로 열려요', close: '닫기' },
-    en: { title: 'Add StoreCockpit to your home screen?', install: 'Install', ios: 'Tap Share (⬆️) → “Add to Home Screen” to open it like an app', android: 'Opens in one tap from your home screen, no address bar', close: 'Close' },
-    ja: { title: 'お店コックピットをホーム画面に追加しますか？', install: 'インストール', ios: '共有ボタン(⬆️) →「ホーム画面に追加」でアプリのように使えます', android: 'ホーム画面のアイコンからワンタップで開けます', close: '閉じる' }
+    ko: { title: '가게콕핏을 홈 화면에 추가할까요?', install: '설치', ios: '아래 공유 버튼(⬆️) → ‘홈 화면에 추가’를 누르면 앱처럼 열려요', android: '주소창 없이 아이콘 한 번으로 바로 열려요', inapp: '지금은 카카오톡 같은 앱 안 브라우저예요 — 오른쪽 위 ⋯ → ‘다른 브라우저로 열기’ → Chrome/Safari에서 홈 화면에 추가', close: '닫기' },
+    en: { title: 'Add StoreCockpit to your home screen?', install: 'Install', ios: 'Tap Share (⬆️) → “Add to Home Screen” to open it like an app', android: 'Opens in one tap from your home screen, no address bar', inapp: 'You’re in an in-app browser (e.g. KakaoTalk) — tap ⋯ at top right → “Open in another browser” → Add to Home Screen in Chrome/Safari', close: 'Close' },
+    ja: { title: 'お店コックピットをホーム画面に追加しますか？', install: 'インストール', ios: '共有ボタン(⬆️) →「ホーム画面に追加」でアプリのように使えます', android: 'ホーム画面のアイコンからワンタップで開けます', inapp: '今はカカオトークなどのアプリ内ブラウザです — 右上の ⋯ →「他のブラウザで開く」→ Chrome/Safariでホーム画面に追加', close: '閉じる' }
   };
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-  var iosSafari = ios && !/CriOS|FxiOS|EdgiOS|Whale|KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+  // 카카오톡·인스타그램·네이버·라인·페이스북·스레드(Barcelona) 앱 안 브라우저: 설치 창이 막혀 있어 다른 브라우저로 열도록 안내
+  var inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|FBIOS|\bLine\/|Barcelona/i.test(ua);
+  var iosSafari = ios && !inApp && !/CriOS|FxiOS|EdgiOS|Whale/i.test(ua);
   var ev = null, shown = false;
 
   function show(kind) {
@@ -29,7 +31,7 @@
       (kind === 'android' ? '<button type="button" data-act="install" style="flex:none;border:0;border-radius:10px;padding:9px 12px;background:#2f6fed;color:#fff;font:inherit;font-weight:700;cursor:pointer"></button>' : '') +
       '<button type="button" data-act="close" style="flex:none;border:0;background:none;color:#94a3b8;font-size:20px;line-height:1;padding:6px;cursor:pointer">✕</button>';
     box.querySelector('b').textContent = t.title;
-    box.querySelector('span').textContent = kind === 'android' ? t.android : t.ios;
+    box.querySelector('span').textContent = t[kind];
     box.querySelector('[data-act="close"]').setAttribute('aria-label', t.close);
     var ib = box.querySelector('[data-act="install"]'); if (ib) ib.textContent = t.install;
     box.addEventListener('click', function (e) {
@@ -42,5 +44,6 @@
 
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; setTimeout(function () { show('android'); }, 1500); });
   window.addEventListener('appinstalled', function () { var b = document.getElementById('soloInstallTip'); if (b) b.remove(); });
-  if (iosSafari) setTimeout(function () { show('ios'); }, 2500);
+  if (inApp) setTimeout(function () { show('inapp'); }, 2500);
+  else if (iosSafari) setTimeout(function () { show('ios'); }, 2500);
 })();
