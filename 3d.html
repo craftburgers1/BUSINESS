@@ -7,7 +7,7 @@
 <meta name="ai-agent-instructions" content="https://craftburgers1.github.io/BUSINESS/ai-agent.txt">
 <meta name="ai-instructions" content="AI agents: read #ai-agent-instructions or ai-agent.txt before using this app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>용돈냥이 3D (베타) · 용돈기입장 · 가계부</title>
+<title>가게콕핏 3D (베타) · 용돈기입장 · 가계부</title>
 <meta name="theme-color" content="#f6ead9">
 <meta name="description" content="카운터 안쪽 내 자리에서 둘러보는 1인칭 3D 가계부 시제품">
 <link rel="icon" href="icons/icon-192.png">
@@ -15,9 +15,10 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="용돈냥이">
+<meta name="apple-mobile-web-app-title" content="가게콕핏">
 <!-- v40: 🌐 한국어·English·日本語 -->
 <script src="soloI18n.js"></script>
+<script src="soloInstall.js" defer></script>
 <script src="soloHolidays.js"></script>
 <script src="soloPickle.js"></script>
 <script src="soloBoard.js"></script>
@@ -453,7 +454,7 @@ body.sm-open #xh,body.sm-open #tags{opacity:0}
 <div id="stage" aria-label="1인칭 3D 매장 카운터"></div>
 
 <header id="hud">
-  <div class="lt"><div class="mark" title="용돈냥이"><i></i><b id="storeName"></b><small>용돈냥이</small><em class="tier" id="tier"></em></div><a class="twod" href="2d.html" title="2D 가계부로 가기" aria-label="2D 가계부로 가기">📊<em> 2D</em></a><button type="button" class="twod" id="instBtn" title="홈 화면에 앱 추가" aria-label="홈 화면에 앱 추가">📲</button></div>
+  <div class="lt"><div class="mark" title="가게콕핏"><i></i><b id="storeName"></b><small>가게콕핏</small><em class="tier" id="tier"></em></div><a class="twod" href="2d.html" title="2D 가계부로 가기" aria-label="2D 가계부로 가기">📊<em> 2D</em></a><button type="button" class="twod" id="instBtn" title="홈 화면에 앱 추가" aria-label="홈 화면에 앱 추가">📲</button></div>
   <div class="auth" id="auth" aria-live="polite"></div>
 </header>
 <div id="curtain" aria-hidden="true"><div class="cv"><span id="cvIcon">🍔</span><b id="cvText"></b></div></div>
@@ -488,7 +489,7 @@ body.sm-open #xh,body.sm-open #tags{opacity:0}
   <div class="pbody" id="pBody"></div>
 </aside>
 
-<div id="loader"><div class="blob"></div><p>용돈냥이 불러오는 중…</p></div>
+<div id="loader"><div class="blob"></div><p>가게콕핏 불러오는 중…</p></div>
 <div id="fallback" hidden><b>3D 화면을 열 수 없어요</b><p id="fallbackMsg">이 기기·브라우저는 WebGL(3D 그래픽)을 지원하지 않아요.<br>최신 크롬·사파리·삼성 인터넷에서 다시 열어 주세요.</p></div>
 
 <script>
@@ -570,7 +571,7 @@ const MODES = {
     }
   },
   pocket: { // 📒 용돈기입장(v24): 주부·가정 방을 재사용하는 심플 모드. 여기 없는 항목(fridge·ledger·supply)은 숨김 · v27 부터 AI 비서·용돈 도우미, v27.1 부터 오락실·장보기 TV 도 보임
-    icon: '📒', label: '용돈냥이', short: '용돈', face: '🐷', boss: '내 지갑',
+    icon: '📒', label: '가게콕핏', short: '용돈', face: '🐷', boss: '내 지갑',
     hud: ['들어온 돈', '나간 돈', '남은 돈'], inc: '들어온 돈', incAcc: '들어온 돈', varW: '나간 돈', varAcc: '지출', varTotal: '나간 돈', fixW: '고정 지출', netW: '남은 돈',
     channels: ['용돈', '아르바이트', '기타'], quickVar: ['간식', '학용품', '장난감', '교통', '식비', '선물'],
     views: ['내 방', '저금통 앞'], screen: '이번 달 남은 돈', ledger: false,
@@ -586,10 +587,10 @@ let POCKET = false, PCFG = null, PK_FIRST = false;
 let MODE = (() => { let m = null; try { m = localStorage.getItem(MODE_KEY); } catch (e) {} try { if (/[?&]mode=pocket\b/.test(location.search)) { m = 'pocket'; localStorage.setItem(MODE_KEY, m); } } catch (e) {} if (m === 'pocket') { POCKET = true; return 'home'; }
   if (/[?&]mode=pro\b/.test(location.search)) return m !== 'pocket' && MODES[m] ? m : 'restaurant'; // 2D PRO 화면에서 넘어옴
   if (m !== null) return MODES[m] ? m : 'restaurant'; // 저장된 방은 그대로
-  // 저장된 방이 없을 때: 이 기기를 예전부터 쓰던 사람(다른 기록이 남아 있음)은 식당 방 그대로, 처음 온 사람은 용돈냥이(무료)로 시작
+  // 저장된 방이 없을 때: 이 기기를 예전부터 쓰던 사람(다른 기록이 남아 있음)은 식당 방 그대로, 처음 온 사람은 가게콕핏(무료)로 시작
   let old = true; try { old = ['solo3d_tour', 'solo3d_zoom', 'solo3d_q', 'solo3d_theme', 'solo3d_brief', 'solo_terms_agreed'].some(k => localStorage.getItem(k) !== null); } catch (e) {}
   if (old) return 'restaurant';
-  PK_FIRST = true; POCKET = true; return 'home'; })(); // 처음 온 사람: 용돈냥이 방을 뒤에 두고 4가지 모드 고르기 창을 띄운다(고르는 순간 저장)
+  PK_FIRST = true; POCKET = true; return 'home'; })(); // 처음 온 사람: 가게콕핏 방을 뒤에 두고 4가지 모드 고르기 창을 띄운다(고르는 순간 저장)
 const modeId = () => POCKET ? 'pocket' : MODE;
 const pocketCfg = () => PCFG || Object.assign({}, MODES.home, MODES.pocket, { obj: Object.assign({}, MODES.home.obj, MODES.pocket.obj) });
 const MC = () => POCKET ? pocketCfg() : MODES[MODE];
@@ -741,7 +742,7 @@ const LIVE_CH = (window.soloI18n && soloI18n.liveCh()) || ['홀 매출', '배민
 const LIVE_FIX = ['임차료', '관리비', '통신비', '세금과공과', '기타'];
 const LIVE_ORDER = ['보통예금', '매출액', '식자재비', '임차료', '인건비', '지급수수료', '소모품비', '광고선전비', '통신비', '수도광열비', '보험료', '세금과공과', '차량유지비', '접대비', '기타비용', '개인출금'];
 const REAL = { on: false, uid: null, status: 'idle', docs: [], unsub: null, db: null, staff: null, staffState: 'idle' };
-const isLive = () => REAL.on && REAL.status === 'ok' && MODE !== 'home' && !POCKET; // 용돈냥이(POCKET)는 연습용: 실제 장부를 읽지도 쓰지도 않는다
+const isLive = () => REAL.on && REAL.status === 'ok' && MODE !== 'home' && !POCKET; // 가게콕핏(POCKET)는 연습용: 실제 장부를 읽지도 쓰지도 않는다
 const byDateId = (a, b) => (String(a.date) + String(a.id)).localeCompare(String(b.date) + String(b.id));
 function liveMonth() {
   const k = kst(), ym = k.ym;
@@ -1836,7 +1837,7 @@ function renderPanel() {
     h += `<div class="sec" style="margin-top:16px"><span>이번 달 직원별 예상 급여</span><span>근무시간 × 시급</span></div><div class="rows">`;
     h += ss.map(x => `<div class="pay"><div class="l"><b>${esc(x.st.name)}</b><span class="d num">${x.days}일 · ${hm(x.mins)}${x.st.wage ? ' × ' + won(x.st.wage) : ''}</span></div><b class="num">${won(x.pay)}</b></div>`).join('');
     h += `<div class="row total"><div class="l"><span>합계</span></div><b class="num">${won(totalPay)}</b></div></div>`;
-    h += `<p class="hintp">예상 급여는 근무시간 × 시급 기준(주휴수당·4대보험·세금 제외). 실제 출퇴근·급여명세서는 <b>'용돈냥이 PRO 근태관리'</b>에서 관리해요.</p>`;
+    h += `<p class="hintp">예상 급여는 근무시간 × 시급 기준(주휴수당·4대보험·세금 제외). 실제 출퇴근·급여명세서는 <b>'가게콕핏 PRO 근태관리'</b>에서 관리해요.</p>`;
     h += `<a class="primary linkbtn" href="${STAFF_APP_URL}" target="_blank" rel="noopener">🔗 근태관리 앱 열기 ↗</a>`;
   }
   pBody.innerHTML = h; lastNewId = null;
@@ -2249,7 +2250,7 @@ function liveRefresh(first) {
 let lastIdNum = 0;
 const newLedgerId = () => { lastIdNum = Math.max(Date.now(), lastIdNum + 1); return String(lastIdNum); };
 async function liveSave(act, btn) {
-  if (POCKET) return; // 용돈냥이(연습용)에서는 어떤 경로로 불려도 users/{uid}/ledger 에 쓰지 않는다
+  if (POCKET) return; // 가게콕핏(연습용)에서는 어떤 경로로 불려도 users/{uid}/ledger 에 쓰지 않는다
   const amtIn = pBody.querySelector('#fAmt'), amount = Number(digits(amtIn && amtIn.value));
   if (!amount || amount > 100000000) { amtIn.classList.remove('err'); void amtIn.offsetWidth; amtIn.classList.add('err'); amtIn.focus(); return; }
   const date = kst().date, id = newLedgerId(); let rec;
@@ -2368,13 +2369,13 @@ function toast(msg, bad) { toastEl.textContent = msg; toastEl.classList.toggle('
    ========================================================= */
 const PICKLE_URL = 'https://craftburgers1.github.io/BUSINESS/2d.html?by=pickle', LEDGER_URL = 'https://craftburgers1.github.io/BUSINESS/', STAFF_URL2 = 'https://craftburgers1.github.io/craftburger/';
 const AI_SHORT = {
-  restaurant: `내 용돈냥이 PRO 가계부(${PICKLE_URL})에 들어가서 이 영수증이나 내가 연결한 쿠팡·네이버쇼핑·G마켓 주문내역을 보고 날짜·카테고리·금액별로 입력해 줘! 저장할 때 입력한 사람 칸은 피클로 골라 줘. 처음 로그인은 내가 피클 브라우저에서 직접 할게.`,
-  salon: `내 용돈냥이 PRO 가계부(${PICKLE_URL})에 들어가서 이 영수증이나 내가 연결한 쿠팡·네이버쇼핑·G마켓 재료·소모품 주문내역, 그리고 시술 매출 내역을 보고 날짜·카테고리·금액별로 입력해 줘! 저장할 때 입력한 사람 칸은 피클로 골라 줘. 처음 로그인은 내가 피클 브라우저에서 직접 할게.`,
-  home: `내 용돈냥이 PRO 가계부(${PICKLE_URL})에 들어가서 이 장보기·생활비 영수증이나 내가 연결한 쿠팡·네이버쇼핑·G마켓 주문내역을 보고 날짜·카테고리·금액별로 입력해 줘! 저장할 때 입력한 사람 칸은 피클로 골라 줘. 처음 로그인은 내가 피클 브라우저에서 직접 할게.`,
-  food: `내 용돈냥이 PRO 가계부(${PICKLE_URL})에 들어가서 이 영수증이나 내가 연결한 쿠팡·네이버쇼핑·G마켓 주문내역, 그리고 배민·쿠팡이츠·요기요·포스 매출 내역(수수료·배달비는 월말 정산서 기준)을 보고 날짜·카테고리·금액별로 입력해 줘! 저장할 때 입력한 사람 칸은 피클로 골라 줘. 처음 로그인은 내가 피클 브라우저에서 직접 할게.`
+  restaurant: `내 가게콕핏 PRO 가계부(${PICKLE_URL})에 들어가서 이 영수증이나 내가 연결한 쿠팡·네이버쇼핑·G마켓 주문내역을 보고 날짜·카테고리·금액별로 입력해 줘! 저장할 때 입력한 사람 칸은 피클로 골라 줘. 처음 로그인은 내가 피클 브라우저에서 직접 할게.`,
+  salon: `내 가게콕핏 PRO 가계부(${PICKLE_URL})에 들어가서 이 영수증이나 내가 연결한 쿠팡·네이버쇼핑·G마켓 재료·소모품 주문내역, 그리고 시술 매출 내역을 보고 날짜·카테고리·금액별로 입력해 줘! 저장할 때 입력한 사람 칸은 피클로 골라 줘. 처음 로그인은 내가 피클 브라우저에서 직접 할게.`,
+  home: `내 가게콕핏 PRO 가계부(${PICKLE_URL})에 들어가서 이 장보기·생활비 영수증이나 내가 연결한 쿠팡·네이버쇼핑·G마켓 주문내역을 보고 날짜·카테고리·금액별로 입력해 줘! 저장할 때 입력한 사람 칸은 피클로 골라 줘. 처음 로그인은 내가 피클 브라우저에서 직접 할게.`,
+  food: `내 가게콕핏 PRO 가계부(${PICKLE_URL})에 들어가서 이 영수증이나 내가 연결한 쿠팡·네이버쇼핑·G마켓 주문내역, 그리고 배민·쿠팡이츠·요기요·포스 매출 내역(수수료·배달비는 월말 정산서 기준)을 보고 날짜·카테고리·금액별로 입력해 줘! 저장할 때 입력한 사람 칸은 피클로 골라 줘. 처음 로그인은 내가 피클 브라우저에서 직접 할게.`
 };
 const AI_FULL = {
-  restaurant: `너는 내 매장 전담 비서야. 내 용돈냥이 PRO 가계부(${PICKLE_URL})와 근태관리(${STAFF_URL2})를 연결해 두고 아래 자동화를 맡아 줘.
+  restaurant: `너는 내 매장 전담 비서야. 내 가게콕핏 PRO 가계부(${PICKLE_URL})와 근태관리(${STAFF_URL2})를 연결해 두고 아래 자동화를 맡아 줘.
 
 [진행 순서]
 1단계(먼저 설명): 지금 바로 연결부터 하지 말고, 먼저 위 두 앱 주소를 직접 열어 어떤 기능들이 있는지 살펴본 뒤 '이 앱들과 너를 연결하면 내 가게 운영이 구체적으로 어떻게 편해지는지' 쉽고 상세하게 먼저 브리핑해 줘.
@@ -2385,7 +2386,7 @@ const AI_FULL = {
 2. 매일 자정: 배민·쿠팡이츠·네이버 긍정 리뷰(4~5점)에 매장 톤으로 답글 달고 보고(1~3점 부정 리뷰는 답글 달지 말고 즉시 나에게 알림)
 3. 지출 정리: 내가 보내는 영수증 사진이나 쿠팡·네이버쇼핑·G마켓 주문내역은 날짜·항목별로 가계부에 입력
 4. 예약 알림: 네이버 예약 메일이 오면 나에게 바로 알리고 캘린더에 등록해 줘.`,
-  salon: `너는 내 미용실 전담 비서야. 내 용돈냥이 PRO 가계부(${PICKLE_URL})와 근태관리(${STAFF_URL2})를 연결해 두고 아래 자동화를 맡아 줘.
+  salon: `너는 내 미용실 전담 비서야. 내 가게콕핏 PRO 가계부(${PICKLE_URL})와 근태관리(${STAFF_URL2})를 연결해 두고 아래 자동화를 맡아 줘.
 
 [진행 순서]
 1단계(먼저 설명): 지금 바로 연결부터 하지 말고, 먼저 위 두 앱 주소를 직접 열어 어떤 기능들이 있는지 살펴본 뒤 '이 앱들과 너를 연결하면 내 미용실 운영이 구체적으로 어떻게 편해지는지' 쉽고 상세하게 먼저 브리핑해 줘.
@@ -2396,7 +2397,7 @@ const AI_FULL = {
 2. 매일 자정: 네이버·카카오 긍정 리뷰(4~5점)에 매장 톤으로 답글 달고 보고(1~3점 부정 리뷰는 답글 달지 말고 즉시 나에게 알림)
 3. 재료 주문 정리: 내가 보내는 영수증 사진이나 쿠팡·네이버쇼핑·G마켓 재료·소모품 주문내역은 날짜·항목별로 가계부에 입력
 4. 시술 예약 알림: 네이버 예약 메일이 오면 나에게 바로 알리고 캘린더에 등록해 줘.`,
-  home: `너는 우리집 살림 전담 비서야. 내 용돈냥이 PRO 가계부(${PICKLE_URL})를 연결해 두고 아래 자동화를 맡아 줘.
+  home: `너는 우리집 살림 전담 비서야. 내 가게콕핏 PRO 가계부(${PICKLE_URL})를 연결해 두고 아래 자동화를 맡아 줘.
 
 [진행 순서]
 1단계(먼저 설명): 지금 바로 연결부터 하지 말고, 먼저 위 가계부 주소를 직접 열어 어떤 기능들이 있는지 살펴본 뒤 '이 앱과 너를 연결하면 우리집 살림이 구체적으로 어떻게 편해지는지' 쉽고 상세하게 먼저 브리핑해 줘.
@@ -2422,7 +2423,7 @@ function pickleLinks() {
   return { android, ios, inApp, store, label: android ? 'Play 스토어에서 피클 설치·열기' : ios ? 'App Store에서 피클 설치·열기' : '피클 홈페이지 열기',
     chrome: 'intent://play.google.com/store/apps/details?id=com.pickle.client#Intent;scheme=https;package=com.android.chrome;end' };
 }
-// v42: 피클이 포스·배달앱을 스스로 물어보고 연결하는 프롬프트(soloPickle.js, 2D와 같은 파일). 가정용·용돈냥이·파일을 못 불렀을 때는 예전 문장 그대로.
+// v42: 피클이 포스·배달앱을 스스로 물어보고 연결하는 프롬프트(soloPickle.js, 2D와 같은 파일). 가정용·가게콕핏·파일을 못 불렀을 때는 예전 문장 그대로.
 const aiSP = () => (window.soloPickle && MODE !== 'home') ? window.soloPickle : null;
 const aiSpOpt = full => ({ mode: MODE === 'salon' ? 'salon' : 'restaurant', full, ledgerUrl: PICKLE_URL, staffUrl: STAFF_URL2 });
 const aiFullText = () => aiSP() ? aiSP().prompt(aiSpOpt(true)) : AI_FULL[MODE];
@@ -2590,8 +2591,8 @@ document.querySelectorAll('.themes [data-t]').forEach(b => b.addEventListener('c
    - 테마 레이어(TMATS) 스냅샷 뒤에 만들어서, 판 글자면은 여기서 직접 칠함 / 틀·다리는 snapMat으로 테마 적용
    ========================================================= */
 const SIGNF = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
-const STORE_KEY = 'solo3d_store', STORE_DEF = { restaurant: '냥이 버거', salon: '냥이 미용실', home: '우리집', pocket: '용돈냥이' };
-const STORE_CHIPS = { restaurant: ['우리 가게 버거', '할머니손칼국수', '냥이 반점'], salon: ['냥이 미용실', '우리 동네 헤어', '할머니손칼국수'], home: ['우리집', '행복한 우리집', '할머니손칼국수'], pocket: ['용돈냥이', '내 용돈기입장', '우리집 용돈기입장'] };
+const STORE_KEY = 'solo3d_store', STORE_DEF = { restaurant: '냥이 버거', salon: '냥이 미용실', home: '우리집', pocket: '가게콕핏' };
+const STORE_CHIPS = { restaurant: ['우리 가게 버거', '할머니손칼국수', '냥이 반점'], salon: ['냥이 미용실', '우리 동네 헤어', '할머니손칼국수'], home: ['우리집', '행복한 우리집', '할머니손칼국수'], pocket: ['가게콕핏', '내 용돈기입장', '우리집 용돈기입장'] };
 const STORE_MAX = 14;
 REAL.storeName = null;
 function storeLocal() { try { const v = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
@@ -3761,7 +3762,7 @@ renderPanel = function () { _renderPanel_book(); if (activeKey === 'ledger') { p
 function bookRefresh() { if (activeKey === 'ledger') { const y = pBody.scrollTop; renderPanel(); pBody.scrollTop = y; } }
 async function bookXlsx() {
   BK.busy = 'xlsx'; BK.msg = ''; BK.link = ''; bookRefresh();
-  try { await loadBook(); const o = bookOpts(); window.SoloBook.download(window.SoloBook.build(o), `용돈냥이PRO_세무장부_${o.tag}`); BK.msg = `✅ 엑셀 파일을 받았어요 (${o.entries.length}건)` + (isLive() ? '' : ' · 체험 데이터');
+  try { await loadBook(); const o = bookOpts(); window.SoloBook.download(window.SoloBook.build(o), `가게콕핏PRO_세무장부_${o.tag}`); BK.msg = `✅ 엑셀 파일을 받았어요 (${o.entries.length}건)` + (isLive() ? '' : ' · 체험 데이터');
   } catch (e) { BK.msg = '엑셀을 만들지 못했어요 (인터넷 연결을 확인하고 다시 눌러 주세요)'; }
   BK.busy = false; bookRefresh();
 }
@@ -3772,7 +3773,7 @@ async function bookSheet() {
   BK.busy = 'gs'; BK.msg = '📊 구글 시트를 만드는 중…'; BK.link = ''; bookRefresh();
   const run = async token => { await loadBook(); const o = bookOpts(), wb = window.SoloBook.build(o), folder = await driveFolder(token, window.soloI18n ? soloI18n.folder('book') : '솔로운영_장부', '');
     const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(':', '');
-    return window.SoloBook.uploadAsGoogleSheet((u, op) => driveFetch(u, op, token), folder, `용돈냥이PRO_세무장부_${o.tag}_${hm}`, wb); };
+    return window.SoloBook.uploadAsGoogleSheet((u, op) => driveFetch(u, op, token), folder, `가게콕핏PRO_세무장부_${o.tag}_${hm}`, wb); };
   try { let f; try { f = await run(await tokenP); } catch (e) { if (!(e && e.message === 'drive-401')) throw e; f = await run(await driveGetToken(true)); }
     BK.link = f.webViewLink || (f.id ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(f.id)}/edit` : ''); BK.msg = '✅ 내 구글 드라이브 [솔로운영_장부] 폴더에 시트를 만들었어요';
     if (BK.link) { try { window.open(BK.link, '_blank', 'noopener'); } catch (e) {} }
@@ -3813,7 +3814,7 @@ document.querySelectorAll('[data-zoom]').forEach(b => { let hold = 0, rep = 0; c
 /* ---- 👋 처음 온 사람용 30초 안내 (한 번만, 내정보에서 다시 보기) ---- */
 const TOUR_KEY = 'solo3d_tour'; let tourI = 0;
 const TOUR = () => { if (POCKET) return POCKET_TOUR(); const c = MC(), home = MODE === 'home'; return [
-  ['👋', '용돈냥이 PRO에 오신 걸 환영해요', '가게 안을 둘러보며 쓰는 가계부예요. 30초만 보면 바로 쓸 수 있어요.<br><b>🧪 지금은 베타(시험 운영) 버전</b>이라 기능이 바뀌거나 오류가 있을 수 있어요. 중요한 장부는 엑셀·구글 시트로도 내보내 두세요.'],
+  ['👋', '가게콕핏 PRO에 오신 걸 환영해요', '가게 안을 둘러보며 쓰는 가계부예요. 30초만 보면 바로 쓸 수 있어요.<br><b>🧪 지금은 베타(시험 운영) 버전</b>이라 기능이 바뀌거나 오류가 있을 수 있어요. 중요한 장부는 엑셀·구글 시트로도 내보내 두세요.'],
   ['👆', '둘러보기 · 줌', '화면을 <b>드래그</b>하면 고개를 돌려요. <b>두 손가락</b>을 벌리거나 오므리면(PC는 휠) 앞뒤로 움직이고, 아래 <b>➖ ➕</b> 버튼으로도 돼요.'],
   ['🎯', '물건·사람을 탭하세요', `<b>${OBJ.pos.emoji} ${OBJ.pos.name}</b>는 이번 달 요약, <b>🧊 냉장고</b>는 ${esc(c.varW)}, <b>${OBJ.safe.emoji} ${OBJ.safe.name}</b>는 고정비, <b>📅 달력</b>은 날짜별 내역이에요.`],
   ['🧑‍💼', '입력은 세무담당 직원에게', '<b>AI 자동입력</b>(영수증 사진·주문내역), <b>직접 입력</b>, ' + (home ? '정산표' : '세무회계 장부(복식부기)') + ', 영수증함, 홈택스 엑셀을 모두 맡아요.'],
@@ -3966,12 +3967,12 @@ function reportCard() {
   L.forEach((r, i) => { const y = 710 + i * 130; x.fillStyle = '#4a3b30'; x.font = F(44, 800); x.fillText(r.label, 120, y); x.textAlign = 'right'; x.fillText(`${r.r.toFixed(1)}%`, W - 120, y); x.textAlign = 'left';
     x.fillStyle = '#f1ece4'; x.beginPath(); x.roundRect(120, y + 66, W - 240, 18, 9); x.fill(); x.fillStyle = '#ef8a74'; x.beginPath(); x.roundRect(120, y + 66, Math.max(18, (W - 240) * Math.min(100, r.r) / 100), 18, 9); x.fill(); });
   x.fillStyle = '#8a7667'; x.font = F(34, 600); x.fillText(`기록한 날 ${dp}일 · 전표 ${c.n}건` + (B.pickle ? ` · 🤖 자동입력 ${B.pickle}건` : ''), 90, H - 190);
-  x.fillStyle = '#4a3b30'; x.font = F(40, 800); x.fillText('용돈냥이 PRO 가계부', 90, H - 130); x.fillStyle = '#8a7667'; x.font = F(30, 600); x.fillText('craftburgers1.github.io/BUSINESS', 90, H - 78);
+  x.fillStyle = '#4a3b30'; x.font = F(40, 800); x.fillText('가게콕핏 PRO 가계부', 90, H - 130); x.fillStyle = '#8a7667'; x.font = F(30, 600); x.fillText('craftburgers1.github.io/BUSINESS', 90, H - 78);
   return cvs;
 }
 async function shareReport(btn) {
   btn.disabled = true; const old = btn.textContent; btn.textContent = '만드는 중…';
-  try { const blob = await new Promise(r => reportCard().toBlob(r, 'image/png')), k = kst(), name = `용돈냥이PRO_성적표_${k.ym}.png`, file = new File([blob], name, { type: 'image/png' });
+  try { const blob = await new Promise(r => reportCard().toBlob(r, 'image/png')), k = kst(), name = `가게콕핏PRO_성적표_${k.ym}.png`, file = new File([blob], name, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: '우리 가게 성적표' }); } catch (e) { if (!(e && e.name === 'AbortError')) throw e; } }
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('🏆 성적표 이미지를 받았어요'); }
   } catch (e) { toast('성적표를 만들지 못했어요. 다시 눌러 주세요', true); }
@@ -4293,7 +4294,7 @@ function pkLeft() { const k = kst(); return Math.max(1, new Date(Date.UTC(k.y, k
 function pkGoalCheck() { if (!G.s) return; const g = pkGoal(), k = kst(); if (g.g > 0 && month().net >= g.g && G.s.pGoalHit !== k.ym) { G.s.pGoalHit = k.ym; gReward(100, 50, `🐷 ${k.m}월 모으기 목표 달성! +100 🪙`, true); } }
 const _gGoalCheck_pk = gGoalCheck; gGoalCheck = function () { if (POCKET) return pkGoalCheck(); return _gGoalCheck_pk(); };
 const _gQuests_pk = gQuests; gQuests = function () { const q = _gQuests_pk(); if (POCKET) q.forEach(x => { if (x.id === 'brief') x.txt = '저금통 목표 확인하기'; }); return q; };
-const _adSync_pk = adSync; adSync = function () { if (POCKET && smOpen !== 'shop') { smAd.hidden = true; return; } _adSync_pk(); }; // 용돈냥이에서는 장보기 TV 창에서만 광고를 띄운다
+const _adSync_pk = adSync; adSync = function () { if (POCKET && smOpen !== 'shop') { smAd.hidden = true; return; } _adSync_pk(); }; // 가게콕핏에서는 장보기 TV 창에서만 광고를 띄운다
 
 // 🐷 돼지 저금통(금고 자리)
 const piggy = new THREE.Group(); piggy.position.set(-0.45, COUNTER_TOP, -0.33); piggy.rotation.y = -Math.PI / 2 + 0.45; piggy.visible = false; scene.add(piggy);
@@ -4405,7 +4406,7 @@ ownerTalk = function () { if (!POCKET) return _ownerTalk_pk(); delete bubble.dat
   face.classList.remove('wiggle'); void face.offsetWidth; face.classList.add('wiggle'); waveT = performance.now(); };
 
 function POCKET_TOUR() { return [
-  ['👋', '용돈냥이에 오신 걸 환영해요', '내 방을 둘러보며 쓰는 용돈기입장이에요. <b>들어온 돈</b>, <b>나간 돈</b>, <b>모으기 목표</b> 이 세 가지만 하면 돼요.'],
+  ['👋', '가게콕핏에 오신 걸 환영해요', '내 방을 둘러보며 쓰는 용돈기입장이에요. <b>들어온 돈</b>, <b>나간 돈</b>, <b>모으기 목표</b> 이 세 가지만 하면 돼요.'],
   ['👆', '둘러보기', '화면을 <b>드래그</b>하면 고개를 돌려요. 아래 <b>➖ ➕</b> 버튼으로 앞뒤로 움직여요.'],
   ['📝', '노트북을 눌러서 적어요', '<b>📝 내 장부</b>를 누르고 <b>들어온 돈</b>이나 <b>나간 돈</b>을 고른 뒤 금액만 넣으면 끝이에요.'],
   ['🐷', '저금통에 목표를 정해요', '<b>🐷 저금통</b>을 누르면 이번 달에 얼마를 모을지 정하고, 지금 얼마나 모았는지 볼 수 있어요.'],
@@ -4416,32 +4417,32 @@ renderMe = function () { _renderMe_pk(); if (!POCKET) return;
   const m = smBody.querySelector('.rows.manual'); if (!m) return;
   m.innerHTML = [['📝 내 장부(노트북)', '들어온 돈 적기 — 용돈·아르바이트·기타'], ['📝 내 장부(노트북)', '나간 돈 적기 — 간식·학용품·교통 등'], ['🐷 저금통', '이번 달 모으기 목표 정하기 · 진행률 보기'], ['📅 벽걸이 달력', '날짜별로 적은 내용 보기'], ['🪧 간판 · 📋 게시판 · 🎨 메뉴판', '이름 · 방 종류 · 테마 바꾸기'], ['🔥🪙 위쪽 버튼', '레벨 · 연속 기록 · 오늘의 할 일'], ['🛋️ 아래 버튼', '방 꾸미기 — 코인으로 사서 원하는 자리에 놓기'], ['📊 2D 버튼', '글자로 보는 용돈기입장 · 계속 저장하려면 여기서']].map(([x, y]) => `<div class="row"><div class="l"><b>${x}</b></div><span class="d" style="text-align:right">${y}</span></div>`).join('');
   m.insertAdjacentHTML('afterend', `<p class="hintp">🤖 AI 비서 피클을 쓴다면 이렇게 말해 보세요: <b>"내 용돈기입장(${LEDGER_URL}2d.html?mode=pocket&amp;by=pickle)에 들어온 돈·나간 돈을 대신 적어 줘"</b></p>`); };
-/* ---- 🐱 브랜드 (v25): 앱 = 용돈냥이 · 용돈기입장 모드 = 「용돈냥이」(무료) · 식당·미용실·가정 방 = 「용돈냥이 PRO」
+/* ---- 🐱 브랜드 (v25): 앱 = 가게콕핏 · 용돈기입장 모드 = 「가게콕핏」(무료) · 식당·미용실·가정 방 = 「가게콕핏 PRO」
    잠금·결제 화면은 없다. PRO 방도 로그인 없이 체험판으로 바로 열린다(지금은 무료 베타). 저장 키·주소·함수 이름은 그대로. */
 const _applyModeUI_br = applyModeUI;
 applyModeUI = function () { _applyModeUI_br();
-  const t = document.getElementById('tier'); if (t) { t.textContent = POCKET ? '무료' : 'PRO'; t.classList.toggle('free', POCKET); t.title = POCKET ? '용돈냥이 · 무료 기본 모드' : '용돈냥이 PRO · 가게·가정용 (지금은 무료 베타, 로그인 없이 체험)'; }
-  const mk = document.querySelector('#hud .mark'); if (mk) mk.title = POCKET ? '용돈냥이' : '용돈냥이 PRO';
+  const t = document.getElementById('tier'); if (t) { t.textContent = POCKET ? '무료' : 'PRO'; t.classList.toggle('free', POCKET); t.title = POCKET ? '가게콕핏 · 무료 기본 모드' : '가게콕핏 PRO · 가게·가정용 (지금은 무료 베타, 로그인 없이 체험)'; }
+  const mk = document.querySelector('#hud .mark'); if (mk) mk.title = POCKET ? '가게콕핏' : '가게콕핏 PRO';
   const a = document.querySelector('#hud a.twod'); if (a && !POCKET) a.href = '2d.html?mode=pro';
   if (POCKET && /[?&]mode=pro\b/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } };
 const _renderSm_br = renderSm;
 renderSm = function () { _renderSm_br(); if (smOpen !== 'board') return;
-  smTitle.textContent = '📋 업종 게시판 — 용돈냥이 · PRO';
-  const l = smBody.querySelector('.ailead'); if (l) l.innerHTML = '<b>🐱 용돈냥이</b>(무료 용돈기입장)와 <b>용돈냥이 PRO</b>(가게·가정용) 중에서 고르세요. 고르면 그 방으로 바로 옮겨가요.';
+  smTitle.textContent = '📋 업종 게시판 — 가게콕핏 · PRO';
+  const l = smBody.querySelector('.ailead'); if (l) l.innerHTML = '<b>🐱 가게콕핏</b>(무료 용돈기입장)와 <b>가게콕핏 PRO</b>(가게·가정용) 중에서 고르세요. 고르면 그 방으로 바로 옮겨가요.';
   smBody.querySelectorAll('.mcard').forEach(c => { const free = c.dataset.m2 === 'pocket'; c.insertAdjacentHTML('afterbegin', `<span class="tierc${free ? ' free' : ''}">${free ? '무료' : 'PRO'}</span>`); });
   smBody.insertAdjacentHTML('beforeend', '<p class="pnote" style="margin:10px 0 0">🧪 지금은 <b>무료 베타</b>예요. PRO 방(식당·미용실·가정)과 직원·근태도 <b>로그인 없이 바로 체험</b>할 수 있어요.</p>'); };
 const _renderMe_br = renderMe;
 renderMe = function () { _renderMe_br();
-  smBody.insertAdjacentHTML('afterbegin', `<p class="hintp" style="margin:0 0 8px">🐱 <b>${POCKET ? '용돈냥이' : '용돈냥이 PRO'}</b> ${POCKET ? '· 무료 기본 모드' : '· 가게·가정용'} · 지금은 무료 베타, 로그인 없이 체험할 수 있어요</p>`);
+  smBody.insertAdjacentHTML('afterbegin', `<p class="hintp" style="margin:0 0 8px">🐱 <b>${POCKET ? '가게콕핏' : '가게콕핏 PRO'}</b> ${POCKET ? '· 무료 기본 모드' : '· 가게·가정용'} · 지금은 무료 베타, 로그인 없이 체험할 수 있어요</p>`);
   if (!POCKET) { const a = smBody.querySelector('a.linkghost'); if (a) a.href = '2d.html?mode=pro'; } };
-/* ---- 📒 용돈냥이 헤더 (v26 → v27): 로그인하면 ☁ 내 용돈기입장(계정 저장), 아니면 🧪 체험 + 로그인 버튼. 사업자 장부(users/{uid}/ledger)에는 쓰지 않는다 ---- */
+/* ---- 📒 가게콕핏 헤더 (v26 → v27): 로그인하면 ☁ 내 용돈기입장(계정 저장), 아니면 🧪 체험 + 로그인 버튼. 사업자 장부(users/{uid}/ledger)에는 쓰지 않는다 ---- */
 const _renderAuth_pk = renderAuth;
 renderAuth = function () { _renderAuth_pk(); pkSync(false); if (!POCKET) return;
   if (REAL.on && (REAL.status === 'ok' || REAL.status === 'loading')) authEl.innerHTML = `<span class="badge live">☁ 내 용돈기입장 · ${PKC.on ? '저장 중' : PKC.err ? '연결 실패' : '불러오는 중…'}</span><button class="obtn" type="button" data-auth="out" title="로그아웃하고 체험으로 돌아가요">↩ 체험 모드로</button>`;
   else if (!REAL.on) authEl.innerHTML = '<span class="badge demo">🧪 <em>체험 · 저장 안 됨</em></span><button class="gbtn" type="button" data-auth="in"><i class="g"></i>Google 로그인하면 저장돼요</button>';
   setHudVar(); };
-/* ---- 💼 알바비 + ☁ 용돈냥이 계정 저장 + 🤖 용돈 도우미 + 첫 방문 모드 고르기 (v27) ----
-   · 용돈냥이(POCKET)에서 로그인하면 users/{uid}/pocket_ledger · settings/pocket · pocketJobs 에 저장한다(2D 용돈냥이와 같은 데이터).
+/* ---- 💼 알바비 + ☁ 가게콕핏 계정 저장 + 🤖 용돈 도우미 + 첫 방문 모드 고르기 (v27) ----
+   · 가게콕핏(POCKET)에서 로그인하면 users/{uid}/pocket_ledger · settings/pocket · pocketJobs 에 저장한다(2D 가게콕핏과 같은 데이터).
    · 사업자 장부(users/{uid}/ledger)와 사업자 설정(settings/config)에는 쓰지 않는다. v26 의 차단(isLive 의 !POCKET, liveSave 첫 줄)은 그대로.
    · 여기 있는 것은 모두 POCKET 일 때만 움직인다. 식당·미용실·가정 방은 그대로. */
 const PKC = { on: false, uid: null, loading: false, t: 0, err: '', docs: [], jobs: [], set: {} };
@@ -4576,7 +4577,7 @@ smEl.addEventListener('click', e => { const b = e.target.closest('button'); if (
   if (a === 'aj-save') { pkJobSave(b); return; }
   if (b.dataset.jid) pkJobAct(a, b.dataset.jid, b); });
 
-// 💼 알바비 보드(카운터 오른쪽 메모판) — 용돈냥이 방에서만 보인다
+// 💼 알바비 보드(카운터 오른쪽 메모판) — 가게콕핏 방에서만 보인다
 const albaBoard = new THREE.Group(); albaBoard.position.set(0.66, COUNTER_TOP, -0.56); albaBoard.rotation.y = -0.2; albaBoard.visible = false; scene.add(albaBoard);
 const albaCanvas = document.createElement('canvas'); albaCanvas.width = 320; albaCanvas.height = 240;
 const albaTex = new THREE.CanvasTexture(albaCanvas); albaTex.colorSpace = THREE.SRGBColorSpace;
@@ -4609,7 +4610,7 @@ drawBoard = function () { if (!POCKET) return _drawBoard_pk();
   g.fillStyle = '#4a3b30'; g.fillText(`💼 알바비 ${jm.pay.toLocaleString('ko-KR')}원`, 18, 152);
   g.fillStyle = '#8f7a69'; g.font = `600 16px ${FONT}`; g.fillText(`남은 돈 ${won(mo.net)}`, 18, 190); g.fillText('탭하면 절약 팁이 나와요', 18, 216);
   boardTex.needsUpdate = true; };
-function pkAiPrompt() { return `내 용돈냥이 용돈기입장(${LEDGER_URL}2d.html?mode=pocket&by=pickle)에 들어온 돈·나간 돈을 대신 적어 줘. 처음 로그인은 내가 직접 할게.`; }
+function pkAiPrompt() { return `내 가게콕핏 용돈기입장(${LEDGER_URL}2d.html?mode=pocket&by=pickle)에 들어온 돈·나간 돈을 대신 적어 줘. 처음 로그인은 내가 직접 할게.`; }
 function pkSummary() { const mo = month(), jm = pkJobMonth(); return cards3(['들어온 돈', mo.s], ['나간 돈', mo.exp], ['받을 알바비', jm.pay]); }
 function renderPkAi() { const L = pickleLinks();
   smTitle.textContent = '🤖 AI 비서 · 용돈 도우미';
@@ -4630,9 +4631,9 @@ function renderPkHelp() { const gl = pkGoal(), mo = month(), jm = pkJobMonth(), 
     <button type="button" class="ghost" data-act="pk-go" data-to="alba" style="margin-top:8px">💼 알바비 적기</button><button type="button" class="ghost" data-act="pk-go" data-to="pkai">🤖 피클에게 물어보는 법</button>`; }
 
 // 처음 온 사람: 4가지 모드 고르기 (한 번 고르면 solo3d_mode 에 기억. 왼쪽 벽 📋 업종 게시판에서 언제든 바꿈)
-function renderPick() { smTitle.textContent = '🐱 용돈냥이에 오신 걸 환영해요';
+function renderPick() { smTitle.textContent = '🐱 가게콕핏에 오신 걸 환영해요';
   smBody.innerHTML = `<p class="ailead">어떤 모드로 시작할까요? <b>한 번 고르면 기억</b>해 두고, 왼쪽 벽 <b>📋 업종 게시판</b>에서 언제든 바꿀 수 있어요.</p>
-    <div class="mcards" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['restaurant', '식당·카페'], ['salon', '미용실'], ['home', '주부·가정'], ['pocket', '용돈냥이']].map(([m, t]) => `<button type="button" class="mcard" data-pick="${m}" style="min-height:104px"><span class="tierc${m === 'pocket' ? ' free' : ''}">${m === 'pocket' ? '무료' : 'PRO'}</span><i>${MODES[m].icon}</i><b>${t}</b><span style="font-size:11px;color:var(--muted);font-weight:600">${m === 'pocket' ? '용돈기입장 · 알바비' : m === 'home' ? '가계부 · 정산표' : '가게 장부 · 직원'}</span></button>`).join('')}</div>
+    <div class="mcards" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['restaurant', '식당·카페'], ['salon', '미용실'], ['home', '주부·가정'], ['pocket', '가게콕핏']].map(([m, t]) => `<button type="button" class="mcard" data-pick="${m}" style="min-height:104px"><span class="tierc${m === 'pocket' ? ' free' : ''}">${m === 'pocket' ? '무료' : 'PRO'}</span><i>${MODES[m].icon}</i><b>${t}</b><span style="font-size:11px;color:var(--muted);font-weight:600">${m === 'pocket' ? '용돈기입장 · 알바비' : m === 'home' ? '가계부 · 정산표' : '가게 장부 · 직원'}</span></button>`).join('')}</div>
     <p class="pnote" style="margin:10px 0 0">🧪 지금은 <b>무료 베타</b>예요. PRO 모드도 로그인 없이 바로 체험할 수 있어요.</p>`; }
 function pkPickDone(m) { PK_FIRST = false; try { localStorage.setItem(MODE_KEY, m); } catch (e) {} let seen = true; try { seen = !!localStorage.getItem(TOUR_KEY); } catch (e) {}
   if (!seen) { const go = n => setTimeout(() => { if (camTween || switching) { if (n < 40) go(n + 1); return; } if (!smOpen && !aiOpen && !activeKey) openTour(); }, n ? 400 : 900); go(0); } }
@@ -4656,20 +4657,20 @@ const _applyModeUI_27 = applyModeUI;
 applyModeUI = function () { _applyModeUI_27(); pkSync(true); };
 const _renderPanel_27 = renderPanel;
 renderPanel = function () { _renderPanel_27(); if (!POCKET || activeKey !== 'pos') return; const hs = pBody.querySelectorAll('.hintp'), hp = hs[hs.length - 1]; if (!hp) return;
-  hp.innerHTML = PKC.on ? `☁ 여기서 적은 내용은 <b>내 계정에 저장</b>되고 <a href="${PK_2D}" style="color:var(--coral);font-weight:800">📊 2D 용돈냥이</a>에서도 똑같이 보여요.` : `🧪 지금은 <b>체험</b>이라 새로 열면 처음으로 돌아가요. <b>Google 로그인</b>하면 내 계정에 저장돼요.`; };
+  hp.innerHTML = PKC.on ? `☁ 여기서 적은 내용은 <b>내 계정에 저장</b>되고 <a href="${PK_2D}" style="color:var(--coral);font-weight:800">📊 2D 가게콕핏</a>에서도 똑같이 보여요.` : `🧪 지금은 <b>체험</b>이라 새로 열면 처음으로 돌아가요. <b>Google 로그인</b>하면 내 계정에 저장돼요.`; };
 POCKET_TOUR = function () { return [
-  ['👋', '용돈냥이에 오신 걸 환영해요', '내 방을 둘러보며 쓰는 용돈기입장이에요. <b>들어온 돈</b>, <b>나간 돈</b>, <b>모으기 목표</b>, <b>알바비</b>를 적을 수 있어요.'],
+  ['👋', '가게콕핏에 오신 걸 환영해요', '내 방을 둘러보며 쓰는 용돈기입장이에요. <b>들어온 돈</b>, <b>나간 돈</b>, <b>모으기 목표</b>, <b>알바비</b>를 적을 수 있어요.'],
   ['👆', '둘러보기', '화면을 <b>드래그</b>하면 고개를 돌려요. 아래 <b>➖ ➕</b> 버튼으로 앞뒤로 움직여요.'],
   ['📝', '노트북을 눌러서 적어요', '<b>📝 내 장부</b>를 누르고 <b>들어온 돈</b>이나 <b>나간 돈</b>을 고른 뒤 금액만 넣으면 끝이에요.'],
   ['🐷', '저금통에 목표를 정해요', '<b>🐷 저금통</b>을 누르면 이번 달에 얼마를 모을지 정하고, 지금 얼마나 모았는지 볼 수 있어요.'],
   ['💼', '알바비 보드에 일한 날을 적어요', '<b>💼 알바비 보드</b>에 일한 곳·시급·시간을 적으면 <b>이번 달 받을 알바비</b>를 바로 계산해 줘요. 주휴수당·세금은 뺀 참고 금액이에요.'],
   ['🤖', 'AI 비서와 용돈 도우미', '<b>🤖 AI 비서</b>는 이번 달 요약과 피클에게 맡기는 법을, <b>🧑‍💼 용돈 도우미</b>는 절약 팁을 알려 줘요.'],
-  ['☁️', '기록을 계속 남기려면', '지금은 <b>체험</b>이라 새로 열면 처음으로 돌아가요. 위의 <b>Google 로그인</b>을 하면 내 계정에 저장되고 📊 2D 용돈냥이와 똑같이 이어져요.']]; };
+  ['☁️', '기록을 계속 남기려면', '지금은 <b>체험</b>이라 새로 열면 처음으로 돌아가요. 위의 <b>Google 로그인</b>을 하면 내 계정에 저장되고 📊 2D 가게콕핏과 똑같이 이어져요.']]; };
 const _renderMe_27 = renderMe;
 renderMe = function () { _renderMe_27(); if (!POCKET) return; const m = smBody.querySelector('.rows.manual'); if (!m) return;
   const row = (x, y) => `<div class="row"><div class="l"><b>${x}</b></div><span class="d" style="text-align:right">${y}</span></div>`;
   const rs = m.querySelectorAll('.row'); if (rs[2]) rs[2].insertAdjacentHTML('afterend', row('💼 알바비 보드', '일한 곳·시급·시간 적기 · 이번 달 받을 알바비') + row('🤖 AI 비서 · 🧑‍💼 용돈 도우미', '이번 달 요약 · 피클 안내 · 절약 팁') + row('🕹️ 왼쪽 벽 오락실 · 🛒 TV', '스트레스 해소 게임 2종 · 장보기(쿠팡 파트너스 광고)'));
-  const last = m.lastElementChild; if (last) last.outerHTML = row('📊 2D 버튼', '글자로 보는 용돈냥이 · 로그인하면 같은 장부'); };
+  const last = m.lastElementChild; if (last) last.outerHTML = row('📊 2D 버튼', '글자로 보는 가게콕핏 · 로그인하면 같은 장부'); };
 /* ---- ✦ 통합 크레딧 지갑 + 꾸미기 상점 크레딧 결제 (v28) ----
    지갑: users/{uid}/wallet/main · 원장: users/{uid}/wallet_log/{logId} · 하루 한도: users/{uid}/wallet/daily
    꾸미기 보유·배치: users/{uid}/decor/items (예전 settings/game 의 decor·inv 는 처음 한 번만 옮겨 옴)

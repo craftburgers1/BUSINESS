@@ -1,4 +1,4 @@
-/* soloI18n.js — v40 용돈냥이 한국어 · English · 日本語
+/* soloI18n.js — v40 가게콕핏 한국어 · English · 日本語
  * 한국어 원문을 키로 쓰는 사전 번역기. ko 일 때는 화면을 건드리지 않는다(언어 버튼만 추가).
  * - 저장 숫자·Firestore 구조는 절대 바꾸지 않는다. 화면에 그려진 글자(텍스트 노드·placeholder·title·aria-label·alt)만 바꾼다.
  * - 통화는 "표시 단위"만 바꾼다(환율 변환 없음). 기존 사용자 = ko + ₩ 그대로.
@@ -255,7 +255,7 @@
   function dropAds() { if (lang === 'ko') return; var n = document.querySelectorAll('[data-ko-only]'); for (var i = 0; i < n.length; i++) n[i].remove(); if (n.length) adsGone = true; }
   var SHOP = { en: 'https://www.amazon.com/s?k=', ja: 'https://www.amazon.co.jp/s?k=' };
   function shop(q) { q = t(String(q || '')).replace(/\s+/g, ' ').trim().slice(0, 60); if (!q || !SHOP[lang]) return false; window.open(SHOP[lang] + encodeURIComponent(q), '_blank', 'noopener'); return true; }
-  var FOLDER = { receipt: { ko: '솔로운영_영수증', en: 'PocketNyan_Receipts', ja: 'おこづかいニャン_レシート' }, book: { ko: '솔로운영_장부', en: 'PocketNyan_Books', ja: 'おこづかいニャン_帳簿' } };
+  var FOLDER = { receipt: { ko: '솔로운영_영수증', en: 'StoreCockpit_Receipts', ja: 'お店コックピット_レシート' }, book: { ko: '솔로운영_장부', en: 'StoreCockpit_Books', ja: 'お店コックピット_帳簿' } };
   var FKEY = { receipt: 'soloDriveReceiptFolder', book: 'soloDriveBookFolder' };
   // 찾을 이름 후보(앞에서부터): 기억한 폴더 → 기존 한국어 폴더 → 다른 언어 폴더 → 지금 언어 폴더(마지막 = 없을 때 만들 이름). ko 는 예전처럼 한국어 이름 하나
   function folder(kind) { var f = FOLDER[kind], mem = lsGet(FKEY[kind]), c = lang === 'ko' ? [mem, f.ko] : [mem, f.ko, f.en, f.ja];

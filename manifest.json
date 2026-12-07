@@ -1,6 +1,7 @@
 {
-  "name": "용돈냥이",
-  "short_name": "용돈냥이",
+  "name": "가게콕핏",
+  "short_name": "가게콕핏",
+  "description": "가게콕핏 · 장사하는 사람이 직접 만든 가계부 (무료 용돈기입장 · 가게콕핏 PRO)",
   "start_url": "2d.html",
   "scope": "./",
   "display": "standalone",
