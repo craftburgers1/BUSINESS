@@ -1,7 +1,11 @@
 // 📲 첫 방문 홈 화면 설치 안내(한 번만). 안드로이드는 설치 창 바로 열기, 아이폰 Safari는 '공유 → 홈 화면에 추가' 안내.
 // index.html · 2d.html · 3d.html 공용. 이미 앱으로 열었거나 피클(AI) 자동 작업(?by=pickle)일 때는 띄우지 않는다.
 (function () {
-  var KEY = 'soloInstallTipSeen';
+  var ua = navigator.userAgent || '';
+  // 카카오톡·인스타그램·네이버·라인·페이스북·스레드(Barcelona) 앱 안 브라우저: 설치 창이 막혀 있어 다른 브라우저로 열도록 안내
+  var inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|FBIOS|\bLine\/|Barcelona/i.test(ua);
+  // 앱 안 브라우저 안내는 따로 기억 → 거기서 닫아도 Chrome/Safari로 열면 설치 배너가 한 번 뜬다
+  var KEY = inApp ? 'soloInstallTipSeenInApp' : 'soloInstallTipSeen';
   try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
   var standalone = false; try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
   if (standalone || /[?&]by=pickle/.test(location.search)) return;
@@ -12,10 +16,7 @@
     en: { title: 'Add StoreCockpit to your home screen?', install: 'Install', ios: 'Tap Share (⬆️) → “Add to Home Screen” to open it like an app', android: 'Opens in one tap from your home screen, no address bar', inapp: 'You’re in an in-app browser (e.g. KakaoTalk) — tap ⋯ at top right → “Open in another browser” → Add to Home Screen in Chrome/Safari', close: 'Close' },
     ja: { title: 'お店コックピットをホーム画面に追加しますか？', install: 'インストール', ios: '共有ボタン(⬆️) →「ホーム画面に追加」でアプリのように使えます', android: 'ホーム画面のアイコンからワンタップで開けます', inapp: '今はカカオトークなどのアプリ内ブラウザです — 右上の ⋯ →「他のブラウザで開く」→ Chrome/Safariでホーム画面に追加', close: '閉じる' }
   };
-  var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-  // 카카오톡·인스타그램·네이버·라인·페이스북·스레드(Barcelona) 앱 안 브라우저: 설치 창이 막혀 있어 다른 브라우저로 열도록 안내
-  var inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|FBIOS|\bLine\/|Barcelona/i.test(ua);
   var iosSafari = ios && !inApp && !/CriOS|FxiOS|EdgiOS|Whale/i.test(ua);
   var ev = null, shown = false;
 
