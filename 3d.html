@@ -2591,8 +2591,8 @@ document.querySelectorAll('.themes [data-t]').forEach(b => b.addEventListener('c
    - 테마 레이어(TMATS) 스냅샷 뒤에 만들어서, 판 글자면은 여기서 직접 칠함 / 틀·다리는 snapMat으로 테마 적용
    ========================================================= */
 const SIGNF = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
-const STORE_KEY = 'solo3d_store', STORE_DEF = { restaurant: '냥이 버거', salon: '냥이 미용실', home: '우리집', pocket: '가게콕핏' };
-const STORE_CHIPS = { restaurant: ['우리 가게 버거', '할머니손칼국수', '냥이 반점'], salon: ['냥이 미용실', '우리 동네 헤어', '할머니손칼국수'], home: ['우리집', '행복한 우리집', '할머니손칼국수'], pocket: ['가게콕핏', '내 용돈기입장', '우리집 용돈기입장'] };
+const STORE_KEY = 'solo3d_store', STORE_DEF = { restaurant: '콕핏 버거', salon: '콕핏 미용실', home: '우리집', pocket: '가게콕핏' };
+const STORE_CHIPS = { restaurant: ['우리 가게 버거', '할머니손칼국수', '콕핏 반점'], salon: ['콕핏 미용실', '우리 동네 헤어', '할머니손칼국수'], home: ['우리집', '행복한 우리집', '할머니손칼국수'], pocket: ['가게콕핏', '내 용돈기입장', '우리집 용돈기입장'] };
 const STORE_MAX = 14;
 REAL.storeName = null;
 function storeLocal() { try { const v = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
