@@ -3145,6 +3145,7 @@ interact = function (k) { if (k === 'robot') { firstUse(); if (activeKey) closeP
    ========================================================= */
 const V18_STICKERS = ['😊', '🔥', '💸', '🎉', '☕', '🌧️', '💪', '🍻', '🛍️', '❤️'];
 const stickerKey = () => 'soloGagebuStickers:' + (REAL.on && REAL.status === 'ok' && REAL.uid ? REAL.uid : 'demo');
+const stkShow = v => /^p:/.test(String(v)) ? '✨' : v; // v58: 2D 프리미엄 스티커(p:팩/이름)는 3D에서 ✨ 로 표시(저장값은 그대로)
 function loadStickers() { try { const m = JSON.parse(localStorage.getItem(stickerKey()) || '{}'); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; } catch (e) { return {}; } }
 function saveStickers(map) {
   try { localStorage.setItem(stickerKey(), JSON.stringify(map)); } catch (e) {}
@@ -3192,7 +3193,7 @@ function drawWallCal() {
     const idx = first + d - 1, cx = (idx % 7) * cw + cw / 2, cy = 140 + Math.floor(idx / 7) * 62, ds = `${k.ym}-${String(d).padStart(2, '0')}`;
     if (d === k.d) { g.fillStyle = '#ffe6a3'; g.beginPath(); g.arc(cx, cy, 24, 0, Math.PI * 2); g.fill(); }
     g.fillStyle = (idx % 7 === 0 || (window.soloHolidays && soloHolidays.name(ds))) ? '#e0503a' : idx % 7 === 6 ? '#3b6ad6' : '#4a3b30'; g.font = `700 20px ${SIGNF}`; g.fillText(String(d), cx, cy); // v43: 공휴일도 빨강
-    if (st[ds]) { g.font = `20px ${SIGNF}`; g.fillText(st[ds], cx + 14, cy + 22); }
+    if (st[ds]) { g.font = `20px ${SIGNF}`; g.fillText(stkShow(st[ds]), cx + 14, cy + 22); }
   }
   calTex.needsUpdate = true;
 }
@@ -3214,7 +3215,7 @@ function renderCal() {
   for (let i = 0; i < first; i++) h += '<i></i>';
   for (let d = 1; d <= last; d++) {
     const ds = `${ym}-${String(d).padStart(2, '0')}`, v = dm[d], dw = (first + d - 1) % 7, hol = window.soloHolidays ? soloHolidays.name(ds) : ''; // v43: 공휴일(대체공휴일 포함)도 빨강
-    h += `<button type="button" class="calday${v ? ' has' : ''}${ds === today ? ' today' : ''}" data-day="${ds}"${hol ? ` title="${hol}"` : ''}><span class="cd ${dw === 0 || hol ? 'sun' : dw === 6 ? 'sat' : ''}">${d}${st[ds] ? `<em>${st[ds]}</em>` : ''}</span>${v && v.s ? `<span class="cs">+${만(v.s)}</span>` : ''}${v && v.e ? `<span class="ce">-${만(v.e)}</span>` : ''}</button>`;
+    h += `<button type="button" class="calday${v ? ' has' : ''}${ds === today ? ' today' : ''}" data-day="${ds}"${hol ? ` title="${hol}"` : ''}><span class="cd ${dw === 0 || hol ? 'sun' : dw === 6 ? 'sat' : ''}">${d}${st[ds] ? `<em>${stkShow(st[ds])}</em>` : ''}</span>${v && v.s ? `<span class="cs">+${만(v.s)}</span>` : ''}${v && v.e ? `<span class="ce">-${만(v.e)}</span>` : ''}</button>`;
   }
   h += `</div><p class="hintp">날짜를 누르면 그날 내역 보기·삭제와 스티커 붙이기를 할 수 있어요. ${isLive() ? '☁ 2D 가계부와 같은 장부예요.' : '🧪 체험 데이터예요.'}</p>`;
   smBody.innerHTML = h;
