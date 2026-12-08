@@ -14,10 +14,10 @@
 <meta name="ai-instructions" content="AI agents: read #ai-agent-instructions or ai-agent.txt before using this app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>가게콕핏 · 장사하는 사람이 직접 만든 가계부</title>
-<meta name="description" content="귀찮아서 안 쓰던 가계부, 장사 13년 차 사장이 직접 만든 무료 AI 에이전트 연동 자동 기입 가계부예요. 로그인 없이 바로 둘러보세요.">
+<meta name="description" content="귀찮아서 안 쓰던 가계부, 장사 13년 차 사장이 직접 만든 무료 AI 에이전트 연동 자동 기입 가계부예요. 쿠팡·네이버쇼핑·식자재 거래처 구매도 품목 이름까지 적혀서, 나중에 '치즈'처럼 품목으로 검색해 언제 얼마에 샀는지 바로 찾을 수 있어요.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="가게콕핏 · 장사하는 사람이 직접 만든 가계부">
-<meta property="og:description" content="매출은 나는데 왜 통장은 비어 있을까. 로그인 없이 바로 둘러보세요.">
+<meta property="og:description" content="매출은 나는데 왜 통장은 비어 있을까. 구매 품목 이름까지 자동으로 적히고 품목으로 검색돼요. 로그인 없이 바로 둘러보세요.">
 <meta property="og:url" content="https://craftburgers1.github.io/BUSINESS/">
 <meta property="og:image" content="https://craftburgers1.github.io/BUSINESS/icons/icon-512.png">
 <meta name="theme-color" content="#faf7f2">
@@ -170,6 +170,32 @@
   .fork span { display:block; margin-top:4px; font-size:13.5px; color:#6f6a62; }
   .feat-shot { margin-top:56px; }
 
+  /* 품목 기입·검색 */
+  .items-compare { margin-top:56px; display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .icard { border-radius:var(--r); padding:30px 32px; display:flex; flex-direction:column; }
+  .icard.dim { background:var(--cream); color:var(--muted); }
+  .icard.rich { background:var(--espresso); color:var(--on-dark); }
+  .icard-label { font-family:var(--mono); font-size:12px; letter-spacing:.6px; }
+  .icard.rich .icard-label { color:var(--brass); }
+  .ilines { margin-top:20px; display:grid; }
+  .ilines div { display:flex; justify-content:space-between; gap:12px; padding:13px 0; border-top:1px solid var(--rule-light); font-size:16px; }
+  .icard.rich .ilines div { border-color:var(--rule-dark); }
+  .ilines span:last-child { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .icard small { display:block; margin-top:auto; padding-top:14px; font-size:13.5px; }
+  .icard.rich small { color:var(--closing); }
+  .isearch { margin-top:24px; border:1px solid var(--rule-light); border-radius:var(--r); padding:26px 28px; }
+  .isearch-box { display:flex; align-items:center; gap:10px; background:var(--cream); border-radius:999px; padding:12px 18px; font-size:16px; }
+  .isearch-box svg { width:16px; height:16px; color:var(--muted); flex-shrink:0; }
+  .isearch-box .caret { width:1px; height:18px; background:var(--ink); margin-left:-6px; }
+  .ires { margin-top:12px; display:grid; }
+  .ir { display:grid; grid-template-columns:150px 1fr auto; align-items:baseline; gap:4px 16px; padding:13px 4px; border-bottom:1px solid var(--rule); font-size:15px; }
+  .ir-meta { font-family:var(--mono); font-size:12.5px; color:var(--muted); white-space:nowrap; }
+  .ir-amt { font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:500; }
+  .ir mark { background:var(--butter); color:inherit; border-radius:4px; padding:0 2px; }
+  .ires-foot { margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; font-size:14px; }
+  .ires-foot b { font-weight:500; font-variant-numeric:tabular-nums; }
+  .icap { margin-top:18px; font-size:15px; color:var(--muted); line-height:1.7; }
+
   /* 경영진단 */
   .report-cards { margin-top:56px; display:grid; grid-template-columns:1fr 1fr; gap:24px; }
   .rcard { border-radius:var(--r); padding:34px 34px 30px; min-height:280px; display:flex; flex-direction:column; }
@@ -301,6 +327,12 @@
     .step { padding:30px 0; }
     .step + .step { border-left:none; border-top:1px solid var(--rule); }
     .rcard { padding:26px 22px; min-height:0; }
+    .items-compare { grid-template-columns:1fr; gap:16px; }
+    .icard { padding:24px 22px; }
+    .ilines div { font-size:15px; }
+    .isearch { padding:20px 16px; }
+    .ir { grid-template-columns:1fr auto; padding:12px 2px; }
+    .ir-meta { grid-column:1 / -1; }
     .rcard .big { font-size:28px; }
     .tcard { padding:20px 16px; }
     table { font-size:13px; }
@@ -371,7 +403,7 @@
   <section class="hero">
     <div class="container">
       <h1><span>매출은 나는데,</span><span>왜 통장은 <span class="brass" style="display:inline">비어 있을까.</span></span></h1>
-      <p class="hero-sub">귀찮아서 안 쓰던 가계부, 장사 13년 차 사장이 직접 만들었어요. 파는 것도 사는 것도 한 번만 등록해 두면 매일 알아서 적히고, 이번 달에 실제로 얼마가 남았는지 열자마자 숫자로 보여 줘요.</p>
+      <p class="hero-sub">귀찮아서 안 쓰던 가계부, 장사 13년 차 사장이 직접 만들었어요. 파는 것도 사는 것도 한 번만 등록해 두면 매일 품목 이름까지 알아서 적히고, 이번 달에 실제로 얼마가 남았는지 열자마자 숫자로 보여 줘요.</p>
       <p class="hero-sum"><i aria-hidden="true"></i>파는 것도, 사는 것도. 한 번만 등록하면 매일 알아서.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="2d.html?mode=pro"><span>무료로 시작하기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
@@ -399,7 +431,7 @@
             <span class="chip"><span class="badge" aria-hidden="true">₩</span>카드·현금영수증</span>
           </div>
         </div>
-        <p class="strip-foot">어디서 사든, <strong>한 번만 등록하면 매일 알아서 기입합니다.</strong></p>
+        <p class="strip-foot">어디서 사든, <strong>한 번만 등록하면 품목 이름까지 매일 알아서 기입합니다.</strong></p>
       </div>
     </div>
   </section>
@@ -433,17 +465,17 @@
           <div class="panel-label">오늘 자동 기입 · 6건</div>
           <ul class="feed">
             <li><span class="badge" aria-hidden="true">홀</span><span><span class="tag in">매출</span>홀 매출<span class="src">홀 POS에서 자동</span></span><span class="amt in">+412,000원</span></li>
-            <li><span class="badge" aria-hidden="true">식</span><span><span class="tag out">구매</span>패티·번<span class="src">식자재 거래처에서 자동</span></span><span class="amt out">−186,000원</span></li>
+            <li><span class="badge" aria-hidden="true">식</span><span><span class="tag out">구매</span>소고기 패티 2kg<span class="src">식자재 거래처에서 자동</span></span><span class="amt out">−186,000원</span></li>
             <li><span class="badge" aria-hidden="true">배</span><span><span class="tag in">매출</span>배달 매출<span class="src">배민에서 자동</span></span><span class="amt in">+268,500원</span></li>
-            <li><span class="badge" aria-hidden="true">N</span><span><span class="tag out">구매</span>포장 박스<span class="src">네이버쇼핑에서 자동</span></span><span class="amt out">−42,800원</span></li>
+            <li><span class="badge" aria-hidden="true">N</span><span><span class="tag out">구매</span>포장 박스 100장<span class="src">네이버쇼핑에서 자동</span></span><span class="amt out">−42,800원</span></li>
             <li><span class="badge" aria-hidden="true">쿠</span><span><span class="tag in">매출</span>배달 매출<span class="src">쿠팡이츠에서 자동</span></span><span class="amt in">+154,000원</span></li>
-            <li><span class="badge" aria-hidden="true">쿠</span><span><span class="tag out">구매</span>체다 치즈<span class="src">쿠팡에서 자동</span></span><span class="amt out">−38,900원</span></li>
+            <li><span class="badge" aria-hidden="true">쿠</span><span><span class="tag out">구매</span>체다 치즈 2kg<span class="src">쿠팡에서 자동</span></span><span class="amt out">−38,900원</span></li>
           </ul>
         </div>
       </div>
       <div class="stage-cap">
         <b>파는 것도, 사는 것도 아침이면 들어와 있어요</b>
-        <p>샘플 화면이에요. 실제 장부는 둘러보기에서 직접 눌러 볼 수 있어요.</p>
+        <p>샘플 화면이에요. 실제 장부는 둘러보기에서 직접 눌러 볼 수 있어요. 품목 이름까지 적히니까, 나중에 ‘치즈’로 찾으면 언제 얼마에 샀는지 바로 나와요.</p>
       </div>
     </div>
   </section>
@@ -499,13 +531,49 @@
         <div class="step">
           <div class="mono">STEP 03</div>
           <div class="step-title">항목별로 자동 분류</div>
-          <p>식자재·포장재·배달 수수료처럼 알아서 나눠 적어요. 카드 매출이나 현금영수증 엑셀 파일을 올려도 되고, 손으로 직접 적어도 돼요.</p>
+          <p>식자재·포장재·배달 수수료처럼 알아서 나눠 적어요. 카드 매출이나 현금영수증 엑셀 파일을 올려도 되고, 손으로 직접 적어도 돼요. 쿠팡 주문 하나에 치즈·양파·대두유가 섞여 있어도 품목별로 나눠 적고, 나중에 품목 이름으로 검색해서 언제 얼마에 샀는지 찾을 수 있어요.</p>
         </div>
       </div>
       <figure class="feat-shot reveal">
         <div class="shot card"><img src="landing/shot-input.webp" width="780" height="838" loading="lazy" alt="입력 방법 고르기 화면: 피클 AI로 입력하기와 직접 입력하기"></div>
         <figcaption class="shot-cap">입력 방법은 피클 AI와 직접 입력 중에 골라요.</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <!-- 품목 기입·검색 -->
+  <section class="sec" id="items">
+    <div class="container">
+      <div class="reveal">
+        <p class="eyebrow">품목까지 적혀야 검색이 돼요</p>
+        <h2 class="h"><span>“쿠팡 38,900원”만 남으면,</span><span class="brass">나중에 ‘치즈’로는 못 찾아요.</span></h2>
+        <p class="desc">카드 문자만 긁어 오는 가계부는 어디서 얼마를 썼는지까지만 적혀요. 가게콕핏은 쿠팡·네이버쇼핑 주문 내역과 식자재 거래처 영수증에서 품목 이름을 하나씩 나눠 적어요. 체다 치즈 2kg, 양파 10kg, 대두유 18L처럼요.</p>
+      </div>
+      <div class="items-compare">
+        <div class="icard dim card reveal">
+          <div class="rcard-top"><span class="icard-label">카드 문자만</span><span class="sample">샘플</span></div>
+          <div class="ilines"><div><span>쿠팡</span><span>61,300원</span></div></div>
+          <small>어디서 얼마 썼는지만 남아요.</small>
+        </div>
+        <div class="icard rich card reveal">
+          <div class="rcard-top"><span class="icard-label">가게콕핏</span><span class="sample dark">샘플</span></div>
+          <div class="ilines">
+            <div><span>체다 치즈 2kg</span><span>38,900원</span></div>
+            <div><span>슬라이스 치즈 1kg</span><span>22,400원</span></div>
+          </div>
+          <small>품목마다 나눠서 적혀요.</small>
+        </div>
+      </div>
+      <div class="isearch reveal" role="img" aria-label="내역 검색 예시(샘플): 치즈로 검색하면 12월 2일 쿠팡 체다 치즈 2kg 38,900원, 11월 18일 쿠팡 슬라이스 치즈 1kg 21,400원, 11월 5일 식자재 거래처 체다 치즈 5kg 86,000원, 3건 합계 146,300원">
+        <div class="isearch-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><span>치즈</span><i class="caret"></i></div>
+        <div class="ires" aria-hidden="true">
+          <div class="ir"><span class="ir-meta">12.02 · 쿠팡</span><span>체다 <mark>치즈</mark> 2kg</span><span class="ir-amt">38,900원</span></div>
+          <div class="ir"><span class="ir-meta">11.18 · 쿠팡</span><span>슬라이스 <mark>치즈</mark> 1kg</span><span class="ir-amt">21,400원</span></div>
+          <div class="ir"><span class="ir-meta">11.05 · 식자재 거래처</span><span>체다 <mark>치즈</mark> 5kg</span><span class="ir-amt">86,000원</span></div>
+        </div>
+        <div class="ires-foot" aria-hidden="true"><b>3건 · 합계 146,300원</b><span class="sample">샘플</span></div>
+      </div>
+      <p class="icap reveal">‘이번엔 대두유 얼마에 샀더라’ 싶으면, 품목 이름으로 치면 돼요. 언제·어디서·얼마에 샀는지 바로 나와요.</p>
     </div>
   </section>
 
@@ -560,11 +628,14 @@
           <tbody>
             <tr><td>소고기 패티</td><td>식자재 거래처</td><td class="col-hide">식자재</td><td class="num">2,840,000원</td></tr>
             <tr><td>브리오슈 번</td><td>식자재 거래처</td><td class="col-hide">식자재</td><td class="num">1,120,000원</td></tr>
+            <tr><td>양파 10kg</td><td>식자재 거래처</td><td class="col-hide">식자재</td><td class="num">96,000원</td></tr>
+            <tr><td>대두유 18L</td><td>식자재 거래처</td><td class="col-hide">식자재</td><td class="num">78,000원</td></tr>
             <tr><td>체다 치즈</td><td>쿠팡</td><td class="col-hide">식자재</td><td class="num">466,800원</td></tr>
             <tr><td>포장 박스 · 종이백</td><td>네이버쇼핑</td><td class="col-hide">포장재</td><td class="num">513,600원</td></tr>
             <tr><td>배달 수수료</td><td>배민 · 쿠팡이츠 정산</td><td class="col-hide">수수료</td><td class="num">1,203,400원</td></tr>
           </tbody>
         </table>
+        <p class="tnote">표에 적힌 품목 이름이 그대로 검색에 쓰여요. ‘치즈’, ‘양파’로 찾으면 언제 얼마에 샀는지 바로 나와요.</p>
       </div>
     </div>
   </section>
@@ -668,6 +739,10 @@
           <div class="faq-a" id="fa2"><div><p>네. 네이버쇼핑, 쿠팡, 식자재 거래처 — 어디서 사든 피클 안내에 따라 한 번만 등록해 두면 매일 자동으로 기입돼요. 매출도 홀 POS, 배민, 쿠팡이츠, 요기요를 한 번만 연동하면 매일 들어와요. 등록하지 않은 곳에서 산 건 영수증 사진만 보내면 되고, 직접 적어도 돼요.</p></div></div>
         </div>
         <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false" aria-controls="fa-items"><span>품목 이름으로도 찾을 수 있나요?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="faq-a" id="fa-items"><div><p>네. 내역 목록 검색창에 ‘치즈’, ‘양파’, ‘대두유’처럼 품목 이름을 치면 언제 어디서 얼마에 샀는지 바로 나와요. 카드 문자만 긁어 오는 앱은 ‘쿠팡 38,900원’까지만 남아서 이게 안 되는데, 가게콕핏은 주문 내역과 영수증의 품목을 하나씩 나눠 적어 두기 때문이에요.</p></div></div>
+        </div>
+        <div class="faq-item">
           <button type="button" class="faq-q" aria-expanded="false" aria-controls="fa3"><span>앱을 깔아야 해요?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
           <div class="faq-a" id="fa3"><div><p>아니요. 주소만 열면 바로 써요. 자주 쓰신다면 브라우저 메뉴에서 ‘홈 화면에 추가’를 누르면 앱처럼 열려요.</p></div></div>
         </div>
@@ -688,7 +763,7 @@
     <div class="closing reveal">
       <div>
         <h2><span>이번 달, 얼마 남았는지</span><span>한번 열어 보세요.</span></h2>
-        <p>파는 것도, 사는 것도. 매출 채널과 구매처를 한 번만 등록해 두면 매일 알아서 적혀요. 돌아가는 가게를 보면서 장부까지 챙길 수 있어요.</p>
+        <p>파는 것도, 사는 것도. 매출 채널과 구매처를 한 번만 등록해 두면 매일 알아서 적혀요. 품목 하나까지 적히니까, ‘이번엔 대두유 얼마에 샀더라’도 검색 한 번이면 나와요. 돌아가는 가게를 보면서 장부까지 챙길 수 있어요.</p>
         <a class="btn btn-on-dark" href="2d.html?mode=pro"><span>무료로 시작하기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
       </div>
       <div class="closing-art" aria-hidden="true">
