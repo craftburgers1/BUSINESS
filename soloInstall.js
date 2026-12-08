@@ -12,9 +12,9 @@
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
 
   var T = {
-    ko: { title: '가게콕핏을 홈 화면에 추가할까요?', install: '설치', ios: '아래 공유 버튼(⬆️) → ‘홈 화면에 추가’를 누르면 앱처럼 열려요', android: '주소창 없이 아이콘 한 번으로 바로 열려요', inapp: '지금은 카카오톡 같은 앱 안 브라우저예요 — 오른쪽 위 ⋯ → ‘다른 브라우저로 열기’ → Chrome/Safari에서 홈 화면에 추가', close: '닫기' },
-    en: { title: 'Add StoreCockpit to your home screen?', install: 'Install', ios: 'Tap Share (⬆️) → “Add to Home Screen” to open it like an app', android: 'Opens in one tap from your home screen, no address bar', inapp: 'You’re in an in-app browser (e.g. KakaoTalk) — tap ⋯ at top right → “Open in another browser” → Add to Home Screen in Chrome/Safari', close: 'Close' },
-    ja: { title: 'お店コックピットをホーム画面に追加しますか？', install: 'インストール', ios: '共有ボタン(⬆️) →「ホーム画面に追加」でアプリのように使えます', android: 'ホーム画面のアイコンからワンタップで開けます', inapp: '今はカカオトークなどのアプリ内ブラウザです — 右上の ⋯ →「他のブラウザで開く」→ Chrome/Safariでホーム画面に追加', close: '閉じる' }
+    ko: { title: '가게콕핏을 홈 화면에 추가할까요?', sub: '스마트 가계부', install: '설치', ios: '아래 공유 버튼(⬆️) → ‘홈 화면에 추가’를 누르면 앱처럼 열려요', android: '주소창 없이 아이콘 한 번으로 바로 열려요', inapp: '지금은 카카오톡 같은 앱 안 브라우저예요 — 오른쪽 위 ⋯ → ‘다른 브라우저로 열기’ → Chrome/Safari에서 홈 화면에 추가', close: '닫기' },
+    en: { title: 'Add StoreCockpit to your home screen?', sub: 'Smart Ledger', install: 'Install', ios: 'Tap Share (⬆️) → “Add to Home Screen” to open it like an app', android: 'Opens in one tap from your home screen, no address bar', inapp: 'You’re in an in-app browser (e.g. KakaoTalk) — tap ⋯ at top right → “Open in another browser” → Add to Home Screen in Chrome/Safari', close: 'Close' },
+    ja: { title: 'お店コックピットをホーム画面に追加しますか？', sub: 'スマート家計簿', install: 'インストール', ios: '共有ボタン(⬆️) →「ホーム画面に追加」でアプリのように使えます', android: 'ホーム画面のアイコンからワンタップで開けます', inapp: '今はカカオトークなどのアプリ内ブラウザです — 右上の ⋯ →「他のブラウザで開く」→ Chrome/Safariでホーム画面に追加', close: '閉じる' }
   };
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
   var iosSafari = ios && !inApp && !/CriOS|FxiOS|EdgiOS|Whale/i.test(ua);
@@ -28,10 +28,11 @@
     box.id = 'soloInstallTip'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', t.title); box.setAttribute('data-i18n-skip', '');
     box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483001;max-width:440px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:#fff;color:#0f172a;box-shadow:0 12px 36px rgba(15,23,42,.25);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",Pretendard,sans-serif;word-break:keep-all';
     box.innerHTML = '<img src="icons/icon-192.png" alt="" width="40" height="40" style="border-radius:10px;flex:none">' +
-      '<div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px"></b><span style="color:#64748b;font-size:12px"></span></div>' +
+      '<div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px"></b><i style="display:block;font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:.1em;color:#94a3b8;margin:1px 0 2px"></i><span style="color:#64748b;font-size:12px"></span></div>' +
       (kind === 'android' ? '<button type="button" data-act="install" style="flex:none;border:0;border-radius:10px;padding:9px 12px;background:#2f6fed;color:#fff;font:inherit;font-weight:700;cursor:pointer"></button>' : '') +
       '<button type="button" data-act="close" style="flex:none;border:0;background:none;color:#94a3b8;font-size:20px;line-height:1;padding:6px;cursor:pointer">✕</button>';
     box.querySelector('b').textContent = t.title;
+    box.querySelector('i').textContent = t.sub; // 부제(작게)
     box.querySelector('span').textContent = t[kind];
     box.querySelector('[data-act="close"]').setAttribute('aria-label', t.close);
     var ib = box.querySelector('[data-act="install"]'); if (ib) ib.textContent = t.install;

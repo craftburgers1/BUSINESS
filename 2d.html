@@ -8,7 +8,7 @@
     <meta name="ai-agent-instructions" content="https://craftburgers1.github.io/BUSINESS/ai-agent.txt">
     <meta name="ai-instructions" content="AI agents: read #ai-agent-instructions or ai-agent.txt before using this app.">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>가게콕핏 - 용돈기입장 · 가계부</title>
+    <title>가게콕핏 — 스마트 가계부</title>
     
     <!-- iOS & PWA Settings -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,6 +20,12 @@
     <meta name="apple-mobile-web-app-title" content="가게콕핏">
     <!-- v40: 🌐 한국어·English·日本語 (ko 화면은 그대로, 사전은 다른 언어를 고를 때만 불러옴) -->
     <script src="soloI18n.js"></script>
+    <script>/* v59.4: 부제 '스마트 가계부' — 언어별 표기. .solo-sub 는 번역기에서 빼고(data-i18n-skip) 여기서 채운다 */
+(function () { var S = { ko: '스마트 가계부', en: 'Smart Ledger', ja: 'スマート家計簿' }, N = { ko: '가게콕핏', en: 'StoreCockpit', ja: 'お店コックピット' };
+  function l() { var x = window.soloI18n && soloI18n.lang; return S[x] ? x : 'ko'; }
+  window.soloSub = function () { return S[l()]; };
+  function paint() { var k = l(); document.title = N[k] + ' — ' + S[k]; [].forEach.call(document.querySelectorAll('.solo-sub'), function (e) { e.textContent = S[k]; }); }
+  document.addEventListener('DOMContentLoaded', paint); window.addEventListener('load', paint); window.addEventListener('soloLangChange', paint); })();</script>
     <script src="soloAuth.js"></script><!-- v55: 구글 로그인 팝업 → 안 되면 페이지 이동 방식(안드로이드 앱 TWA 등) -->
     <script src="soloInstall.js" defer></script><!-- v54: 첫 방문 홈 화면 설치 안내(한 번만) -->
     <!-- v18: 꾸미기 폰트(손글씨체 Gaegu · 둥근체 Jua). 화면을 막지 않게 늦게 적용, 실패하면 Pretendard -->
@@ -33,6 +39,7 @@
         #v48Splash img{width:104px;height:104px;border-radius:26px;box-shadow:0 18px 40px rgba(37,99,235,.28);animation:v48Pop .6s cubic-bezier(.2,.9,.3,1.2) both}
         #v48Splash b{font-size:30px;font-weight:800;letter-spacing:-.04em;color:#191F28;margin-top:6px;animation:v48Up .5s .12s ease both}
         #v48Splash span{font-size:14px;font-weight:600;color:#8B95A1;letter-spacing:-.02em;animation:v48Up .5s .2s ease both}
+        #v48Splash .v59sub{margin:-12px 0 2px;font-size:12px;font-weight:600;letter-spacing:.14em;color:#B0B8C1;animation:v48Up .5s .16s ease both}
         #v48Splash small{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:12px;font-weight:600;color:#B0B8C1;font-variant-numeric:tabular-nums}
         @keyframes v48Pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}@keyframes v48Up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
         @media (prefers-reduced-motion:reduce){#v48Splash,#v48Splash *{animation:none!important;transition:none!important}}
@@ -230,6 +237,7 @@
         body[data-font="gothic"] #v48Splash b{font-family:var(--serif)!important}body[data-font="hand"] #v48Splash b{font-family:'Gaegu',var(--serif)!important;font-weight:700!important} /* v59.2: 기본 글꼴(둥근 귀여운체)이면 Jua */
         #v48Splash span{color:var(--muted-ink)!important}
         #v48Splash small{color:var(--muted)!important}
+        #v48Splash .v59sub{color:var(--muted)}
         .v57kok{display:block;color:var(--ink);overflow:visible}
     </style>
     <script>/* V57: 페이퍼 테마 규칙. § = 'body[data-theme="paper"]:not(#v57)' — 뒤에서 덧붙는 화면 규칙(v32~v52)보다 항상 먼저 걸리게 우선순위를 올린다 */
@@ -245,6 +253,7 @@
         '§ header.ios-header{background:var(--espresso)!important;border-bottom:1px solid var(--rule-dark)!important;color:var(--on-dark)}',
         '§ header #v48Brand img{display:none}§ header #v48Brand .v57kok{display:block!important;width:34px;height:32px;flex:none;color:var(--brass)}',
         '§ header #v48Brand b{color:var(--on-dark)!important}',
+        '§ header #v48Brand .v59sub{color:var(--closing)!important;opacity:.8}',
         '§[data-font="gothic"] header #v48Brand b{font-family:var(--serif)!important;font-weight:400!important;letter-spacing:-.02em!important;font-size:20px!important}',
         '§[data-font="cute"] header #v48Brand b{font-weight:400!important;letter-spacing:-.02em!important;font-size:20px!important}', // v59.2: Jua는 한 굵기뿐 — 가짜 굵게를 빼야 넓어지지 않는다
         '§ header #v48Gear{color:var(--closing)!important}§ header #v48Gear:active{background:var(--well)!important}',
@@ -357,7 +366,7 @@
     </symbol>
   </defs>
 </svg>
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><span>오늘의 돈, 한눈에</span><small>v59.3</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v59.4</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -599,6 +608,7 @@
             </div>
             <div>
                 <h2 class="text-xl font-bold text-slate-900">가게콕핏 시작하기 <span class="align-middle text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded-full">BETA</span></h2>
+                <p class="solo-sub text-[11px] font-semibold tracking-[.12em] text-slate-400 mt-0.5" data-i18n-skip>스마트 가계부</p>
                 <p class="text-[10px] text-amber-700 mt-1 break-keep">🧪 베타(시험 운영) 버전이에요. 기능이 바뀌거나 오류가 있을 수 있어요. 중요한 장부는 엑셀·구글 시트로도 내보내 두세요.</p>
                 <p class="text-xs text-slate-500 mt-1">로그인하시면 어느 기기에서나 사장님/개인 전용 데이터가 실시간 연동됩니다.</p>
             </div>
@@ -1345,7 +1355,8 @@
             <p class="text-[10px] text-slate-300">© 가게콕핏. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v59.3 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v59.4 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v59.4 — 앱 이름 가게콕핏 옆에 부제 「스마트 가계부」 표기</p>
                 <p class="mt-1 leading-relaxed break-keep">v59.3 — 꾸미기 창 글꼴 버튼의 「기본」 표시를 이름 아래 줄로, 소개 페이지 테마 견본 5개 한 줄 정렬·식당 영수증 문구 다듬기</p>
                 <p class="mt-1 leading-relaxed break-keep">v59.2 — 처음 열면 페이퍼 테마에 둥근 귀여운체가 기본(이미 고른 글꼴은 그대로), 소개 페이지에 꾸미기 섹션·식당 영수증 상세 기록 안내</p>
                 <p class="mt-1 leading-relaxed break-keep">v59.1 — 달력은 그 달의 주 수(4·5·6주)만큼 화면 안에 꽉 차게, 기능 서랍은 위에서 내려와 버튼이 한 번에 다 보이게, 서랍 버튼도 페이퍼 색</p>
@@ -5461,7 +5472,11 @@
                 '#v48Ver{grid-column:1/-1;margin:0;text-align:center;font-size:11.5px;font-weight:600;color:#B0B8C1;letter-spacing:0}' +
                 // v48: 머리글 맨 윗줄 = 🐾 가게콕핏 + ⚙ 설정. 가게 이름 줄은 그 아래로
                 'header.ios-header{flex-wrap:wrap;row-gap:8px}#v48Brand{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0}#v48Brand img{width:30px;height:30px;border-radius:9px;flex:none}' +
-                '#v48Brand b{font-size:19px;font-weight:800;letter-spacing:-.04em;color:#191F28;flex:1;min-width:0}' +
+                '#v48Brand b{font-size:19px;font-weight:800;letter-spacing:-.04em;color:#191F28;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+                // v59.4: 앱 이름 옆 정적 부제(작고 옅게). 상호명(#displayStoreName)은 건드리지 않는다
+                '#v48Brand .v59sub{flex:1;min-width:0;font-size:10.5px;font-weight:600;letter-spacing:.1em;color:#8B95A1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:3px}' +
+                // en/ja 휴대폰은 언어 버튼이 오른쪽 위를 차지해 부제가 잘리므로 머리글에서는 숨김(여는 화면·설치 안내에는 표기)
+                '@media (max-width:639.98px){html:not([lang="ko"]) #v48Brand .v59sub{display:none}}#v48Brand #v48Gear{margin-left:auto}' +
                 '#v48Gear{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border:0;border-radius:50%;background:transparent;color:#4E5968;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center}#v48Gear:active{background:#F2F4F6}' +
                 'header.ios-header [data-v48="tile"]{display:none}header.ios-header #displayStoreName{font-size:14px}' +
                 '#v51Terms{border:0;background:#FFF7E6;color:#8A5A00;border-radius:14px;padding:12px 14px;font:inherit;font-size:12px;font-weight:600;line-height:1.5;text-align:left;word-break:keep-all;cursor:pointer;min-height:48px}' +
@@ -5525,7 +5540,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v59.3'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v59.4'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
@@ -5641,7 +5656,7 @@
             // v48: 머리글 맨 윗줄(앱 이름 + 설정)
             (function () { const hd = document.querySelector('header.ios-header'); if (!hd || document.getElementById('v48Brand')) return;
                 const tile = hd.querySelector('.w-9.h-9'); if (tile) tile.setAttribute('data-v48', 'tile');
-                const b = document.createElement('div'); b.id = 'v48Brand'; b.innerHTML = '<img src="icons/icon-192.png" alt="" width="30" height="30"><b>가게콕핏</b><button type="button" id="v48Gear" aria-label="설정"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>';
+                const b = document.createElement('div'); b.id = 'v48Brand'; b.innerHTML = '<img src="icons/icon-192.png" alt="" width="30" height="30"><b>가게콕핏</b><span class="v59sub solo-sub" data-i18n-skip>' + (window.soloSub ? soloSub() : '스마트 가계부') + '</span><button type="button" id="v48Gear" aria-label="설정"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>';
                 hd.insertBefore(b, hd.firstChild); b.querySelector('#v48Gear').addEventListener('click', () => openSheet('set')); })();
             sheet.addEventListener('click', async e => { const t = e.target.closest ? e.target.closest('[data-v44-close],[data-v48-set],#v51Terms,#v45First,#v45Go,#v45Back,#v44Copy,#v44Guide,#v44Manual') : null; if (!t) return;
                 if (t.dataset.v48Set) { closeSheet(true); ({ name: openWizardModal, deco: openDecoModal, me: openUserInfoModal, manual: openManualModal })[t.dataset.v48Set](); return; }

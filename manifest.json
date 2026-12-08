@@ -1,7 +1,7 @@
 {
-  "name": "가게콕핏",
+  "name": "가게콕핏 — 스마트 가계부",
   "short_name": "가게콕핏",
-  "description": "가게콕핏 · 장사하는 사람이 직접 만든 가계부 (무료 용돈기입장 · 가게콕핏 PRO)",
+  "description": "가게콕핏 — 스마트 가계부. 장사하는 사람이 직접 만든 무료 자동 기입 가계부(가게콕핏 PRO · 무료 용돈기입장)",
   "start_url": "2d.html",
   "scope": "./",
   "display": "standalone",
