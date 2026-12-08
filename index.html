@@ -13,11 +13,11 @@
 <meta name="ai-agent-instructions" content="https://craftburgers1.github.io/BUSINESS/ai-agent.txt">
 <meta name="ai-instructions" content="AI agents: read #ai-agent-instructions or ai-agent.txt before using this app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>가게콕핏 · 장사하는 사람이 직접 만든 가계부</title>
-<meta name="description" content="귀찮아서 안 쓰던 가계부, 장사 13년 차 사장이 직접 만든 무료 AI 에이전트 연동 자동 기입 가계부예요. 쿠팡·네이버쇼핑·식자재 거래처 구매도 품목 이름까지 적혀서, 나중에 '치즈'처럼 품목으로 검색해 언제 얼마에 샀는지 바로 찾을 수 있어요.">
+<title>가게콕핏 — 스마트 가계부</title>
+<meta name="description" content="가게콕핏 — 스마트 가계부. 귀찮아서 안 쓰던 가계부, 장사 13년 차 사장이 직접 만든 무료 AI 에이전트 연동 자동 기입 가계부예요. 쿠팡·네이버쇼핑·식자재 거래처 구매도 품목 이름까지 적혀서, 나중에 '치즈'처럼 품목으로 검색해 언제 얼마에 샀는지 바로 찾을 수 있어요.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="가게콕핏 · 장사하는 사람이 직접 만든 가계부">
-<meta property="og:description" content="매출은 나는데 왜 통장은 비어 있을까. 구매 품목 이름까지 자동으로 적히고 품목으로 검색돼요. 로그인 없이 바로 둘러보세요.">
+<meta property="og:title" content="가게콕핏 — 스마트 가계부">
+<meta property="og:description" content="가게콕핏 — 스마트 가계부. 매출은 나는데 왜 통장은 비어 있을까. 구매 품목 이름까지 자동으로 적히고 품목으로 검색돼요. 로그인 없이 바로 둘러보세요.">
 <meta property="og:url" content="https://craftburgers1.github.io/BUSINESS/">
 <meta property="og:image" content="https://craftburgers1.github.io/BUSINESS/icons/icon-512.png">
 <meta name="theme-color" content="#faf7f2">
@@ -66,6 +66,12 @@
   .nav-inner { display:flex; align-items:center; width:100%; gap:16px; }
   .wordmark { display:inline-flex; align-items:center; gap:10px; font-family:var(--serif); font-weight:300; font-size:24px; color:var(--brass); letter-spacing:-.5px; white-space:nowrap; }
   .wordmark img { width:30px; height:30px; border-radius:9px; }
+  /* 부제: 메인 이름보다 한 단계 낮게(작고 옅게, 자간 조금) */
+  .brand-sub { font-family:var(--sans); font-weight:500; font-size:11px; line-height:1; letter-spacing:.08em; color:var(--muted); white-space:nowrap; }
+  .wordmark .brand-sub { margin-left:-2px; padding-top:3px; }
+  .brand-lockup { display:inline-flex; align-items:baseline; gap:10px; margin-bottom:22px; }
+  .brand-lockup b { font-family:var(--serif); font-weight:400; font-size:17px; letter-spacing:-.3px; color:var(--brass); }
+  .brand-lockup .brand-sub { font-family:var(--mono); font-weight:400; letter-spacing:.1em; }
   .nav-links { display:flex; gap:30px; margin-left:72px; }
   .nav-link { font-size:14px; position:relative; padding:4px 0; }
   .nav-link::after { content:''; position:absolute; left:0; bottom:0; width:100%; height:1px; background:var(--brass); transform:scaleX(0); transform-origin:left; transition:transform .18s cubic-bezier(.22,1,.36,1); }
@@ -405,7 +411,7 @@
 
 <header class="nav">
   <div class="container nav-inner">
-    <a href="./" class="wordmark"><img src="icons/icon-192.png" width="30" height="30" alt="가게콕핏 아이콘">가게콕핏</a>
+    <a href="./" class="wordmark"><img src="icons/icon-192.png" width="30" height="30" alt="가게콕핏 아이콘">가게콕핏<span class="brand-sub">스마트 가계부</span></a>
     <nav class="nav-links" aria-label="주요 메뉴">
       <a class="nav-link" href="#features">자동 기입</a>
       <a class="nav-link" href="#report">경영진단</a>
@@ -420,6 +426,7 @@
   <!-- 히어로 -->
   <section class="hero">
     <div class="container">
+      <p class="brand-lockup"><b>가게콕핏</b><span class="brand-sub">스마트 가계부</span></p>
       <h1><span>매출은 나는데,</span><span>왜 통장은 <span class="brass" style="display:inline">비어 있을까.</span></span></h1>
       <p class="hero-sub">귀찮아서 안 쓰던 가계부, 장사 13년 차 사장이 직접 만들었어요. 파는 것도 사는 것도 한 번만 등록해 두면 매일 품목 이름까지 알아서 적히고, 이번 달에 실제로 얼마가 남았는지 열자마자 숫자로 보여 줘요.</p>
       <p class="hero-sum"><i aria-hidden="true"></i>파는 것도, 사는 것도. 한 번만 등록하면 매일 알아서.</p>
@@ -840,7 +847,7 @@
 
 <footer>
   <div class="foot">
-    <span class="foot-brand"><svg class="kok" aria-hidden="true"><use href="#kok"/></svg>가게콕핏</span>
+    <span class="foot-brand"><svg class="kok" aria-hidden="true"><use href="#kok"/></svg>가게콕핏<span class="brand-sub">스마트 가계부</span></span>
     <nav aria-label="바로가기">
       <a href="2d.html">이미 쓰고 있어요 · 바로 열기</a>
       <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>

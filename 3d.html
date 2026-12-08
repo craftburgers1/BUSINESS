@@ -7,7 +7,7 @@
 <meta name="ai-agent-instructions" content="https://craftburgers1.github.io/BUSINESS/ai-agent.txt">
 <meta name="ai-instructions" content="AI agents: read #ai-agent-instructions or ai-agent.txt before using this app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>가게콕핏 3D (베타) · 용돈기입장 · 가계부</title>
+<title>가게콕핏 3D — 스마트 가계부</title>
 <meta name="theme-color" content="#f6ead9">
 <meta name="description" content="카운터 안쪽 내 자리에서 둘러보는 1인칭 3D 가계부 시제품">
 <link rel="icon" href="icons/icon-192.png">
@@ -18,6 +18,12 @@
 <meta name="apple-mobile-web-app-title" content="가게콕핏">
 <!-- v40: 🌐 한국어·English·日本語 -->
 <script src="soloI18n.js"></script>
+<script>/* v59.4: 부제 '스마트 가계부' — 언어별 표기. .solo-sub 는 번역기에서 빼고(data-i18n-skip) 여기서 채운다 */
+(function () { var S = { ko: '스마트 가계부', en: 'Smart Ledger', ja: 'スマート家計簿' }, N = { ko: '가게콕핏', en: 'StoreCockpit', ja: 'お店コックピット' };
+  function l() { var x = window.soloI18n && soloI18n.lang; return S[x] ? x : 'ko'; }
+  window.soloSub = function () { return S[l()]; };
+  function paint() { var k = l(); document.title = N[k] + ' 3D — ' + S[k]; [].forEach.call(document.querySelectorAll('.solo-sub'), function (e) { e.textContent = S[k]; }); }
+  document.addEventListener('DOMContentLoaded', paint); window.addEventListener('load', paint); window.addEventListener('soloLangChange', paint); })();</script>
 <script src="soloAuth.js"></script>
 <script src="soloInstall.js" defer></script>
 <script src="soloHolidays.js"></script>
@@ -59,6 +65,9 @@ input{font:inherit;color:inherit;user-select:text;-webkit-user-select:text}
 .mark{justify-self:start;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ink);padding:6px 11px;border-radius:999px;background:rgba(255,250,243,.7)}
 .mark i{width:9px;height:9px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px rgba(239,138,116,.22)}
 .mark{min-width:0;max-width:100%;letter-spacing:0}.mark b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.mark small{font-size:9.5px;font-weight:600;color:var(--muted);opacity:.75;white-space:nowrap}
+/* v59.4: 부제 '스마트 가계부' — 이름표 바로 아래 작은 꼬리표(자리 차지 없이 떠 있게, 3D 위라 옅은 바탕+그림자로 읽히게) */
+.mark{position:relative}.mark .msub{position:absolute;left:4px;top:calc(100% + 3px);font-size:9px;font-weight:700;letter-spacing:.08em;line-height:1;color:var(--muted);padding:3px 6px;border-radius:999px;background:rgba(255,250,243,.62);text-shadow:0 1px 0 rgba(255,255,255,.6);white-space:nowrap;pointer-events:none}
+@media (max-width:720px){html:not([lang="ko"]) .mark .msub{display:none}} /* en/ja 휴대폰은 아래 줄 버튼이 길어 겹치므로 숨김(설치 안내에는 표기) */
 
 /* 크로스헤어 + 안내 칩 */
 #xh{position:fixed;left:50%;top:50%;z-index:12;pointer-events:none;transition:opacity .25s}
@@ -455,7 +464,7 @@ body.sm-open #xh,body.sm-open #tags{opacity:0}
 <div id="stage" aria-label="1인칭 3D 매장 카운터"></div>
 
 <header id="hud">
-  <div class="lt"><div class="mark" title="가게콕핏"><i></i><b id="storeName"></b><small>가게콕핏</small><em class="tier" id="tier"></em></div><a class="twod" href="2d.html" title="2D 가계부로 가기" aria-label="2D 가계부로 가기">📊<em> 2D</em></a><button type="button" class="twod" id="instBtn" title="홈 화면에 앱 추가" aria-label="홈 화면에 앱 추가">📲</button></div>
+  <div class="lt"><div class="mark" title="가게콕핏"><i></i><b id="storeName"></b><small>가게콕핏</small><em class="tier" id="tier"></em><span class="msub solo-sub" data-i18n-skip>스마트 가계부</span></div><a class="twod" href="2d.html" title="2D 가계부로 가기" aria-label="2D 가계부로 가기">📊<em> 2D</em></a><button type="button" class="twod" id="instBtn" title="홈 화면에 앱 추가" aria-label="홈 화면에 앱 추가">📲</button></div>
   <div class="auth" id="auth" aria-live="polite"></div>
 </header>
 <div id="curtain" aria-hidden="true"><div class="cv"><span id="cvIcon">🍔</span><b id="cvText"></b></div></div>
