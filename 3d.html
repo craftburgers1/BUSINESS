@@ -5038,7 +5038,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v61.2';
+const APP_VERSION = 'v61.3';
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
@@ -5100,10 +5100,27 @@ const cal3 = soloCal.create({
     }, 60);
   }
 });
+// v61.3: 뒤로가기 = 날짜 창 → 달력 → 3D 가게. H3.depth 0 가게 · 1 달력 · 2 날짜 창, skip = 화면 버튼이 소비한 back 의 popstate
+const H3 = { depth: 0, skip: 0 };
+try { history.replaceState({ solo3d: 'home' }, '', location.href); } catch (e) {}
+function h3Push(d) { if (H3.depth >= d) return; H3.depth = d; try { history.pushState({ solo3d: d === 2 ? 'day' : 'cal' }, '', location.href); } catch (e) {} }
+function h3Unwind(d) { const n = H3.depth - d; if (n <= 0) return; H3.depth = d; H3.skip++; history.go(-n); }
+window.addEventListener('popstate', e => { if (H3.skip) { H3.skip--; return; }
+  const s = e.state && e.state.solo3d, d = s === 'day' ? 2 : s === 'cal' ? 1 : 0;
+  if (d > H3.depth) { H3.skip++; history.go(H3.depth - d); return; } // 앞으로 가기로 닫힌 층이 되살아나지 않게
+  H3.depth = d;
+  if (d < 2) window.closeDayDetailModal(true);
+  if (d < 1) closeCal(true); });
+// v61.3: 터치로 벽걸이 달력을 연 그 탭의 잔여 click 이 새로 깔린 날짜 칸(오늘)에 떨어지지 않게 1회 삼킨다
+let calTouchUp = -1e9, calSwallowUntil = 0;
+cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') calTouchUp = performance.now(); }, true);
+calLayer.addEventListener('click', e => { if (performance.now() < calSwallowUntil) { calSwallowUntil = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 function openCal() { firstUse(); if (activeKey) closePanel(); if (smOpen) closeSm(); const t = kst(); CAL.y = t.y; CAL.m = t.m;
+  if (performance.now() - calTouchUp < 80) calSwallowUntil = performance.now() + 400;
+  h3Push(1);
   calLayer.hidden = false; document.body.classList.add('cal-open'); vel.yaw = vel.pitch = 0; cal3.show(); try { calLayer.querySelector('[data-v60="back"]').focus({ preventScroll: true }); } catch (e) {} }
-function closeCal() { if (calLayer.hidden) return; cal3.setDrawer(false); window.closeDayDetailModal(); calLayer.hidden = true; document.body.classList.remove('cal-open'); }
-calLayer.querySelector('[data-v60="back"]').addEventListener('click', closeCal);
+function closeCal(fromPop) { if (calLayer.hidden) return; if (fromPop !== true) h3Unwind(0); cal3.setDrawer(false); window.closeDayDetailModal(true); calLayer.hidden = true; document.body.classList.remove('cal-open'); }
+calLayer.querySelector('[data-v60="back"]').addEventListener('click', () => closeCal());
 window.addEventListener('keydown', e => { if (!isCalOpen() && !dayOpen()) return;
   if (e.key !== 'Escape') { if (!(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) e.stopImmediatePropagation(); return; } // 달력이 떠 있는 동안 방향키로 3D 카메라가 돌지 않게
   if (document.querySelector('.stk-sheet:not([hidden])')) return; // 스티커 창이 먼저 닫힌다(soloStickers)
@@ -5122,6 +5139,7 @@ CAL.view = 'list';
 let dayDate = '', delArm = '';
 const dayOpen = () => { const m = document.getElementById('dayDetailModal'); return !!m && !m.classList.contains('hidden'); };
 window.openDayDetailModal = function (ds) {
+  if (!dayOpen() && isCalOpen()) h3Push(2); // 다시 그리기(v60Refresh·삭제 확인)는 이미 떠 있으니 쌓지 않는다
   const m = soloCal.ensureDay(soloTheme.twRoot()); dayDate = ds;
   const E = allEntries().filter(x => x.date === ds);
   m.querySelector('#dayDetailTitle').innerText = `📅 ${ds} 내역 (${E.length}건)`;
@@ -5142,7 +5160,7 @@ soloCal.dayAttach({ // v61: 2D 와 같은 날짜 창 버튼을 3D 화면으로
 });
 ['input', 'change'].forEach(t => smEl.addEventListener(t, e => { if (e.target && e.target.id === 'enDate' && smOpen === 'entry') EN.date = e.target.value; }));
 { const _closeSm_v61 = closeSm; closeSm = function () { EN.date = ''; return _closeSm_v61.apply(this, arguments); }; } // 그 날짜는 입력 화면에 있는 동안만
-window.closeDayDetailModal = function () { const m = document.getElementById('dayDetailModal'); if (m) m.classList.add('hidden'); dayDate = ''; delArm = ''; };
+window.closeDayDetailModal = function (fromPop) { if (fromPop !== true && dayOpen()) h3Unwind(1); const m = document.getElementById('dayDetailModal'); if (m) m.classList.add('hidden'); dayDate = ''; delArm = ''; };
 window.deleteEntry = function (id) { id = String(id); // 3D 처럼 두 번 눌러야 지운다(확인 창 없이)
   if (delArm !== id) { delArm = id; window.openDayDetailModal(dayDate); setTimeout(() => { if (delArm === id) { delArm = ''; if (dayOpen()) window.openDayDetailModal(dayDate); } }, 4000); return; }
   delArm = ''; deleteEntryAny(id); };
