@@ -205,7 +205,7 @@
   /* 3D */
   .ws-grid { margin-top:56px; display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:760px; }
   .ws-grid .shot { max-width:none; }
-  .ws-grid img { aspect-ratio:824/1100; object-fit:cover; object-position:top; }
+  .ws-grid img { aspect-ratio:824/1100; object-fit:cover; object-position:center 45%; }
   .ws-title { margin-top:14px; font-size:16px; font-weight:500; }
   .ws-sub { margin-top:4px; font-size:14px; color:var(--muted); }
   .free { margin-top:36px; display:inline-flex; align-items:center; gap:10px; font-size:14px; color:var(--muted); }
@@ -245,7 +245,6 @@
   .closing-art { position:relative; min-height:300px; display:flex; align-items:center; justify-content:center; }
   .closing-art::before { content:''; position:absolute; inset:0; background-image:radial-gradient(circle, var(--rule-dark) 1px, transparent 1px); background-size:14px 14px; opacity:.7; border-radius:20px; }
   .closing-art .kok { position:relative; width:120px; color:var(--on-dark); }
-  .closing-art img { position:absolute; width:56px; height:56px; right:22%; top:18%; }
 
   /* 푸터 */
   footer { padding:56px 24px calc(40px + env(safe-area-inset-bottom)); }
@@ -307,7 +306,7 @@
     table { font-size:13px; }
     th, td { padding:11px 6px; }
     .col-hide { display:none; }
-    .ws-grid { gap:14px; }
+    .ws-grid { grid-template-columns:1fr; gap:16px; }
     .founder-left { padding-right:0; }
     .founder-right { border-left:none; border-top:1px solid var(--rule); padding-left:0; padding-top:28px; margin-top:28px; }
     .founder-right blockquote { font-size:23px; }
@@ -694,7 +693,6 @@
       </div>
       <div class="closing-art" aria-hidden="true">
         <svg class="kok" style="--kok-face:#1e1c18"><use href="#kok"/></svg>
-        <img src="stickers/cat_face.webp" width="56" height="56" loading="lazy" alt="">
       </div>
     </div>
   </section>
