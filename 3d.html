@@ -3141,7 +3141,7 @@ function renderEntry() {
   smTitle.textContent = '✍️ 직접 입력';
   smBody.innerHTML = `<div class="mode" role="tablist">${ENTRY_TYPES.map(([t, l]) => `<button type="button" data-et="${t}" class="${t === EN.type ? 'on' : ''}" role="tab" aria-selected="${t === EN.type}">${home && t === 'sales' ? '수입' : l}</button>`).join('')}</div>
     <div class="form" style="margin-top:0">
-      <div class="field"><label for="enDate">날짜</label><input id="enDate" type="date" value="${kst().date}" style="font-size:16px"></div>
+      <div class="field"><label for="enDate">날짜</label><input id="enDate" type="date" value="${EN.date || kst().date}" style="font-size:16px"></div>
       <div class="field"><label>항목 (2D 가계부와 같은 목록)</label><div class="seg wrap">${cats.map(x => `<button type="button" data-ecat="${esc(x)}" class="${x === EN.cat ? 'on' : ''}">${esc(x)}</button>`).join('')}</div></div>
       <div class="field"><label for="fAmt2">금액(원)</label><input id="fAmt2" class="num" inputmode="numeric" autocomplete="off" placeholder="${EN.type === 'sales' ? '예: 412,000' : '예: 38,000'}" maxlength="13">
         <div class="qk"><button type="button" data-eadd="10000">+1만</button><button type="button" data-eadd="50000">+5만</button><button type="button" data-eadd="100000">+10만</button><button type="button" data-eadd="1000000">+100만</button></div></div>
@@ -5034,7 +5034,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v60.1';
+const APP_VERSION = 'v61';
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
@@ -5127,12 +5127,17 @@ window.openDayDetailModal = function (ds) {
     const x = E.find(v => String(v.id) === id); if (!canDelete(x)) { b.remove(); return; } // 매달 고정비(체험)는 💰 금고에서
     if (delArm === id) { b.innerHTML = '<span class="text-[11px] font-bold text-rose-600">삭제?</span>'; b.setAttribute('aria-label', '한 번 더 누르면 삭제'); } });
   soloStickers.dayRow(ds); soloStickers.decorateRows(box, 'day');
-  if (!m.querySelector('#v60DayAdd')) { const close = m.querySelector('button.w-full[onclick="closeDayDetailModal()"]'); const add = document.createElement('button'); add.type = 'button'; add.id = 'v60DayAdd';
-    add.className = 'w-full py-2 bg-blue-600 text-white font-bold rounded-xl text-xs'; add.textContent = '✍️ 이 날짜에 입력';
-    add.onclick = () => { const d = dayDate; closeCal(); setTimeout(() => { openSm('entry'); const i = smBody.querySelector('#enDate'); if (i) i.value = d; }, 60); };
-    if (close) close.parentNode.insertBefore(add, close); }
+  soloCal.day(ds); // v61: 📔 다이어리 · 🤖 피클 자동입력 · ✍️ 직접 입력은 공용 날짜 창(soloCal.js) 버튼
   m.classList.remove('hidden');
 };
+soloCal.dayAttach({ // v61: 2D 와 같은 날짜 창 버튼을 3D 화면으로
+  user: () => (isLive() && fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid === REAL.uid ? { uid: REAL.uid } : null), demo: () => !isLive(),
+  fb: () => (isLive() && REAL.db && FSm ? { db: REAL.db, doc: FSm.doc, getDoc: FSm.getDoc, setDoc: FSm.setDoc, deleteDoc: FSm.deleteDoc, collection: FSm.collection, query: FSm.query, where: FSm.where, getDocs: FSm.getDocs } : null),
+  pickle() { closeCal(); setTimeout(openAi, 60); },                       // 🤖 AI 비서(피클)
+  direct(d) { closeCal(); setTimeout(() => { EN.date = d || ''; openSm('entry'); EN.date = d || ''; const i = smBody.querySelector('#enDate'); if (i) { if (d) i.value = d; i.focus(); } }, 60); }
+});
+['input', 'change'].forEach(t => smEl.addEventListener(t, e => { if (e.target && e.target.id === 'enDate' && smOpen === 'entry') EN.date = e.target.value; }));
+{ const _closeSm_v61 = closeSm; closeSm = function () { EN.date = ''; return _closeSm_v61.apply(this, arguments); }; } // 그 날짜는 입력 화면에 있는 동안만
 window.closeDayDetailModal = function () { const m = document.getElementById('dayDetailModal'); if (m) m.classList.add('hidden'); dayDate = ''; delArm = ''; };
 window.deleteEntry = function (id) { id = String(id); // 3D 처럼 두 번 눌러야 지운다(확인 창 없이)
   if (delArm !== id) { delArm = id; window.openDayDetailModal(dayDate); setTimeout(() => { if (delArm === id) { delArm = ''; if (dayOpen()) window.openDayDetailModal(dayDate); } }, 4000); return; }
@@ -5146,7 +5151,7 @@ function v60Refresh() {
 // 3D 에서 지우거나 장부가 바뀌면(실시간) 달력·날짜 창도 다시
 { const _renderSm_v60 = renderSm; renderSm = function () { const r = _renderSm_v60.apply(this, arguments); if (smOpen === 'cal') v60Rows(); return r; }; }
 { const _liveRefresh_v60 = liveRefresh; liveRefresh = function (first) { const r = _liveRefresh_v60.apply(this, arguments); Object.keys(STK_ITEM).forEach(k => { const d = REAL.docs.find(x => String(x.id) === k); if (d && (d.sticker || '') === STK_ITEM[k]) delete STK_ITEM[k]; });
-  if (dayOpen() || isCalOpen()) v60Refresh(); if (first && isLive()) soloStickers.afterLogin(); return r; }; }
+  if (dayOpen() || isCalOpen()) v60Refresh(); if (first && isLive()) { soloStickers.afterLogin(); soloCal.diaryReset(); } return r; }; }
 { const _deleteEntryAny_v60 = deleteEntryAny; deleteEntryAny = async function (id) { const r = await _deleteEntryAny_v60.apply(this, arguments); drawWallCal(); v60Refresh(); return r; }; }
 
 // ---- 내역 목록(예전 달력 시트의 목록 탭): 항목마다 2D 처럼 스티커 자리 + 🛒 최저가 검색(적요의 실제 품목) ----
