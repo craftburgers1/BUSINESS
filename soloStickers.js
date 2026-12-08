@@ -103,16 +103,55 @@
     } catch (e) { console.warn('[스티커] 구매 기록 저장 실패(팩은 이 기기에 열림)', e && (e.code || e.message)); }
   }
 
-  // ---------- 결제: Google Play 결제(TWA)는 다음 커밋에서 붙인다. 지금은 어디서나 "Play 앱에서 구매" 안내만 ----------
-  function service() { return Promise.resolve(null); }
-  var playPrice = {}; function loadPlayPrices() {}
-  async function acknowledgeIfPossible() { return false; }
+  // ---------- Google Play 결제(TWA · Digital Goods API) ----------
+  var svcP = null;
+  function service() {
+    if (!svcP) svcP = (async function () {
+      if (!('getDigitalGoodsService' in window) || !window.PaymentRequest) return null;
+      try { return await window.getDigitalGoodsService(PLAY); } catch (e) { return null; } // Play 결제를 쓸 수 없는 곳(일반 브라우저 등)
+    })();
+    return svcP;
+  }
+  var playPrice = {}; // sku → Play 가 알려 준 가격 글자(Play 안에서는 이 값을 보여 준다)
+  async function loadPlayPrices() {
+    var s = await service(); if (!s) return;
+    try { var d = await s.getDetails(PACKS.filter(function (p) { return p.sku; }).map(function (p) { return p.sku; }));
+      (d || []).forEach(function (it) { try { playPrice[it.itemId] = new Intl.NumberFormat('ko-KR', { style: 'currency', currency: it.price.currency }).format(Number(it.price.value)); } catch (e) {} });
+      drawShop();
+    } catch (e) { console.warn('[스티커] Play 가격 불러오기 실패', e && e.message); }
+  }
+  async function acknowledgeIfPossible(s, token) {
+    // Digital Goods API v1 에만 있는 acknowledge(). v2(Chrome 101+)에는 없고, 승인은 서버(Play Developer API)가 해야 한다 → 다음 단계
+    if (s && typeof s.acknowledge === 'function') { try { await s.acknowledge(token, 'onetime'); return true; } catch (e) { console.warn('[스티커] 구매 승인 실패', e && e.message); } }
+    return false;
+  }
   var buying = false;
   async function buy(pack, opener) {
-    if (!pack || !pack.sku) return;
+    if (!pack || !pack.sku || buying) return;
     if (demo()) { toast('체험판에서는 모든 팩을 미리 붙여 볼 수 있어요 · 저장되지 않아요'); return; }
     if (has(pack.id)) { toast('이미 가지고 있는 팩이에요'); return; }
-    openPlayOnly(pack, opener);
+    if (!user()) { toast('구매하려면 먼저 구글로 로그인해 주세요'); return; }
+    var s = await service();
+    if (!s) { openPlayOnly(pack, opener); return; }
+    buying = true; drawShop();
+    try {
+      var det = await s.getDetails([pack.sku]);
+      if (!det || !det.length) { toast('Play 스토어에서 상품을 찾지 못했어요. 잠시 뒤 다시 해 주세요'); return; }
+      var req = new PaymentRequest([{ supportedMethods: PLAY, data: { sku: pack.sku } }],
+        { total: { label: pack.name, amount: { currency: 'KRW', value: String(pack.price) } } });
+      var res;
+      try { res = await req.show(); }
+      catch (e) { toast(e && e.name === 'AbortError' ? '구매를 취소했어요' : '결제 창을 열지 못했어요. 잠시 뒤 다시 해 주세요'); return; }
+      var token = res && res.details && res.details.purchaseToken;
+      if (!token) { try { await res.complete('fail'); } catch (e) {} toast('결제가 끝나지 않았어요. 청구되지 않았다면 다시 시도해 주세요'); return; }
+      try { await res.complete('success'); } catch (e) {}
+      var ack = await acknowledgeIfPossible(s, token);
+      await grant(pack, { purchaseToken: token, purchaseTime: Date.now(), acknowledged: ack, source: 'play' });
+      toast('「' + pack.name + '」 팩이 열렸어요 🎉');
+    } catch (e) {
+      console.warn('[스티커] 구매 실패', e && (e.name + ' ' + e.message));
+      toast('구매하지 못했어요. 청구되지 않았다면 다시 시도해 주세요');
+    } finally { buying = false; drawShop(); refreshAll(); }
   }
   var restoring = false;
   async function restore() {
