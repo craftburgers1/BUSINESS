@@ -3864,11 +3864,13 @@ const tvTex = new THREE.CanvasTexture(tvCanvas); tvTex.colorSpace = THREE.SRGBCo
 function drawTv() { const x = tvCanvas.getContext('2d'), W = 768, H = 432, home = MODE === 'home';
   const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#ff8a5c'); g.addColorStop(1, '#ffb74a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = 'rgba(255,255,255,.16)'; x.beginPath(); x.arc(660, 60, 150, 0, 7); x.fill(); x.beginPath(); x.arc(90, 420, 120, 0, 7); x.fill();
-  const F = (s, w) => `${w || 800} ${s}px "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif`;
-  x.textBaseline = 'top'; x.fillStyle = '#fff'; x.font = F(84, 900); x.fillText('🛒 ' + (home ? '우리집 장보기' : '사장님 장보기'), 44, 70);
-  x.font = F(40, 700); x.fillText(home ? '생필품 · 식료품 · 주방용품' : '식자재 · 포장재 · 소모품', 50, 200); x.fillText('한 번에 찾아보기', 50, 254);
-  x.fillStyle = '#fff'; x.beginPath(); x.roundRect(50, 328, 300, 64, 32); x.fill(); x.fillStyle = '#e8622c'; x.font = F(34, 800); x.fillText('탭해서 열기 ▸', 86, 342);
-  x.fillStyle = 'rgba(255,255,255,.9)'; x.font = F(24, 600); x.textAlign = 'right'; x.fillText('광고 · 쿠팡 파트너스', W - 36, 380); x.textAlign = 'left'; tvTex.needsUpdate = true; }
+  const F = (s, w) => `${w || 800} ${s}px "Pretendard","Apple SD Gothic Neo","Hiragino Sans","Malgun Gothic","Noto Sans KR",sans-serif`;
+  const T = s => (window.soloI18n ? soloI18n.t(s) : s); // 그림(캔버스) 글자는 화면 번역이 닿지 않아 여기서 직접 번역
+  x.textBaseline = 'top'; x.fillStyle = '#fff'; x.font = F(84, 900); x.fillText(T('🛒 ' + (home ? '우리집 장보기' : '사장님 장보기')), 44, 70, W - 88);
+  x.font = F(40, 700); x.fillText(T(home ? '생필품 · 식료품 · 주방용품' : '식자재 · 포장재 · 소모품'), 50, 200, W - 100); x.fillText(T('한 번에 찾아보기'), 50, 254, W - 100);
+  x.fillStyle = '#fff'; x.beginPath(); x.roundRect(50, 328, 300, 64, 32); x.fill(); x.fillStyle = '#e8622c'; x.font = F(34, 800); x.fillText(T('탭해서 열기 ▸'), 86, 342, 240);
+  // 쿠팡 파트너스 광고는 한국어 화면에서만(CP_ON). en/ja 는 제휴 없는 Amazon 검색이라 그렇게 표시
+  x.fillStyle = 'rgba(255,255,255,.9)'; x.font = F(24, 600); x.textAlign = 'right'; x.fillText(CP_ON() ? '광고 · 쿠팡 파트너스' : T('광고 · 쿠팡 파트너스'), W - 36, 380, 380); x.textAlign = 'left'; tvTex.needsUpdate = true; }
 { const body = new THREE.Mesh(RB(1.5, 0.88, 0.07, 0.02), S(0x2b2b33, 0.5)); body.castShadow = true; tv.add(body);
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.78), new THREE.MeshBasicMaterial({ map: tvTex, toneMapped: false })); scr.position.z = 0.037; tv.add(scr);
   const led = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), new THREE.MeshBasicMaterial({ color: 0x66ff99 })); led.position.set(0.68, -0.415, 0.037); tv.add(led); }

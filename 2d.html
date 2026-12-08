@@ -1517,6 +1517,8 @@
         }
 
         function openCoupangSearch(keyword) {
+            // v55: 쿠팡 파트너스 검색은 한국어 화면에서만(3D 와 같은 규칙). en/ja 는 제휴 없는 Amazon 검색 — 영/일 광고 고지 문구와 일치
+            if (window.soloI18n && !soloI18n.ads()) { soloI18n.shop(keyword); return; }
             const cleanKeyword = encodeURIComponent(keyword);
             const coupangUrl = `https://www.coupang.com/np/search?q=${cleanKeyword}&lptag=${COUPANG_TRACKING_CODE}&subid=craftburgers`;
             window.open(coupangUrl, '_blank');
