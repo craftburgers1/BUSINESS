@@ -352,7 +352,7 @@
     </symbol>
   </defs>
 </svg>
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><span>오늘의 돈, 한눈에</span><small>v58</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><span>오늘의 돈, 한눈에</span><small>v59</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -476,7 +476,7 @@
 - 첫 화면은 계기판: 총매출 · 이익률 · 지출(용돈기입장은 들어온 돈 · 남은 돈 · 나간 돈). 위쪽에서 연도·월을 고른다.
 - 「＋ 입력하기」: 🤖 피클 AI 처음 이용 / ⚡ 피클 AI 바로가기 / ✍️ 내가 직접 입력하기
   · 직접 입력 화면에는 수입/매출 · 고정비 · 변동비 탭이 있다. 날짜 → 구분(카테고리) → 금액 → 메모 순으로 채우고 저장한다.
-- 「전체 메뉴」: 달력 · 내역 · 지출 분석 · 모으기 목표 · 내 알바비 · 영수증함 · 복식장부 · 세무 엑셀(홈택스·카드 엑셀 올리기) · 꾸미기 · 사장님 커뮤니티 게시판
+- 「전체 메뉴」(v59): 누르면 달력이 화면 가득 먼저 보임(날짜를 누르면 그날 내역). 달력을 아래로 끌어내리거나 「▾ 다른 기능」을 누르면 기능 서랍이 열림. 서랍: 달력 · 내역 · 지출 분석 · 모으기 목표 · 내 알바비 · 영수증함 · 복식장부 · 세무 엑셀(홈택스·카드 엑셀 올리기) · 꾸미기 · 사장님 커뮤니티 게시판
 - 3D(3d.html)는 같은 데이터를 매장 모습으로 보여 주는 화면이다. 기록은 2D에서 넣는 것이 가장 빠르다.
 
 [게시판]
@@ -1340,7 +1340,8 @@
             <p class="text-[10px] text-slate-300">© 가게콕핏. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v58 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v59 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v59 — 「전체 메뉴」를 누르면 달력이 화면 가득(아래로 끌어내리거나 ▾ 다른 기능을 누르면 기능 서랍), 게시판도 페이퍼 디자인, 첫 화면 맨 아래에서 더 밀 때 화면이 떨리던 문제 수정(늘어나는 효과 끔)</p>
                 <p class="mt-1 leading-relaxed break-keep">v58 — 프리미엄 스티커(직접 그린 SVG · 무료 4종 + 선택 구매 팩 3개), 내역 항목마다 스티커, 스티커 샵 · Google Play 결제(안드로이드 앱) · 구매 복원. 기본 가계부·AI 자동 기입은 계속 무료</p>
                 <p class="mt-1 leading-relaxed break-keep">v57 — 새 기본 테마 「페이퍼」(에스프레소·황동·살구, 소개 페이지와 같은 톤), 여는 화면에 콕냥. 예전 테마·폰트는 꾸미기에서 그대로 고를 수 있음</p>
                 <p class="mt-1 leading-relaxed break-keep">v54 — 앱 이름을 가게콕핏(무료) · 가게콕핏 PRO로 변경, 첫 방문 홈 화면 설치 안내</p>
@@ -5020,7 +5021,7 @@
         (function () {
             const main = document.querySelector('main'); if (!main || document.getElementById('v30Menu')) return;
             const $ = id => document.getElementById(id), secOf = id => { const e = $(id); return e ? e.closest('main > *') : null; };
-            const VIEWS = { entry: '✍️ 적기', history: '📋 내역', chart: '📊 지출 분석', goal: '🐷 모으기 목표', alba: '💼 내 알바비', menu: '전체 메뉴' }; // v44: 예전 첫 화면 = 전체 메뉴
+            const VIEWS = { entry: '✍️ 적기', history: '📋 내역', chart: '📊 지출 분석', goal: '🐷 모으기 목표', alba: '💼 내 알바비', menu: '전체 메뉴', cal: '📅 전체 메뉴 · 달력' }; // v44: 예전 첫 화면 = 전체 메뉴 · v59: 전체 메뉴는 달력 풀화면(cal)부터
             const slide = (dir, run, ev) => { if (typeof window.v44Slide === 'function') window.v44Slide(dir, run, ev); else run(); }; // v44: 아이폰식 화면 전환(없으면 바로)
             const css = document.createElement('style'); css.id = 'v30Style';
             css.textContent = 'main[data-v30-view]:not([data-v30-probe])>[data-v30-part="tool"]{display:none!important}' +
@@ -5074,6 +5075,7 @@
                 if (b.dataset.v30Tab) { const t = b.dataset.v30Tab; return open('entry', b.textContent.replace(/[＋－]/g, '').replace(/\s+/g, ' ').trim(), () => call('switchTab', t)); }
                 const k = b.dataset.v30Go; if (k === 'home') return goHome();
                 if (PROXY[k]) { const o = $(PROXY[k]); if (o) o.click(); return; }
+                if (k === 'calfull') return open('cal', null, () => call('v59CalShow')); // v59: 첫 화면 「전체 메뉴」 → 달력 풀화면 + 서랍
                 if (k === 'cal') return open('history', '📅 달력 보기', () => call('switchHistoryView', 'calendar'));
                 if (k === 'list') return open('history', '📋 내역 목록', () => call('switchHistoryView', 'list'));
                 if (k === 'chart') return open('chart', null, () => call('renderDashboard'));   // 가려진 동안 0 크기였던 그래프를 다시 그린다
@@ -5515,14 +5517,14 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v58'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v59'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
                 '<button type="button" class="v44c" data-v30-go="chart"><span class="v44l" data-k="l2"></span><span class="v44m" data-k="n2"></span><span class="v44s" data-k="s2a"></span><span class="v44s" data-k="s2b"></span></button>' +
                 '<button type="button" class="v44c" data-v30-go="cal"><span class="v44l" data-k="l3"></span><span class="v44m" data-k="n3"></span><span class="v44s" data-k="s3a"></span><span class="v44s" data-k="s3b"></span></button>' +
                 '<button type="button" id="v44Add">＋ 입력하기</button>' +
-                '<button type="button" id="v44More" data-v30-go="menu">전체 메뉴 · 달력 · 내역 · 영수증함 · 장부 ›</button>' +
+                '<button type="button" id="v44More" data-v30-go="calfull">전체 메뉴 · 달력 · 내역 · 영수증함 · 장부 ›</button>' +
                 '<p id="v48Ver"><span>가게콕핏</span> <span data-i18n-skip>' + APP_VERSION + '</span></p>';
             const K = k => dash.querySelector('[data-k="' + k + '"]');
             // 글자는 항상 한국어 원문으로 넣는다(다른 언어는 soloI18n 이 화면에서 바꾼다). 같은 값이면 다시 쓰지 않는다
@@ -5545,7 +5547,14 @@
             function fit(el) { if (!el) return; el.style.fontSize = ''; let s = Math.floor(parseFloat(getComputedStyle(el).fontSize)) || 30; // v48: 글자 크기는 CSS(화면 높이에 맞춤)에서 시작해 넘칠 때만 줄인다
                 while (el.scrollWidth > el.clientWidth + 1 && s > 15) { s -= 1; el.style.fontSize = s + 'px'; } }
             // v48: 첫 화면이 위로 쏠리지 않게, 남는 높이만큼 카드를 키워 화면을 채운다(너무 커지지 않게 720px 까지)
-            function fill() { if (main.dataset.v30View !== 'home' || !dash.getClientRects().length) return; dash.style.minHeight = ''; const top = dash.getBoundingClientRect().top + window.scrollY, h = Math.min(720, Math.floor(window.innerHeight - top - 20)); if (h > dash.offsetHeight) dash.style.minHeight = h + 'px'; }
+            // v59: 높이는 '폭이 바뀌었을 때 · 첫 화면으로 돌아왔을 때 · 처음 한 번'만 잰다(measure). 주소창이 접히고 펴지며 오는 resize(높이만 바뀜)·스크롤 중에는
+            //      재지 않고 잰 값(fillH)만 다시 쓴다 — 예전에는 resize 마다 다시 재서 화면 길이가 주소창을 따라 56px씩 늘었다 줄며 첫 화면 맨 아래에서 떨렸다
+            //      (위쪽 머리글·체험판 띠 높이가 바뀌어 카드 시작 위치가 달라졌을 때도 다시 잰다 — 주소창과는 상관없는 값)
+            let fillH = 0, fillW = 0, fillTop = -1;
+            const dashTop = () => Math.round(dash.getBoundingClientRect().top + window.scrollY);
+            function measure() { if (main.dataset.v30View !== 'home' || !dash.getClientRects().length) return; dash.style.minHeight = ''; fillW = window.innerWidth;
+                fillTop = dashTop(); fillH = Math.min(720, Math.floor(window.innerHeight - fillTop - 20)); }
+            function fill() { if (main.dataset.v30View !== 'home' || !dash.getClientRects().length) return; if (!fillH || dashTop() !== fillTop) measure(); dash.style.minHeight = ''; if (fillH > dash.offsetHeight) dash.style.minHeight = fillH + 'px'; }
             function render() {
                 if (dash.parentNode !== main) { const filt = $('syncStatusText') && $('syncStatusText').closest('main > *'); if (filt) main.insertBefore(dash, filt.nextSibling); else main.insertBefore(dash, main.firstChild); }
                 // 예전 첫 화면 조각(요약 4칸·개인 소비 줄·큰 버튼·개발자 한마디)은 「전체 메뉴」 화면으로
@@ -5572,7 +5581,8 @@
                 (window.requestAnimationFrame || setTimeout)(() => { fill(); fit(K('n1')); fit(K('n2')); fit(K('n3')); });
             }
             try { const prevDash = renderDashboard; renderDashboard = function () { const r = prevDash.apply(this, arguments); try { render(); } catch (e) {} return r; }; } catch (e) {}
-            window.addEventListener('resize', () => { fill(); fit(K('n1')); fit(K('n2')); fit(K('n3')); });
+            window.addEventListener('resize', () => { if (window.innerWidth === fillW) return; measure(); fill(); fit(K('n1')); fit(K('n2')); fit(K('n3')); }); // v59: 높이만 바뀐 resize(주소창)는 무시
+            try { let lastView = main.dataset.v30View; new MutationObserver(() => { const v = main.dataset.v30View; if (v === lastView) return; lastView = v; if (v === 'home') (window.requestAnimationFrame || setTimeout)(() => { measure(); fill(); }); }).observe(main, { attributes: true, attributeFilter: ['data-v30-view'] }); } catch (e) {} // v59: 첫 화면으로 돌아오면 다시 잰다
 
             // ---- ＋ 입력하기(v45): ① 피클 AI 처음 이용(서브화면) ② 피클 AI 바로가기 ③ 내가 직접 입력하기 ----
             const sheet = document.createElement('div'); sheet.id = 'v44Sheet'; sheet.className = 'hidden'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'v44SheetTitle');
@@ -5617,7 +5627,7 @@
                 main.addEventListener('touchstart', e => { const t = e.touches[0]; okStart = e.touches.length === 1 && t.clientX > 24 && t.clientX < window.innerWidth - 24 && !hScroll(e.target); sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
                 main.addEventListener('touchend', e => { if (!okStart) return; okStart = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
                     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - st > 700) return;
-                    const v = main.dataset.v30View, go = v === 'home' && dx < 0 ? dash.querySelector('#v44More') : v === 'menu' && dx > 0 ? document.querySelector('#v30Bar [data-v30-go="home"]') : null;
+                    const v = main.dataset.v30View, go = v === 'home' && dx < 0 ? dash.querySelector('#v44More') : (v === 'menu' || v === 'cal') && dx > 0 ? document.querySelector('#v30Bar [data-v30-go="home"]') : null;
                     if (go) go.click(); }, { passive: true });
             })();
             // v48: 머리글 맨 윗줄(앱 이름 + 설정)
@@ -5646,6 +5656,133 @@
             render();
         })();
         /* ==== V44_DASH_END ==== */
+        /* ==== V59_CAL_BEGIN: 📅 「전체 메뉴」 = 달력 풀화면 + 위에서 끌어내리는 기능 서랍. 달력 칸은 기존 renderCalendarView(공휴일·스티커·매출/지출 표기)를 그대로 불러 그린다.
+           서랍 버튼은 #v30Menu 의 버튼을 그대로 복사(data-v30-go/data-v30-tab) → 누르면 V30 의 기존 길(open·PROXY)로 간다. 데이터는 읽기만 한다 ==== */
+        (function () {
+            const main = document.querySelector('main'); if (!main || document.getElementById('v59Cal') || !document.getElementById('v30Menu')) return;
+            const $ = id => document.getElementById(id);
+            const EASE = 'cubic-bezier(.2,.8,.2,1)';
+            const css = document.createElement('style'); css.id = 'v59Style';
+            css.textContent =
+                'main[data-v30-view="cal"]>[data-v30-part="always"]:not(#v30Bar){display:none!important}' + // 위쪽 기간 고르기 줄은 달력 안의 연·월로 대신
+                '#v59Cal{position:relative;display:flex;flex-direction:column;gap:8px;min-height:420px;overflow:hidden;border-radius:22px;background:#fff;border:1px solid #E5E8EB;padding:8px 10px 10px;box-sizing:border-box}' +
+                '#v59Cal .v59hd{display:flex;align-items:center;gap:6px;min-width:0;flex:none}' +
+                '#v59Cal .v59hd select{font:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:7px 8px;min-height:40px;background:#fff;border:1px solid #E5E8EB;color:#191F28}' +
+                '#v59Cal .v59nav{flex:none;width:36px;height:40px;border-radius:999px;border:1px solid #E5E8EB;background:#fff;color:#4E5968;font-size:18px;line-height:1;cursor:pointer}' +
+                '#v59Cal .v59sum{flex:1;min-width:0;text-align:right;font-size:11.5px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden}#v59Cal .v59sum span{display:block;overflow:hidden;text-overflow:ellipsis}#v59Cal .v59sum .p{color:#059669}#v59Cal .v59sum .n{color:#E11D48}' +
+                '#v59Handle{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid #E5E8EB;background:#F7F8FA;color:#4E5968;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+                '#v59Handle i{font-style:normal;display:inline-block;transition:transform .3s ' + EASE + '}#v59Handle[aria-expanded="true"] i{transform:rotate(180deg)}' +
+                // 달력이 남는 높이를 다 쓴다: 요일 줄은 그대로, 날짜 6주는 같은 높이로 늘어난다
+                '#v59Body{flex:1;min-height:0;display:flex;flex-direction:column}#v59Body .v38tip,#v59Body .v38h{display:none}' +
+                '#v59Body .v38m{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}#v59Body .v38m>.space-y-3{flex:1;min-height:0;display:flex;flex-direction:column}#v59Body .v38m>.space-y-3>*+*{margin-top:4px!important}' +
+                '#v59Body .calendar-grid:last-child{flex:1;min-height:0;grid-template-rows:repeat(6,minmax(0,1fr));gap:3px}' +
+                '#v59Body .calendar-grid:last-child>div{height:auto!important;min-height:0;overflow:hidden}#v59Body .calendar-grid:last-child>div[onclick]{padding:3px 4px}' +
+                '#v59Body .calendar-grid:last-child>div[onclick]>span:first-child,#v59Body .calendar-grid:last-child>div[onclick]>div:first-child>span:first-child{font-size:12px}' +
+                '#v59Body .calendar-grid:last-child p{font-size:10px!important;letter-spacing:-.04em;line-height:1.25}' +
+                '#v59Body .calendar-grid>div.v59today{outline:2px solid #3182F6!important;outline-offset:-2px}' +
+                '@media (min-width:640px){#v59Body .calendar-grid:last-child>div[onclick]>span:first-child{font-size:14px}#v59Body .calendar-grid:last-child p{font-size:12.5px!important}}' +
+                // 서랍: 위에서 내려온다. 뒤는 달력이 비치게 살짝 어둡게
+                '#v59Dim{position:absolute;inset:0;background:rgba(30,28,24,.32);opacity:0;pointer-events:none;transition:opacity .3s ' + EASE + ';z-index:3}#v59Cal.v59open #v59Dim{opacity:1;pointer-events:auto}' +
+                '#v59Drawer{position:absolute;left:0;right:0;top:0;max-height:88%;display:flex;flex-direction:column;background:#fff;border-radius:0 0 22px 22px;box-shadow:0 18px 40px -18px rgba(15,23,42,.45);transform:translateY(-102%);transition:transform .3s ' + EASE + ';z-index:4;visibility:hidden}' +
+                '#v59Cal.v59open #v59Drawer,#v59Cal.v59drag #v59Drawer{visibility:visible}#v59Cal.v59open #v59Drawer{transform:none}#v59Cal.v59drag #v59Drawer,#v59Cal.v59drag #v59Dim{transition:none}' +
+                '#v59Drawer .v59dw{overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 4px;display:grid;gap:8px}' +
+                '#v59Drawer .v59q{display:grid;gap:8px}#v59Drawer .v59g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#v59Drawer .v59s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}' +
+                '#v59Drawer button{min-width:0}#v59Drawer .v59g button{min-height:64px!important}#v59Drawer .v59q button{min-height:52px!important}' +
+                '#v59Close{flex:none;align-self:center;margin:4px 0 8px;min-height:36px;padding:0 16px;border:0;background:transparent;color:#6B7684;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}' +
+                '#v59Close::before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:#D1D6DB;margin:0 auto 6px}' +
+                '@media (min-width:640px){#v59Drawer .v59g{grid-template-columns:repeat(3,minmax(0,1fr))}#v59Drawer .v59g button{min-height:58px!important}}' +
+                '@media (prefers-reduced-motion:reduce){#v59Drawer,#v59Dim,#v59Handle i{transition:none}}' +
+                // 페이퍼 테마
+                'body[data-theme="paper"] #v59Cal{background:var(--card);border-color:var(--cream)}' +
+                'body[data-theme="paper"] #v59Cal .v59hd select,body[data-theme="paper"] #v59Cal .v59nav{background:var(--card)!important;border:1px solid var(--cream)!important;color:var(--ink)!important}' +
+                'body[data-theme="paper"] #v59Cal .v59hd select{font-family:var(--serif)}' +
+                'body[data-theme="paper"] #v59Handle{background:var(--butter);border-color:var(--brass);color:var(--brass-ink)}' +
+                'body[data-theme="paper"] #v59Body .calendar-grid>div.v59today{outline-color:var(--apricot)!important}' +
+                'body[data-theme="paper"] #v59Drawer{background:var(--paper);border-bottom:1px solid var(--cream)}body[data-theme="paper"] #v59Close{color:var(--muted-ink)}body[data-theme="paper"] #v59Close::before{background:var(--brass);opacity:.6}' +
+                'body[data-theme="paper"] #v59Cal .v59sum .p{color:#5d7a52}body[data-theme="paper"] #v59Cal .v59sum .n{color:#b5603a}';
+            document.head.appendChild(css);
+
+            const sec = document.createElement('section'); sec.id = 'v59Cal'; sec.dataset.v30Part = 'cal';
+            let yo = '', mo = ''; for (let y = 2020; y <= 2040; y++) yo += '<option value="' + y + '">' + y + '년</option>'; for (let m = 1; m <= 12; m++) mo += '<option value="' + m + '">' + m + '월</option>';
+            sec.innerHTML = '<button type="button" id="v59Handle" aria-expanded="false" aria-controls="v59Drawer"><i aria-hidden="true">▾</i> 다른 기능</button>' +
+                '<div class="v59hd"><button type="button" class="v59nav" data-v59="prev" aria-label="이전 달">‹</button><select id="v59Y" aria-label="연도">' + yo + '</select><select id="v59M" aria-label="월">' + mo + '</select>' +
+                '<button type="button" class="v59nav" data-v59="next" aria-label="다음 달">›</button><span class="v59sum" id="v59Sum"></span></div>' +
+                '<div id="v59Body"></div><div id="v59Dim"></div>' +
+                '<div id="v59Drawer" role="region" aria-label="다른 기능" inert><div class="v59dw" id="v59Dw"></div><button type="button" id="v59Close">위로 밀거나 눌러서 닫기</button></div>';
+            const bar0 = $('v30Bar'); if (bar0 && bar0.parentNode === main) main.insertBefore(sec, bar0.nextSibling); else main.appendChild(sec); // 달력이 맨 먼저(쿠팡 띠·바닥글은 그 아래)
+            const body = $('v59Body'), drawer = $('v59Drawer'), handle = $('v59Handle'), dim = $('v59Dim');
+            const isCal = () => main.dataset.v30View === 'cal';
+
+            // ---- 달력: 위쪽 기간(yearSelect·monthSelect)이 기준(v38). 여기서 연·월을 바꾸면 위쪽 기간도 같이 바뀐다(다른 화면 숫자와 같게) ----
+            function ym() { const k = getKstParts(), y = parseInt(($('yearSelect') || {}).value, 10) || k.year, mv = ($('monthSelect') || {}).value; return { y, m: mv === 'ALL' || !mv ? (y === k.year ? k.month : 1) : parseInt(mv, 10) }; }
+            function draw() {
+                const t = ym(), ms = $('monthSelect'), keep = ms ? ms.value : '';
+                if (ms) ms.value = String(t.m).padStart(2, '0'); // '연간 전체'여도 이 화면은 한 달만(값은 그리고 나서 되돌린다)
+                try { renderCalendarView(body); } finally { if (ms) ms.value = keep; }
+                $('v59Y').value = String(t.y); $('v59M').value = String(t.m);
+                const h = body.querySelector('.v38h span'); $('v59Sum').innerHTML = h ? h.innerHTML : '';
+                const grid = body.querySelector('.calendar-grid:last-child');
+                if (grid) { let n = grid.children.length; while (n++ < 42) { const f = document.createElement('div'); f.className = 'bg-slate-50/50 rounded-lg'; f.setAttribute('aria-hidden', 'true'); grid.appendChild(f); } // 늘 6주
+                    const k = getKstParts(), today = k.year + '-' + String(k.month).padStart(2, '0') + '-' + String(k.day || new Date().getDate()).padStart(2, '0');
+                    const c = grid.querySelector('div[onclick="openDayDetailModal(\'' + today + '\')"]'); if (c) c.classList.add('v59today'); }
+            }
+            function setYM(y, m) { const ys = $('yearSelect'), ms = $('monthSelect'); if (!ys || !ms) return; ys.value = String(y); ms.value = String(m).padStart(2, '0');
+                if (ys.value !== String(y)) return; ms.dispatchEvent(new Event('change', { bubbles: true })); draw(); } // change → renderDashboard(기존 길)
+            $('v59Y').addEventListener('change', () => setYM($('v59Y').value, $('v59M').value));
+            $('v59M').addEventListener('change', () => setYM($('v59Y').value, $('v59M').value));
+            sec.querySelectorAll('.v59nav').forEach(b => b.addEventListener('click', () => { const t = ym(); let y = t.y, m = t.m + (b.dataset.v59 === 'next' ? 1 : -1); if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } if (y >= 2020 && y <= 2040) setYM(y, m); }));
+            // 높이: 화면에서 머리글 아래 남는 만큼(svh = 주소창이 펴진 높이 → 주소창이 접혀도 바뀌지 않아 떨리지 않음). 폭이 바뀌거나 이 화면을 열 때만 잰다
+            let sizedW = 0;
+            function size() { if (!isCal()) return; sizedW = window.innerWidth; const top = Math.round(sec.getBoundingClientRect().top + window.scrollY);
+                const vh = (window.CSS && CSS.supports && CSS.supports('height', '100svh')) ? '100svh' : window.innerHeight + 'px'; sec.style.height = 'calc(' + vh + ' - ' + (top + 12) + 'px)'; }
+            window.addEventListener('resize', () => { if (isCal() && window.innerWidth !== sizedW) size(); });
+            // 기록이 바뀌면(추가·삭제·스티커·로그인) 다시 그린다
+            let q = false; const redraw = () => { if (q || !isCal()) return; q = true; (window.requestAnimationFrame || setTimeout)(() => { q = false; if (isCal()) draw(); }); };
+            try { const pr = renderCalendarView; renderCalendarView = function (c) { const r = pr.apply(this, arguments); if (c !== body) redraw(); return r; }; } catch (e) {}
+            try { const pd = renderDashboard; renderDashboard = function () { const r = pd.apply(this, arguments); redraw(); return r; }; } catch (e) {}
+
+            // ---- 서랍 ----
+            const SKIP = { cal: 1 }; // 달력 보기는 지금 화면
+            function fillDrawer() { const src = $('v30Menu'); if (!src) return; const pick = (sel, cls) => { const box = src.querySelector(sel); if (!box || box.classList.contains('hidden')) return '';
+                    const items = Array.prototype.filter.call(box.querySelectorAll('button'), b => !b.classList.contains('hidden') && !SKIP[b.dataset.v30Go]); if (!items.length) return '';
+                    return '<div class="' + cls + '">' + items.map(b => b.outerHTML).join('') + '</div>'; };
+                $('v59Dw').innerHTML = pick('#v30Quick', 'v59q') + pick('#v30Grid', 'v59g') + pick('#v30Small', 'v59s');
+                const q = $('v59Dw').querySelector('.v59q'), n = q ? q.children.length : 0; if (q) q.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(n, 3)) + ',minmax(0,1fr))'; }
+            let isOpen = false;
+            function setDrawer(on, focus) { isOpen = on; sec.classList.remove('v59drag'); drawer.style.transform = ''; dim.style.opacity = '';
+                if (on) fillDrawer(); sec.classList.toggle('v59open', on); handle.setAttribute('aria-expanded', on ? 'true' : 'false');
+                if (on) drawer.removeAttribute('inert'); else drawer.setAttribute('inert', '');
+                if (focus) try { (on ? drawer.querySelector('button') : handle).focus({ preventScroll: true }); } catch (e) {} }
+            handle.addEventListener('click', () => setDrawer(!isOpen, true));
+            $('v59Close').addEventListener('click', () => setDrawer(false, true));
+            dim.addEventListener('click', () => setDrawer(false));
+            drawer.addEventListener('click', e => { if (e.target.closest && e.target.closest('#v59Dw button')) setDrawer(false); }); // 버튼의 일 자체는 main 의 V30 이 처리
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen && isCal()) setDrawer(false, true); });
+            // 끌어내리기: 달력 위에서 아래로 끌면 서랍이 손가락을 따라(감쇠) 내려온다. 약 70px 또는 서랍 높이 18% 를 넘기면 열리고, 못 넘기면 돌아간다. 열린 서랍은 위로 밀면 닫힌다
+            let g = null, swallow = false;
+            sec.addEventListener('touchstart', e => { swallow = false; if (e.touches.length !== 1) { g = null; return; } const t = e.touches[0];
+                const inDw = isOpen && drawer.contains(e.target), dw = $('v59Dw');
+                if (isOpen && !inDw) { g = null; return; } // 열린 동안 바깥은 '누르면 닫힘'
+                if (!isOpen) fillDrawer(); // 서랍 높이를 재려면 버튼이 들어 있어야 한다
+                g = { x: t.clientX, y: t.clientY, mode: '', h: drawer.offsetHeight || 300, inDw, top: inDw ? dw.scrollTop : 0, sy: window.scrollY }; }, { passive: true });
+            sec.addEventListener('touchmove', e => { if (!g || e.touches.length !== 1) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+                if (!g.mode) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+                    if (Math.abs(dx) > Math.abs(dy)) { g = null; return; } // 옆으로 = 첫 화면으로 넘기기(V44)
+                    if (!g.inDw && dy > 0 && g.sy <= 0) g.mode = 'open'; else if (g.inDw && dy < 0 && (g.top <= 0 || $('v59Dw').scrollHeight <= $('v59Dw').clientHeight + 1)) g.mode = 'close'; else { g = null; return; }
+                    sec.classList.add('v59drag'); }
+                if (e.cancelable) e.preventDefault(); swallow = true;
+                const h = g.h, off = g.mode === 'open' ? h * (1 - Math.exp(-Math.max(0, dy) / h)) : Math.max(0, h + Math.min(0, dy) * .9);
+                g.off = off; drawer.style.transform = 'translateY(' + (off - h).toFixed(1) + 'px)'; dim.style.opacity = Math.min(1, off / h).toFixed(3); }, { passive: false });
+            const end = () => { if (!g) return; const m = g.mode, off = g.off || 0, h = g.h; g = null; if (!m) return;
+                const pass = off >= Math.min(70, h * .18); setDrawer(m === 'open' ? pass : h - off < Math.min(70, h * .18)); };
+            sec.addEventListener('touchend', end, { passive: true }); sec.addEventListener('touchcancel', end, { passive: true });
+            sec.addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true); // 끌기 뒤 손을 뗀 자리의 날짜가 눌리지 않게
+
+            // ---- V30 이 이 화면을 열 때 부른다(open('cal')) ----
+            window.v59CalShow = function () { setDrawer(false); draw(); (window.requestAnimationFrame || setTimeout)(size); };
+            try { let last = main.dataset.v30View; new MutationObserver(() => { const v = main.dataset.v30View; if (v === last) return; last = v; if (v !== 'cal' && isOpen) setDrawer(false); }).observe(main, { attributes: true, attributeFilter: ['data-v30-view'] }); } catch (e) {}
+        })();
+        /* ==== V59_CAL_END ==== */
         /* ==== V46_EXIT_BEGIN: 📱 첫 화면에서 뒤로 버튼 = "종료하시겠습니까?" (휴대폰·홈 화면 앱에서만. PC 브라우저의 뒤로가기는 그대로) ====
            방법: 첫 터치 때 방문 기록에 한 칸(v46)을 쌓아 둔다. 뒤로 버튼으로 그 칸이 빠지면(= 더 뒤로 가면 앱이 꺼지는 자리) 물어본다.
            웹 앱은 스스로 꺼질 수 없는 기기가 있어서, 「확인」 뒤에도 화면이 남아 있으면 "한 번 더 누르면 종료" 안내를 띄운다. */
