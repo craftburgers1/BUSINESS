@@ -2747,7 +2747,10 @@
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'quick-fill-chip px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] text-slate-700 font-bold max-w-full truncate transition';
-                b.textContent = `${x.category} ${Number(x.amount).toLocaleString()}원`;
+                // 카테고리·금액을 따로 둔다: 한 문자열이면 번역기가 통화 기호를 카테고리 안으로 옮김
+                const cat = document.createElement('span'), amt = document.createElement('span');
+                cat.textContent = x.category; amt.textContent = `${Number(x.amount).toLocaleString()}원`;
+                b.append(cat, ' ', amt);
                 b.title = x.memo || '';
                 b.onclick = () => applyQuickFill(x);
                 wrap.appendChild(b);
@@ -5260,8 +5263,10 @@
             const prevDash = renderDashboard;
             renderDashboard = function () { tell(); return prevDash.apply(this, arguments); };
             const prevDemo = startDemoMode;
+            let inDemo = false; // 체험판 시작 중 I.ctx 변경 알림이 startDemoMode 를 다시 불러 금액이 두 번 환산되던 것 막기
             startDemoMode = function () {
-                const r = prevDemo.apply(this, arguments);
+                if (inDemo) return;
+                inDemo = true; let r; try { r = prevDemo.apply(this, arguments); } finally { inDemo = false; }
                 if (isDemoMode && I.lang !== 'ko') { I.localizeDemo(storeConfig, dbData); applyStoreConfigUI(); switchTab('sales'); renderDashboard(); }
                 return r;
             };
