@@ -8,7 +8,8 @@
  *    ⚠️ 서버 검증은 아직 없음(verified:false). Play Developer API 로 토큰을 확인·승인하는 Cloud Function 이 다음 단계 — docs/play-billing-setup.md
  *  - 체험판: 모든 팩을 잠금 없이 붙여 볼 수 있고, 메모리에만 남는다(저장 안 됨)
  * 결제는 Google Play 앱(TWA) 안에서만. 일반 브라우저에서는 미리보기 + "Google Play 앱에서 구매" 안내만 하고, 절대 성공한 척하지 않는다.
- * 2d.html 의 전역(currentUser · isDemoMode · dbData · currentActiveDetailDate · setDaySticker · v18LoadStickers 등)을 그대로 쓴다. */
+ * v60: 페이지 어댑터 방식 — 2d.html·3d.html 이 attach({ user, demo, toast, fb, items, dayGet, daySet, saveItem, refresh }) 로 자기 데이터를 넘겨 준다(eval·전역 직접 접근 없음).
+ *      저장 위치·문구·결제 흐름은 v58 그대로. 무료 8팩(webp 144종 · Microsoft Fluent Emoji, MIT)도 여기로 옮겨 2D·3D 가 같은 목록을 쓴다. */
 (function () {
   'use strict';
   if (window.soloStickers) return;
@@ -30,11 +31,28 @@
   var BY_ID = {}, BY_SKU = {}, LABEL = {};
   PACKS.forEach(function (p) { BY_ID[p.id] = p; if (p.sku) BY_SKU[p.sku] = p; p.items.forEach(function (it) { LABEL['p:' + p.id + '/' + it[0]] = it[1]; }); });
   var TOKEN = /^p:([a-z]+)\/([a-z]+)$/;
+  // ---- 무료 테마팩(2D v52 에서 옮김) · 저장값은 예전 그대로 이모지 글자 1개 → 예전 기록·3D 와 그대로 호환. 팩을 잠그려면 lock: 1 ----
+  var FREE = [
+        { id: 'mood', name: '기분', lock: 0, items: '😊:smiling_face_with_smiling_eyes 😄:grinning_face_with_smiling_eyes 🥰:smiling_face_with_hearts 😍:smiling_face_with_heart_eyes 🤩:star_struck 🥳:partying_face 😎:smiling_face_with_sunglasses 😌:relieved_face 🤔:thinking_face 😴:sleeping_face 😢:crying_face 😭:loudly_crying_face 😡:pouting_face 🤯:exploding_head 🥵:hot_face 🥶:cold_face 😵‍💫:face_with_spiral_eyes 🫠:melting_face' },
+        { id: 'money', name: '돈·가게', lock: 0, items: '💸:money_with_wings 💰:money_bag 🪙:coin 💵:dollar_banknote 💳:credit_card 🧾:receipt 📈:chart_increasing 📉:chart_decreasing 🛒:shopping_cart 🛍️:shopping_bags 🏪:convenience_store 🏦:bank 💎:gem_stone 📦:package 🚚:delivery_truck 🛵:motor_scooter 🧮:abacus 💼:briefcase' },
+        { id: 'food', name: '음식·카페', lock: 0, items: '🍔:hamburger 🍟:french_fries 🍕:pizza 🍗:poultry_leg 🍜:steaming_bowl 🍣:sushi 🍙:rice_ball 🍱:bento_box 🥗:green_salad ☕:hot_beverage 🧋:bubble_tea 🍰:shortcake 🍩:doughnut 🍦:soft_ice_cream 🥐:croissant 🍺:beer_mug 🍻:clinking_beer_mugs 🥂:clinking_glasses' },
+        { id: 'cat', name: '고양이·동물', lock: 0, items: '🐱:cat_face 😺:grinning_cat 😸:grinning_cat_with_smiling_eyes 😻:smiling_cat_with_heart_eyes 😹:cat_with_tears_of_joy 😿:crying_cat 😾:pouting_cat 🙀:weary_cat 🐈‍⬛:black_cat 🐾:paw_prints 🐶:dog_face 🐰:rabbit_face 🐻:bear 🐼:panda 🦊:fox 🐹:hamster 🐥:front_facing_baby_chick 🐧:penguin' },
+        { id: 'weather', name: '날씨·계절', lock: 0, items: '☀️:sun ⛅:sun_behind_cloud 🌧️:cloud_with_rain ⛈️:cloud_with_lightning_and_rain ❄️:snowflake ⛄:snowman_without_snow 🌈:rainbow ☂️:umbrella 🌙:crescent_moon ⭐:star 🌸:cherry_blossom 🌷:tulip 🌻:sunflower 🍀:four_leaf_clover 🍁:maple_leaf 🎄:christmas_tree 🔥:fire ⚡:high_voltage' },
+        { id: 'daily', name: '일상·할 일', lock: 0, items: '✅:check_mark_button ⏰:alarm_clock 📅:calendar 📌:pushpin 💡:light_bulb 📚:books 💻:laptop 📱:mobile_phone 🏠:house 🚗:automobile 🚌:bus ✈️:airplane 🏥:hospital 💊:pill ✂️:scissors 🧹:broom 🧺:basket 🔑:key' },
+        { id: 'party', name: '축하·기념', lock: 0, items: '🎉:party_popper 🎊:confetti_ball 🎈:balloon 🎂:birthday_cake 🎁:wrapped_gift 🏆:trophy 🥇:1st_place_medal 👑:crown ✨:sparkles 🌟:glowing_star ❤️:red_heart 💖:sparkling_heart 💐:bouquet 🎀:ribbon 💯:hundred_points 🧨:firecracker 🎆:fireworks 🍾:bottle_with_popping_cork' },
+        { id: 'hobby', name: '운동·취미', lock: 0, items: '💪:flexed_biceps 👟:running_shoe ⚽:soccer_ball ⚾:baseball 🏀:basketball 🎾:tennis ⛳:flag_in_hole 🚲:bicycle 🎣:fishing_pole ⛺:tent ⛰️:mountain 🎸:guitar 🎧:headphone 🎮:video_game 📷:camera 🎨:artist_palette 🎬:clapper_board 🧩:puzzle_piece' }
+  ];
+  function freePacks() { return FREE.map(function (p) { return { id: p.id, name: p.name, lock: p.lock, items: p.items }; }); } // 2D v52 가 자기 방식으로 나눠 쓴다(문자열 그대로)
+  var FREE_SLUG = {}, FREE_PARSED = FREE.map(function (p) { return { id: p.id, name: p.name, lock: p.lock, items: p.items.split(' ').map(function (x) { var i = x.lastIndexOf(':'), e = x.slice(0, i); FREE_SLUG[e] = x.slice(i + 1); return e; }) }; });
+  function slugOf(v) { return (window.v52StickerSlug || FREE_SLUG)[v]; }
+
+  // ---- 페이지 어댑터(attach 전에는 아무것도 하지 않는 기본값) ----
+  var A = { user: function () { return null; }, demo: function () { return false; }, toast: function () {}, fb: function () { return null; }, items: function () { return []; },
+    dayGet: function () { return ''; }, daySet: function () {}, saveItem: null, itemSet: null, refresh: function () {} };
 
   // ---------- 그리기 ----------
-  function g(name) { try { return (0, eval)(name); } catch (e) { return undefined; } } // 2d.html 의 let 전역(currentUser 등)을 안전하게 읽는다
-  function demo() { return !!g('isDemoMode'); }
-  function user() { return g('currentUser') || null; }
+  function demo() { return !!A.demo(); }
+  function user() { return A.user() || null; }
   function isToken(v) { var m = TOKEN.exec(String(v || '')); return !!(m && LABEL[v]); }
   function src(v) { var m = TOKEN.exec(v); return 'stickers/premium/' + m[1] + '-' + m[2] + '.svg'; }
   function label(v) { return LABEL[v] || String(v || ''); }
@@ -43,12 +61,12 @@
     v = String(v || '');
     if (isToken(v)) { var im = new Image(px, px); im.alt = label(v); im.decoding = 'async'; im.draggable = false; im.src = src(v); im.className = 'stk-img'; return im; }
     if (/^p:/.test(v)) return document.createTextNode('');
-    var slug = window.v52StickerSlug && window.v52StickerSlug[v];
+    var slug = slugOf(v);
     if (slug) { var w = new Image(px, px); w.alt = v; w.decoding = 'async'; w.draggable = false; w.className = 'stk-img'; w.onerror = function () { w.replaceWith(document.createTextNode(v)); }; w.src = 'stickers/' + slug + '.webp'; return w; }
     return document.createTextNode(v);
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function toast(msg) { try { if (typeof g('showDemoToast') === 'function') return g('showDemoToast')(msg); } catch (e) {} }
+  function toast(msg) { try { return A.toast(msg); } catch (e) {} }
   function won(n) { return Number(n).toLocaleString('ko-KR') + '원'; }
   var KOK = '<svg class="v57kok" viewBox="0 0 120 112" aria-hidden="true" focusable="false"><use href="#kok"/></svg>';
 
@@ -64,11 +82,12 @@
   function canUse(id) { return demo() || has(id); } // 체험판: 모든 팩 미리 체험
   function addLocal(id) { var a = localPacks(); if (a.indexOf(id) < 0) { a.push(id); lsSet('soloStickerPacks:' + who(), JSON.stringify(a)); } }
 
-  function fb() { return window.firebaseDb && window.doc && window.setDoc ? window.firebaseDb : null; }
+  function F() { var f = A.fb(); return f && f.db && f.doc && f.setDoc ? f : null; } // { db, doc, getDoc, setDoc } — 2D 는 window.firebaseDb·doc·setDoc(용돈기입장이면 doc 이 pocket_ledger 로), 3D 는 자기 Firestore
+  function fb() { var f = F(); return f ? f.db : null; }
   async function loadCloud() {
-    var u = user(); if (demo() || !u || !fb() || !window.getDoc) return;
+    var u = user(), f = F(); if (demo() || !u || !f || !f.getDoc) return;
     try {
-      var snap = await window.getDoc(window.doc(fb(), 'users', u.uid));
+      var snap = await f.getDoc(f.doc(f.db, 'users', u.uid));
       var arr = snap && snap.exists() ? (snap.data() || {}).unlockedPacks : null;
       if (user() !== u) return;
       cloudPacks = Array.isArray(arr) ? arr.filter(function (x) { return BY_ID[x]; }) : [];
@@ -80,7 +99,7 @@
   async function saveCloudPacks(list) {
     var u = user(); if (demo() || !u || !fb()) return false;
     var uniq = list.filter(function (x, i) { return BY_ID[x] && x !== 'free' && list.indexOf(x) === i; });
-    try { await window.setDoc(window.doc(fb(), 'users', u.uid), { unlockedPacks: uniq, stickerPacksUpdatedAt: Date.now() }, { merge: true }); cloudPacks = uniq; return true; }
+    try { var f = F(); await f.setDoc(f.doc(f.db, 'users', u.uid), { unlockedPacks: uniq, stickerPacksUpdatedAt: Date.now() }, { merge: true }); cloudPacks = uniq; return true; }
     catch (e) { console.warn('[스티커] 가진 팩 클라우드 저장 실패(이 기기에는 저장됨)', e && (e.code || e.message)); return false; }
   }
   async function sha256(s) {
@@ -95,7 +114,7 @@
     if (!purchase || !purchase.purchaseToken) return;
     try {
       var th = await sha256(purchase.purchaseToken);
-      await window.setDoc(window.doc(fb(), 'users', u.uid, 'sticker_purchases', th), {
+      var f = F(); await f.setDoc(f.doc(f.db, 'users', u.uid, 'sticker_purchases', th), {
         productId: pack.sku, packId: pack.id, purchaseTime: purchase.purchaseTime || Date.now(), tokenHash: th,
         purchaseToken: purchase.purchaseToken, // 다음 단계 서버(Cloud Function)가 Play Developer API 로 확인할 때 필요
         verified: false, acknowledged: !!purchase.acknowledged, source: purchase.source || 'play', recordedAt: Date.now()
@@ -222,7 +241,7 @@
     '#stkMenuBtn .sk-ic{color:var(--brass-ink,#7d6136)}',
     '@keyframes stkF{from{opacity:0}}@keyframes stkU{from{transform:translateY(40px);opacity:0}}@media (prefers-reduced-motion:reduce){.stk-sheet .stk-bg,.stk-sheet .stk-box{animation:none}}'
   ].join('');
-  document.head.appendChild(css);
+  // (attach 때 넣는다: 2D 에서 예전처럼 화면 규칙들 뒤에 오도록)
 
   // ---------- 시트(창) 공통: 포커스 가두기 · Esc · 닫으면 연 버튼으로 포커스 ----------
   function sheet(id, title) {
@@ -309,7 +328,7 @@
   var picker = null, pickTab = 0, pickCtx = null;
   function tabs() {
     var t = PACKS.map(function (p) { return { premium: true, pack: p, name: p.name, items: p.items.map(function (it) { return 'p:' + p.id + '/' + it[0]; }) }; });
-    (window.v52StickerPacks || []).forEach(function (p) { t.push({ premium: false, pack: null, name: p.name, items: p.items }); });
+    (window.v52StickerPacks || FREE_PARSED).forEach(function (p) { t.push({ premium: false, pack: null, name: p.name, items: p.items }); });
     return t;
   }
   function openPicker(ctx, from) {
@@ -343,12 +362,12 @@
   // ---------- ① 달력 날짜(기존 저장 그대로 + 토큰) ----------
   function dayRow(dateStr) {
     var box = document.getElementById('dayStickerButtons'); if (!box || !dateStr) return;
-    var cur = (g('v18LoadStickers')() || {})[dateStr] || ''; box.innerHTML = '';
-    if (cur) { var d = el('button', 'stk-del v52del', '지우기'); d.type = 'button'; d.onclick = function () { g('setDaySticker')(''); }; box.appendChild(d); }
+    var cur = A.dayGet(dateStr) || ''; box.innerHTML = '';
+    if (cur) { var d = el('button', 'stk-del v52del', '지우기'); d.type = 'button'; d.onclick = function () { A.daySet(dateStr, ''); }; box.appendChild(d); }
     var b = el('button', 'stk-open v52open'); b.type = 'button'; b.id = 'v52Open';
     if (cur) b.appendChild(pic(cur, 28)); else { var p = el('span', 'p v52plus', '+'); p.setAttribute('data-i18n-skip', ''); b.appendChild(p); }
     b.appendChild(el('span', '', cur ? '스티커 바꾸기' : '스티커 붙이기'));
-    b.onclick = function () { openPicker({ title: '이 날의 스티커', current: cur, onPick: function (v) { g('setDaySticker')(v); if (demo() && v) toast('체험판 · 붙여 보기만 되고 저장되지 않아요'); } }, b); };
+    b.onclick = function () { openPicker({ title: '이 날의 스티커', current: cur, onPick: function (v) { A.daySet(dateStr, v); if (demo() && v) toast('체험판 · 붙여 보기만 되고 저장되지 않아요'); } }, b); };
     box.appendChild(b);
   }
   function decorateCalendar(container) {
@@ -361,7 +380,7 @@
     var m = /deleteEntry\((.*)\)\s*$/.exec(btn.getAttribute('onclick') || ''); if (!m) return null;
     try { return String(JSON.parse(m[1])); } catch (e) { return null; }
   }
-  function findItem(id) { var d = g('dbData') || []; for (var i = 0; i < d.length; i++) if (d[i] && String(d[i].id) === id) return d[i]; return null; }
+  function findItem(id) { var d = A.items() || []; for (var i = 0; i < d.length; i++) if (d[i] && String(d[i].id) === id) return d[i]; return null; }
   function tagFor(item) {
     var v = item.sticker || '', b = el('button', 'stk-tag ' + (v ? 'has' : 'empty')); b.type = 'button';
     b.setAttribute('aria-label', v ? '스티커 ' + label(v) + ' · 바꾸거나 떼기' : '이 항목에 스티커 붙이기');
@@ -381,33 +400,14 @@
   async function setItemSticker(item, v) {
     var prev = item.sticker; v = v || '';
     if (!v && !prev) return;
-    item.sticker = v; refreshAll();
+    item.sticker = v; if (A.itemSet) A.itemSet(item, v); refreshAll();
     if (demo()) { if (v) toast('체험판 · 붙여 보기만 되고 저장되지 않아요'); return; }
     var u = user(); if (!u || !fb()) return;
-    try { await window.setDoc(window.doc(fb(), 'users', u.uid, 'ledger', String(item.id)), { sticker: v }, { merge: true }); } // 용돈기입장이면 window.doc 이 pocket_ledger 로 바꿔 준다(v27)
-    catch (e) { item.sticker = prev; refreshAll(); console.warn('[스티커] 항목 스티커 저장 실패', e && (e.code || e.message)); toast('스티커를 저장하지 못했어요. 잠시 뒤 다시 해 주세요'); }
+    try { if (A.saveItem) await A.saveItem(item, v); else { var f = F(); await f.setDoc(f.doc(f.db, 'users', u.uid, 'ledger', String(item.id)), { sticker: v }, { merge: true }); } } // 장부 문서에 sticker 한 칸만 merge. 2D 용돈기입장이면 doc 이 pocket_ledger 로 바꿔 준다(v27)
+    catch (e) { item.sticker = prev; if (A.itemSet) A.itemSet(item, prev || ''); refreshAll(); console.warn('[스티커] 항목 스티커 저장 실패', e && (e.code || e.message)); toast('스티커를 저장하지 못했어요. 잠시 뒤 다시 해 주세요'); }
   }
-  function refreshAll() {
-    try { if (g('currentHistoryView') === 'list' && typeof g('renderHistorySection') === 'function') g('renderHistorySection')(); } catch (e) {}
-    try { var m = document.getElementById('dayDetailModal'); if (m && !m.classList.contains('hidden') && g('currentActiveDetailDate')) g('openDayDetailModal')(g('currentActiveDetailDate')); } catch (e) {}
-    try { if (g('currentHistoryView') === 'calendar' && typeof g('renderCalendarView') === 'function') g('renderCalendarView')(document.getElementById('history-container')); } catch (e) {}
-  }
+  function refreshAll() { try { A.refresh(); } catch (e) {} }
 
-  // ---------- 2d.html 함수에 덧붙이기(원래 함수는 그대로 부른다) ----------
-  function wrap(name, after) {
-    var f = g(name); if (typeof f !== 'function') return;
-    var w = function () { var r = f.apply(this, arguments); try { after.apply(this, arguments); } catch (e) { console.warn('[스티커]', name, e && e.message); } return r; };
-    window.__stkTmp = w; (0, eval)(name + ' = window.__stkTmp'); delete window.__stkTmp;
-  }
-  wrap('renderStickerRow', function (dateStr) { dayRow(dateStr); });
-  wrap('renderCalendarView', function (container) { decorateCalendar(container); });
-  wrap('renderListView', function (container) { decorateRows(container, 'list'); });
-  wrap('openDayDetailModal', function () { decorateRows(document.getElementById('dayDetailList'), 'day'); });
-  (function () { // 로그인 뒤: 가진 팩 불러오기 + (Play 안이면) 구매 목록으로 조용히 맞추기
-    var f = g('loadUserDataFromCloud'); if (typeof f !== 'function') return;
-    window.__stkTmp = async function () { var r = await f.apply(this, arguments); try { await loadCloud(); await quietRestore(); refreshAll(); } catch (e) {} return r; };
-    (0, eval)('loadUserDataFromCloud = window.__stkTmp'); delete window.__stkTmp;
-  })();
   async function quietRestore() {
     if (demo() || !user()) return;
     var s = await service(); if (!s || typeof s.listPurchases !== 'function') return;
@@ -431,10 +431,19 @@
     var setPane = document.querySelector('#v44Sheet [data-pane="set"] [data-v48-set="deco"]');
     if (setPane && !document.getElementById('stkSetBtn')) { var r = el('button', 'v48row'); r.type = 'button'; r.id = 'stkSetBtn'; r.innerHTML = '<span>✦ 스티커 샵 · 구매 복원</span><i aria-hidden="true">›</i>'; r.onclick = function () { openShop('', r); }; setPane.parentNode.insertBefore(r, setPane.nextSibling); }
   }
-  entryPoints(); setTimeout(entryPoints, 1000); setTimeout(entryPoints, 3000);
 
-  // 지금 열려 있는 날짜 창·목록을 새 모양으로
-  try { var m0 = document.getElementById('dayDetailModal'); if (m0 && !m0.classList.contains('hidden') && g('currentActiveDetailDate')) dayRow(g('currentActiveDetailDate')); } catch (e) {}
+  // ---------- 페이지에 붙이기 ----------
+  var attached = false;
+  function attach(adapter) {
+    Object.keys(adapter || {}).forEach(function (k) { if (adapter[k] != null) A[k] = adapter[k]; });
+    if (attached) return; attached = true;
+    if (!document.getElementById('stkStyle')) document.head.appendChild(css);
+    entryPoints(); setTimeout(entryPoints, 1000); setTimeout(entryPoints, 3000);
+    window.addEventListener('soloDecoReady', entryPoints); // 꾸미기 창을 나중에 만드는 화면(3D)
+  }
+  // 로그인 뒤: 가진 팩 불러오기 + (Play 안이면) 구매 목록으로 조용히 맞추기 — 페이지가 장부를 다 불러온 뒤 부른다
+  async function afterLogin() { try { await loadCloud(); await quietRestore(); refreshAll(); } catch (e) {} }
 
-  window.soloStickers = { PACKS: PACKS, pic: pic, isToken: isToken, owned: owned, canUse: canUse, openShop: openShop, openPicker: openPicker, restore: restore, buy: buy, service: service };
+  window.soloStickers = { PACKS: PACKS, FREE: FREE_PARSED, freePacks: freePacks, pic: pic, isToken: isToken, label: label, owned: owned, canUse: canUse, openShop: openShop, openPicker: openPicker, restore: restore, buy: buy, service: service,
+    attach: attach, afterLogin: afterLogin, dayRow: dayRow, decorateCalendar: decorateCalendar, decorateRows: decorateRows, tagFor: tagFor, setItemSticker: setItemSticker };
 })();
