@@ -11,7 +11,7 @@
    v45: 사진 저장 실패 원인(저장소 닫힘·연결·용량)을 구분해 안내, 관리자용 '사진 저장소 상태' 카드, 글에서 사진 크게 보기 + 전체 화면 뷰어. */
 (function () {
   'use strict';
-  var COL = 'community_board', PCOL = 'board_photos', PKEY = 'soloBoardProfile';
+  var COL = 'community_board', PCOL = 'board_photos', PKEY = 'soloBoardProfile', BKEY = 'soloBoardBlocked';
   var CATS = [['daily', '일상'], ['qna', 'QnA'], ['log', '장사기록'], ['info', '정보공유'], ['ask', '건의']];
   var CAT_NAME = { daily: '일상', qna: 'QnA', log: '장사기록', info: '정보공유', ask: '건의', free: '자유' };
   var INDS = ['한식', '양식·버거', '일식', '중식', '분식', '고깃집', '치킨·피자', '주점', '카페·디저트', '미용·뷰티', '소매·편의점', '학원·교육', '기타'];
@@ -75,6 +75,16 @@
   }
   var memProfile = null;
   function saveProfile(p) { try { localStorage.setItem(PKEY, JSON.stringify(p)); memProfile = null; } catch (e) { memProfile = p; } }
+  // v55: 사용자 차단 — 이 기기에만 저장(작성자 uid 기준). 차단한 사람의 글·댓글은 목록·글·댓글 수·추천 어디에도 보이지 않는다. 내 글은 차단 대상이 아님
+  var memBlocked = null;
+  function blockedList() { if (memBlocked) return memBlocked; var a = []; try { a = JSON.parse(localStorage.getItem(BKEY) || '[]') || []; } catch (e) { a = []; }
+    return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.uid === 'string' && x.uid; }) : []; }
+  function saveBlocked(a) { try { localStorage.setItem(BKEY, JSON.stringify(a)); memBlocked = null; } catch (e) { memBlocked = a; } }
+  function isBlocked(uid) { if (!uid || uid === me()) return false; var a = blockedList(); for (var i = 0; i < a.length; i++) if (a[i].uid === uid) return true; return false; }
+  function block(uid, name) { if (!uid || uid === me() || isBlocked(uid)) return; if (!window.confirm(tr('이 사용자의 글과 댓글을 모두 숨길까요? 내 화면에서만 숨겨지고, 게시판 프로필에서 언제든 풀 수 있어요.'))) return;
+    var a = blockedList(); a.push({ uid: uid, name: one(name).slice(0, 30), at: Date.now() }); saveBlocked(a); toast('차단했어요'); }
+  function unblock(uid) { saveBlocked(blockedList().filter(function (x) { return x.uid !== uid; })); toast('차단을 풀었어요'); }
+  function shown(list) { return (list || []).filter(function (x) { return !isBlocked(x.uid); }); }
   function ensureNick() { var p = profile(); if (!p.nick) { p.nick = randNick(); saveProfile(p); } return p; }
 
   /* ---------- 불러오기 · 해석 ---------- */
@@ -112,13 +122,13 @@
     }).catch(function (e) { try { console.error('soloBoard load', e); } catch (_) {} S.posts = []; S.err = '게시글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; render(); });
   }
   function nLike(p) { return (S.likes[p.id] || []).length; }
-  function nRe(p) { return (S.comments[p.id] || []).length; }
+  function nRe(p) { return shown(S.comments[p.id]).length; }
   function myLike(p) { var u = me(), l = S.likes[p.id] || []; for (var i = 0; i < l.length; i++) if (l[i].uid === u) return l[i]; return null; }
   function hot(p) { return (nLike(p) * 2 + nRe(p) * 3 + 1) / (1 + Math.max(0, Date.now() - p.at) / (7 * 86400000)); }
   function canSee(p) { return !p.priv || O.isAdmin || p.uid === me(); }
   function findPost(id) { var a = S.posts || []; for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
   function filtered() {
-    var pr = profile(), a = (S.posts || []).slice(), q = S.q.trim().toLowerCase();
+    var pr = profile(), a = shown(S.posts), q = S.q.trim().toLowerCase();
     if (S.tab === 'ind') a = a.filter(function (p) { return pr.ind && p.ind === pr.ind; });
     else if (S.tab === 'reg') a = a.filter(function (p) { return pr.reg && p.reg === pr.reg; });
     else if (S.tab === 'mine') a = a.filter(function (p) { return p.uid === me(); });
@@ -293,7 +303,7 @@
     }
     var a = filtered(), top = '';
     if (S.tab === 'all' && !S.q && (S.chip === 'hot' || S.chip === 'qna')) {
-      var help = (S.posts || []).filter(function (p) { return p.cat === 'qna' && !p.priv && nRe(p) === 0; }).sort(function (x, y) { return y.at - x.at; }).slice(0, 2);
+      var help = shown(S.posts).filter(function (p) { return p.cat === 'qna' && !p.priv && nRe(p) === 0; }).sort(function (x, y) { return y.at - x.at; }).slice(0, 2);
       if (help.length) top += '<section class="sb-help"><p class="sb-helph">🙋 사장님의 도움이 필요해요!</p>' + help.map(function (p) { return '<button type="button" class="sb-helpi" data-act="open" data-id="' + esc(p.id) + '"><b>' + esc(p.title || p.body.slice(0, 30)) + '</b><span>' + esc(p.body.slice(0, 44)) + '</span><i aria-hidden="true">›</i></button>'; }).join('') + '</section>';
     }
     if (!a.length) {
@@ -304,7 +314,8 @@
   }
   function postView() {
     var p = findPost(S.cur); if (!p) return '<p class="sb-empty">삭제되었거나 찾을 수 없는 글이에요.</p>';
-    var see = canSee(p), mine = p.uid === me(), cs = S.comments[p.id] || [], liked = !!myLike(p), h = '';
+    if (isBlocked(p.uid)) return '<div class="sb-card flat center"><b>차단한 사용자의 글이에요</b><p>이 사용자의 글과 댓글은 보이지 않아요.</p><button type="button" class="sb-line" data-act="unblock" data-uid="' + esc(p.uid) + '">차단 풀기</button></div>';
+    var see = canSee(p), mine = p.uid === me(), cs = shown(S.comments[p.id]), liked = !!myLike(p), h = '';
     h += '<article class="sb-post"><div class="sb-meta big"><span class="sb-av" aria-hidden="true">' + esc((p.author || '?').slice(0, 1)) + '</span><div><b>' + esc(p.author || '이름 없음') + '</b><span>' + esc(ago(p.at, p.dateStr)) + '</span></div></div>';
     h += '<div class="sb-tags">' + tagHtml(p) + '</div>';
     if (!see) h += '<p class="sb-lock">🔒 비공개 글이에요 (작성자와 운영자만 볼 수 있어요)</p>';
@@ -314,9 +325,9 @@
       for (var i = 0; i < p.photos; i++) h += '<div class="sb-ph full" data-pid="' + esc(p.id) + '" data-i="' + i + '" data-act="zoom"></div>';
     }
     h += '<div class="sb-acts"><button type="button" class="sb-like' + (liked ? ' on' : '') + '" data-act="like" aria-pressed="' + liked + '">♥ 공감 ' + nLike(p) + '</button><span class="sb-cnt">💬 ' + cs.length + '</span><span class="sb-grow"></span>' +
-      (mine || O.isAdmin ? '<button type="button" class="sb-txtbtn" data-act="pdel">삭제</button>' : '') + (!mine ? '<button type="button" class="sb-txtbtn" data-act="report">신고</button>' : '') + '</div></article>';
+      (mine || O.isAdmin ? '<button type="button" class="sb-txtbtn" data-act="pdel">삭제</button>' : '') + (!mine ? '<button type="button" class="sb-txtbtn" data-act="report">신고</button>' : '') + (!mine && p.uid ? '<button type="button" class="sb-txtbtn" data-act="block" data-uid="' + esc(p.uid) + '" data-name="' + esc(p.author) + '">차단</button>' : '') + '</div></article>';
     if (p.priv) return h + '<p class="sb-empty">비공개 글에는 댓글을 달 수 없어요. 운영자가 확인하고 반영할게요.</p>';
-    h += '<section class="sb-res"><p class="sb-count">댓글 ' + cs.length + '</p>' + (cs.length ? cs.map(function (c) { return '<div class="sb-re"><div class="sb-meta"><span class="sb-av s" aria-hidden="true">' + esc((c.author || '?').slice(0, 1)) + '</span><b>' + esc(c.author || '이름 없음') + '</b>' + (c.uid === p.uid ? '<span class="sb-tag w">글쓴이</span>' : '') + '<span class="sb-dot">·</span><span>' + esc(ago(c.at, c.dateStr)) + '</span>' + (c.uid === me() || O.isAdmin ? '<button type="button" class="sb-txtbtn" data-act="cdel" data-id="' + esc(c.id) + '">삭제</button>' : '') + '</div><p>' + nl(c.text) + '</p></div>'; }).join('') : '<p class="sb-empty small">아직 댓글이 없어요. 첫 번째 댓글을 남겨 보세요.</p>') + '</section>';
+    h += '<section class="sb-res"><p class="sb-count">댓글 ' + cs.length + '</p>' + (cs.length ? cs.map(function (c) { return '<div class="sb-re"><div class="sb-meta"><span class="sb-av s" aria-hidden="true">' + esc((c.author || '?').slice(0, 1)) + '</span><b>' + esc(c.author || '이름 없음') + '</b>' + (c.uid === p.uid ? '<span class="sb-tag w">글쓴이</span>' : '') + '<span class="sb-dot">·</span><span>' + esc(ago(c.at, c.dateStr)) + '</span>' + (c.uid === me() || O.isAdmin ? '<button type="button" class="sb-txtbtn" data-act="cdel" data-id="' + esc(c.id) + '">삭제</button>' : '') + (c.uid && c.uid !== me() ? '<button type="button" class="sb-txtbtn" data-act="block" data-uid="' + esc(c.uid) + '" data-name="' + esc(c.author) + '">차단</button>' : '') + '</div><p>' + nl(c.text) + '</p></div>'; }).join('') : '<p class="sb-empty small">아직 댓글이 없어요. 첫 번째 댓글을 남겨 보세요.</p>') + '</section>';
     return h;
   }
   function writeView() {
@@ -339,8 +350,10 @@
     h += '<p class="sb-lab">활동 업종</p><select id="sbInd" class="sb-in" aria-label="활동 업종"><option value="">선택 안 함</option>' + INDS.map(function (x) { return '<option' + (pr.ind === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>';
     h += '<p class="sb-lab">활동 지역</p><select id="sbReg" class="sb-in" aria-label="활동 지역"><option value="">선택 안 함</option>' + REGS.map(function (x) { return '<option' + (pr.reg === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>';
     h += '<p class="sb-hint">업종·지역은 글에 작은 꼬리표로 붙고, 「내 업종」「내 지역」 모아 보기에 쓰여요.</p>';
-    h += '<button type="button" class="sb-pri" data-act="psave">저장</button><button type="button" class="sb-line wide" data-act="mine">내가 쓴 글 ' + mineN + '개 보기</button></div>';
-    return h;
+    h += '<button type="button" class="sb-pri" data-act="psave">저장</button><button type="button" class="sb-line wide" data-act="mine">내가 쓴 글 ' + mineN + '개 보기</button>';
+    var bl = blockedList();
+    h += '<p class="sb-lab">차단한 사용자</p>' + (bl.length ? bl.map(function (x) { return '<div class="sb-who"><span><b>' + esc(x.name || '이름 없음') + '</b></span><button type="button" class="sb-txtbtn" data-act="unblock" data-uid="' + esc(x.uid) + '">차단 풀기</button></div>'; }).join('') : '<p class="sb-hint">차단한 사용자가 없어요. 글이나 댓글의 「차단」을 누르면 그 사람의 글과 댓글이 내 화면에서 사라져요.</p>');
+    return h + '</div>';
   }
   function render() {
     if (!root) return;
@@ -405,6 +418,8 @@
       case 'report': if (needLogin()) return; S.sheet = 'report'; break;
       case 'rsend': p = findPost(S.cur); if (p) report(p, b.dataset.v); return;
       case 'rdel': del(b.dataset.id).then(function () { S.reports = S.reports.filter(function (r) { return r.id !== b.dataset.id; }); render(); }).catch(function () { toast('지우지 못했어요', true); }); return;
+      case 'block': block(b.dataset.uid, b.dataset.name); break;
+      case 'unblock': unblock(b.dataset.uid); break;
       case 'sheetx': S.sheet = null; break;
       case 'rules': S.sheet = 'rules'; break;
       case 'zoom': p = findPost(b.dataset.pid); if (!b.querySelector('img')) return; showPhoto(b.dataset.pid, +b.dataset.i, p ? p.photos : 1); return;
