@@ -3,11 +3,11 @@
 // · 화면 라이브러리(CDN의 버전 고정 파일)도 같은 방식 — 없으면 오프라인에서 화면이 안 그려진다.
 // · Firestore·로그인·구글 API·광고 등 그 밖의 요청은 손대지 않는다(항상 네트워크, 절대 캐시 안 함).
 // 배포할 때 VERSION 을 올리면 새 워커가 셸을 다시 받고 옛 캐시는 지운다.
-const VERSION = 'v59.5'; // v59.5: 앱 아이콘을 콕냥(고글 쓴 고양이)으로 교체 · v59.4: 부제 '스마트 가계부' 표기 · v59.3: 꾸미기 창 글꼴 '기본' 표시 줄바꿈·소개 테마 견본 정렬·영수증 문구 · v59.2: 기본 글꼴 둥근 귀여운체·소개에 꾸미기 섹션·식당 영수증 상세 기록 안내 · v59.1: 달력 주 수 맞춤·서랍 크기·서랍 페이퍼 색 · v59: 전체 메뉴 달력 풀화면·서랍, 게시판 페이퍼, 떨림 수정 (v58: soloStickers.js · 프리미엄 스티커 SVG 추가)
+const VERSION = 'v60'; // v60: 3D 화면 2D와 통일(soloTheme.js · soloCal.js 공용 모듈, soloStickers 어댑터) · 🛒 검색어 품목 이름(soloSearch.js) · v59.5: 앱 아이콘을 콕냥(고글 쓴 고양이)으로 교체 · v59.4: 부제 '스마트 가계부' 표기 · v59.3: 꾸미기 창 글꼴 '기본' 표시 줄바꿈·소개 테마 견본 정렬·영수증 문구 · v59.2: 기본 글꼴 둥근 귀여운체·소개에 꾸미기 섹션·식당 영수증 상세 기록 안내 · v59.1: 달력 주 수 맞춤·서랍 크기·서랍 페이퍼 색 · v59: 전체 메뉴 달력 풀화면·서랍, 게시판 페이퍼, 떨림 수정 (v58: soloStickers.js · 프리미엄 스티커 SVG 추가)
 const SHELL = 'gagecockpit-shell-' + VERSION, LIB = 'gagecockpit-lib-' + VERSION;
 const PRECACHE = ['./', 'index.html', '2d.html', '3d.html', 'privacy.html', 'account-delete.html', 'manifest.json',
   'soloAuth.js', 'soloBoard.js', 'soloBook.js', 'soloHolidays.js', 'soloI18n.js', 'soloI18n.en.js', 'soloI18n.ja.js',
-  'soloInstall.js', 'soloLegal.js', 'soloPickle.js', 'soloStretch.js', 'soloStickers.js',
+  'soloInstall.js', 'soloLegal.js', 'soloPickle.js', 'soloStretch.js', 'soloStickers.js', 'soloTheme.js', 'soloCal.js', 'soloSearch.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
   'icons/favicon-32.png', 'icons/apple-touch-icon-180.png', 'icons/mark-64.png'].concat(
   // v58: 프리미엄 스티커(직접 그린 SVG, 40개 · 모두 3KB 이하) — 오프라인에서도 붙인 스티커가 보이게

@@ -1,0 +1,313 @@
+/* soloCal.js — 가게콕핏 v60: 달력 공용 모듈 (2d.html · 3d.html 이 같은 파일을 쓴다)
+ *  - gridHtml: 한 달 달력 칸(공휴일 빨강·토요일 파랑·그날 +만/-만) — 2D 내역 달력(renderCalendarView)과 풀화면 달력이 같이 쓴다
+ *  - month: 풀화면 달력 한 장(제목·월 합계·날짜 스티커까지) — 2D v59 풀화면 · 3D 벽걸이 달력
+ *  - create: v59 풀화면 달력 껍데기(연·월 고르기·‹›·월 합계·오늘 살구 링·주 수 4~6 맞춤·화면 높이 채움 + 위에서 끌어내리는 ▾다른 기능 서랍)
+ *  - MENU: 서랍·전체 메뉴 버튼(이름·순서) · dayRowsHtml / mountDay: 날짜 상세 창
+ * 데이터는 읽기만 한다. 어떤 장부를 보여 줄지·버튼을 누르면 어디로 갈지는 페이지가 넘겨 준다(2D 와 3D 의 차이는 그것뿐). */
+(function () {
+  'use strict';
+  if (window.soloCal) return;
+  const EASE = 'cubic-bezier(.2,.8,.2,1)';
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  const css = document.createElement('style'); css.id = 'v59Style';
+  css.textContent = '.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}' + /* 2D 기본 칸 배치(2d.html 과 같은 값) */
+    /* v38: 달력 제목·월 합계 */ ('.v38m{margin-top:18px}.v38m:first-child{margin-top:0}.v38h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 2px 8px}' +
+    '.v38h b{font-size:16px;font-weight:800;color:#191F28;letter-spacing:-.02em}.v38h span{font-size:11px;font-weight:700;white-space:nowrap}.v38h .p{color:#059669}.v38h .n{color:#E11D48}.v38tip{font-size:11px;color:#8B95A1;text-align:center;padding:0 0 8px}') +
+    /* v59: 풀화면 달력 + 서랍 */ (
+    'main[data-v30-view="cal"]>[data-v30-part="always"]:not(#v30Bar){display:none!important}' + // 위쪽 기간 고르기 줄은 달력 안의 연·월로 대신
+    '#v59Cal{position:relative;display:flex;flex-direction:column;gap:8px;min-height:240px;overflow:hidden;border-radius:22px;background:#fff;border:1px solid #E5E8EB;padding:8px 10px 10px;box-sizing:border-box}' +
+    '#v59Cal .v59hd{display:flex;align-items:center;gap:6px;min-width:0;flex:none}' +
+    '#v59Cal .v59hd select{font:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:7px 8px;min-height:40px;background:#fff;border:1px solid #E5E8EB;color:#191F28}' +
+    '#v59Cal .v59nav{flex:none;width:36px;height:40px;border-radius:999px;border:1px solid #E5E8EB;background:#fff;color:#4E5968;font-size:18px;line-height:1;cursor:pointer}' +
+    '#v59Cal .v59sum{flex:1;min-width:0;text-align:right;font-size:11.5px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden}#v59Cal .v59sum span{display:block;overflow:hidden;text-overflow:ellipsis}#v59Cal .v59sum .p{color:#059669}#v59Cal .v59sum .n{color:#E11D48}' +
+    '#v59Handle{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid #E5E8EB;background:#F7F8FA;color:#4E5968;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '#v59Handle i{font-style:normal;display:inline-block;transition:transform .3s ' + EASE + '}#v59Handle[aria-expanded="true"] i{transform:rotate(180deg)}' +
+    // 달력이 남는 높이를 다 쓴다: 요일 줄은 그대로, 날짜 6주는 같은 높이로 늘어난다
+    '#v59Body{flex:1;min-height:0;display:flex;flex-direction:column}#v59Body .v38tip,#v59Body .v38h{display:none}' +
+    '#v59Body .v38m{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}#v59Body .v38m>.space-y-3{flex:1;min-height:0;display:flex;flex-direction:column}#v59Body .v38m>.space-y-3>*+*{margin-top:4px!important}' +
+    '#v59Body .calendar-grid:last-child{flex:1;min-height:0;grid-template-rows:repeat(var(--v59wk,5),minmax(0,1fr));gap:3px}' +
+    '#v59Body .calendar-grid:last-child>div{height:auto!important;min-height:0;overflow:hidden}#v59Body .calendar-grid:last-child>div[onclick]{padding:3px 4px}' +
+    '#v59Body .calendar-grid:last-child>div[onclick]>span:first-child,#v59Body .calendar-grid:last-child>div[onclick]>div:first-child>span:first-child{font-size:12px}' +
+    '#v59Body .calendar-grid:last-child p{font-size:10px!important;letter-spacing:-.04em;line-height:1.25}' +
+    '#v59Body .calendar-grid>div.v59today{outline:2px solid #3182F6!important;outline-offset:-2px}' +
+    '@media (min-width:640px){#v59Body .calendar-grid:last-child>div[onclick]>span:first-child{font-size:14px}#v59Body .calendar-grid:last-child p{font-size:12.5px!important}}' +
+    // 서랍: 위에서 내려온다. 뒤는 달력이 비치게 살짝 어둡게
+    '#v59Dim{position:fixed;inset:0;background:rgba(30,28,24,.32);opacity:0;pointer-events:none;transition:opacity .3s ' + EASE + ';z-index:70}#v59Cal.v59open #v59Dim{opacity:1;pointer-events:auto}' +
+    '#v59Drawer{position:fixed;left:0;right:0;top:0;margin:0 auto;width:100%;max-width:896px;max-height:92vh;max-height:92svh;display:flex;flex-direction:column;background:#fff;border-radius:0 0 22px 22px;box-shadow:0 18px 40px -18px rgba(15,23,42,.45);transform:translateY(-102%);transition:transform .3s ' + EASE + ';z-index:71;visibility:hidden;padding-top:env(safe-area-inset-top)}' +
+    '#v59Cal.v59open #v59Drawer,#v59Cal.v59drag #v59Drawer{visibility:visible}#v59Cal.v59open #v59Drawer{transform:none}#v59Cal.v59drag #v59Drawer,#v59Cal.v59drag #v59Dim{transition:none}' +
+    '#v59Drawer .v59dw{overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 6px;display:grid;gap:7px;min-height:0}' +
+    // v59.1: 넘칠 때는 아래가 흐려져 '더 있음'이 보이게(카드가 뚝 잘려 보이지 않게)
+    '#v59Drawer .v59dw.v59more{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}' +
+    '#v59Drawer .v59q{display:grid;gap:8px}#v59Drawer .v59g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#v59Drawer .v59s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}' +
+    '#v59Drawer button{min-width:0}#v59Drawer .v59q button{min-height:48px!important;border-radius:999px!important;padding:0 8px!important;font-size:12.5px!important;display:flex;align-items:center;justify-content:center;gap:4px}#v59Drawer .v59q button span{display:inline!important;font-size:16px!important;margin:0!important}' +
+    // 기능 카드: 아이콘 왼쪽 + 제목/설명 두 줄(작게)
+    '#v59Drawer .v59g button{display:grid!important;grid-template-columns:30px minmax(0,1fr);column-gap:8px;row-gap:0;align-items:center;min-height:54px!important;padding:7px 10px!important;border-radius:18px!important}' +
+    '#v59Drawer .v59g button>span:first-child{grid-row:1/3;font-size:20px!important;text-align:center}#v59Drawer .v59g button>span:nth-child(2){font-size:13.5px!important;line-height:1.25}#v59Drawer .v59g button>span:nth-child(3){font-size:11px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v59Drawer .v59g button>span:nth-child(3):empty{display:none}' +
+    '#v59Drawer .v59s button{min-height:44px!important;border-radius:999px!important}' +
+    '#v59Close{flex:none;align-self:center;margin:0 0 6px;min-height:34px;padding:0 16px;border:0;background:transparent;color:#6B7684;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}' +
+    '#v59Close::before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:#D1D6DB;margin:0 auto 6px}' +
+    '@media (min-width:640px){#v59Drawer .v59g{grid-template-columns:repeat(3,minmax(0,1fr))}#v59Drawer{border-radius:0 0 24px 24px}}' +
+    '@media (prefers-reduced-motion:reduce){#v59Drawer,#v59Dim,#v59Handle i{transition:none}}' +
+    // 페이퍼 테마
+    'body[data-theme="paper"] #v59Cal{background:var(--card);border-color:var(--cream)}' +
+    'body[data-theme="paper"] #v59Cal .v59hd select,body[data-theme="paper"] #v59Cal .v59nav{background:var(--card)!important;border:1px solid var(--cream)!important;color:var(--ink)!important}' +
+    'body[data-theme="paper"] #v59Cal .v59hd select{font-family:var(--serif)}' +
+    'body[data-theme="paper"] #v59Handle{background:var(--butter);border-color:var(--brass);color:var(--brass-ink)}' +
+    'body[data-theme="paper"] #v59Body .calendar-grid>div.v59today{outline-color:var(--apricot)!important}' +
+    'body[data-theme="paper"] #v59Drawer{background:var(--paper);border-bottom:1px solid var(--cream)}body[data-theme="paper"] #v59Close{color:var(--muted-ink)}body[data-theme="paper"] #v59Close::before{background:var(--brass);opacity:.6}' +
+    // v59.1: 서랍 버튼도 페이퍼 톤 — 주 입력 3개 = 에스프레소 / 살구 / 버터+황동, 기능 카드 = 카드색+크림 테두리+세리프 제목
+    'body[data-theme="paper"] #v59Drawer .v59q button{border:1px solid transparent!important;box-shadow:none!important}' +
+    'body[data-theme="paper"] #v59Drawer .v59q button:nth-child(1){background:var(--espresso)!important;color:var(--on-dark)!important}' +
+    'body[data-theme="paper"] #v59Drawer .v59q button:nth-child(2){background:var(--apricot)!important;color:var(--espresso)!important}' +
+    'body[data-theme="paper"] #v59Drawer .v59q button:nth-child(n+3){background:var(--butter)!important;color:var(--brass-ink)!important;border-color:var(--brass)!important}' +
+    'body[data-theme="paper"] #v59Drawer .v59q button *{color:inherit!important}' +
+    'body[data-theme="paper"] #v59Drawer .v59g button,body[data-theme="paper"] #v59Drawer .v59s button{background:var(--card)!important;border:1px solid var(--cream)!important;box-shadow:0 1px 2px rgba(30,28,24,.04)!important;color:var(--ink)!important}' +
+    'body[data-theme="paper"] #v59Drawer .v59g button>span:nth-child(2){font-family:var(--serif)!important;font-weight:600!important;color:var(--ink)!important}' +
+    'body[data-theme="paper"] #v59Drawer .v59g button>span:nth-child(3){color:var(--muted-ink)!important}body[data-theme="paper"] #v59Drawer .v59g button>span:first-child,body[data-theme="paper"] #v59Drawer .v59g button i{color:var(--brass-ink)!important}' +
+    'body[data-theme="paper"] #v59Drawer .v59s button{color:var(--muted-ink)!important}' +
+    'body[data-theme="paper"] #v59Cal .v59sum .p{color:#5d7a52}body[data-theme="paper"] #v59Cal .v59sum .n{color:#b5603a}');
+  (document.head || document.documentElement).appendChild(css);
+
+  // ---- 전체 메뉴·서랍 버튼(2D v30 에서 옮김). [키, 아이콘, 이름, 설명] ----
+  const MENU = {
+    items: [['cal', '📅', '달력 보기', '날짜별로 한눈에'], ['list', '📋', '내역 목록', ''], ['chart', '📊', '지출 분석', '어디에 많이 썼나'], ['goal', '🐷', '모으기 목표', '얼마나 모았나'], ['alba', '💼', '내 알바비', ''],
+      ['receipt', '🧾', '영수증함', ''], ['pickle', '🤖', 'AI 자동 입력', '영수증 사진으로 적기'], ['ledger', '📒', '복식장부', '세무용 장부 보기'], ['hometax', '📥', '홈택스 업로드', '홈택스 자료 넣기']],
+    small: [['deco', '🎨 꾸미기'], ['install', '📲 홈 화면 추가'], ['manual', '📖 사용설명서']],
+    // v32 모던 디자인이 카드 아이콘·작은 버튼 이름을 이것으로 바꾼다
+    icons: { cal: 'fa-calendar-days', list: 'fa-list-ul', chart: 'fa-chart-pie', goal: 'fa-piggy-bank', alba: 'fa-briefcase', receipt: 'fa-receipt', pickle: 'fa-wand-magic-sparkles', ledger: 'fa-book', hometax: 'fa-file-arrow-up' },
+    smallText: { deco: '꾸미기', install: '홈 화면에 추가', manual: '사용설명서' },
+    BIG: 'min-h-[84px] rounded-2xl bg-white border border-slate-200 shadow-sm px-3.5 py-3 text-left flex flex-col justify-center gap-0.5 min-w-0',
+    SMALL: 'min-h-[52px] rounded-2xl bg-white border border-slate-200 text-slate-700 text-xs font-bold px-1 break-keep'
+  };
+
+  function gridHtml(Y, M, entries) {
+    let yearOptionsHtml = '';
+    for (let y = 2020; y <= 2040; y++) {
+        yearOptionsHtml += `<option value="${y}" ${y === Y ? 'selected' : ''}>${y}년</option>`;
+    }
+
+    let monthOptionsHtml = '';
+    for (let m = 1; m <= 12; m++) {
+        monthOptionsHtml += `<option value="${m}" ${m === M ? 'selected' : ''}>${m}월</option>`;
+    }
+
+    const firstDayIndex = new Date(Y, M - 1, 1).getDay();
+    const lastDate = new Date(Y, M, 0).getDate();
+
+    const dayMap = {};
+    (entries || []).forEach(item => {
+        if (!item.date) return;
+        const p = item.date.split('-');
+        if (parseInt(p[0]) === Y && parseInt(p[1]) === M) {
+            const day = parseInt(p[2]);
+            if (!dayMap[day]) dayMap[day] = { sales: 0, expense: 0, entries: [] };
+            if (item.type === 'sales') dayMap[day].sales += item.amount;
+            else dayMap[day].expense += item.amount;
+            dayMap[day].entries.push(item);
+        }
+    });
+
+    let html = `
+        <div class="space-y-3">
+            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div class="flex items-center gap-1.5">
+                    <select id="calYearSelect" onchange="onCalendarDateSelectChange()" class="text-xs font-bold rounded-lg px-2.5 py-1.5 bg-white border border-slate-300">
+                        ${yearOptionsHtml}
+                    </select>
+                    <select id="calMonthSelect" onchange="onCalendarDateSelectChange()" class="text-xs font-bold rounded-lg px-2.5 py-1.5 bg-white border border-slate-300">
+                        ${monthOptionsHtml}
+                    </select>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-500">날짜를 클릭하면 상세내역 확인 및 삭제 가능</span>
+            </div>
+
+            <div class="calendar-grid text-center text-[11px] font-bold text-slate-400 py-1 border-b border-slate-100">
+                <span class="text-rose-500">일</span>
+                <span>월</span><span>화</span><span>수</span><span>목</span><span>금</span>
+                <span class="text-blue-500">토</span>
+            </div>
+
+            <div class="calendar-grid">
+    `;
+
+    for (let i = 0; i < firstDayIndex; i++) {
+        html += `<div class="h-16 bg-slate-50/50 rounded-lg"></div>`;
+    }
+
+    for (let d = 1; d <= lastDate; d++) {
+        const dayData = dayMap[d];
+        const dayOfWeek = (firstDayIndex + d - 1) % 7;
+        let textColor = 'text-slate-700';
+        // v43: 일요일·공휴일(대체공휴일 포함)은 빨강, 토요일은 파랑 (soloHolidays.js)
+        const holidayName = window.soloHolidays ? soloHolidays.name(`${Y}-${M.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}`) : '';
+        const holidayShort = holidayName.split(',')[0].replace(/\(.*\)/, '');
+        if (dayOfWeek === 0 || holidayName) textColor = 'text-rose-500 font-bold';
+        else if (dayOfWeek === 6) textColor = 'text-blue-500 font-bold';
+
+        const hasData = dayData && (dayData.sales > 0 || dayData.expense > 0);
+
+        html += `
+            <div onclick="openDayDetailModal('${Y}-${M.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}')" 
+                 class="h-16 p-1 border border-slate-100 rounded-lg hover:bg-blue-50/60 cursor-pointer transition flex flex-col justify-between ${hasData ? 'bg-white shadow-2xs' : 'bg-slate-50/30'}">
+                <span class="text-[10px] ${textColor} block truncate min-w-0"${holidayName ? ` title="${holidayName}"` : ''}>${d}${holidayName ? `<span class="ml-0.5 text-[8px] font-semibold tracking-tight">${holidayShort}</span>` : ''}</span>
+                <div class="space-y-0.5 text-right">
+                    ${dayData && dayData.sales > 0 ? `<p class="text-[9px] font-bold text-emerald-600 truncate">+${(dayData.sales/10000).toFixed(0)}만</p>` : ''}
+                    ${dayData && dayData.expense > 0 ? `<p class="text-[9px] font-bold text-rose-500 truncate">-${(dayData.expense/10000).toFixed(0)}만</p>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    html += `</div></div>`;
+    return html;
+  }
+
+  // 풀화면 달력 한 장: v38 제목(연·월 + 월 합계) + 칸 + 날짜 스티커(v18 자리 · v52/v58 그림)
+  function monthSum(entries, y, m) { let a = 0, b = 0; (Array.isArray(entries) ? entries : []).forEach(x => { if (!x || !x.date) return; const p = x.date.split('-'); if (+p[0] !== y || +p[1] !== m) return; if (x.type === 'sales') a += Number(x.amount) || 0; else b += Number(x.amount) || 0; }); return { a, b }; }
+  const man = n => n >= 10000 ? Math.round(n / 10000).toLocaleString() + '만' : (Math.round(n) || 0).toLocaleString() + '원';
+  function stickerDecorate(container, map) { // 2D v18DecorateCalendar 와 같은 자리
+    if (!container || !map || !Object.keys(map).length) return;
+    container.querySelectorAll('.calendar-grid > div[onclick^="openDayDetailModal("]').forEach(cell => {
+      const mm = /openDayDetailModal\('([0-9-]+)'\)/.exec(cell.getAttribute('onclick') || ''); const v = mm && map[mm[1]]; const num = cell.firstElementChild;
+      if (!v || !num || num.tagName !== 'SPAN') return;
+      const row = document.createElement('div'); row.className = 'flex items-start justify-between gap-0.5'; cell.insertBefore(row, num); row.appendChild(num);
+      const st = document.createElement('span'); st.className = 'day-sticker text-[11px] leading-none';
+      if (window.soloStickers) st.appendChild(soloStickers.pic(v, 16)); else st.textContent = v;
+      row.appendChild(st);
+    });
+  }
+  function month(container, y, m, entries, stickers) {
+    const tmp = document.createElement('div'); tmp.innerHTML = gridHtml(y, m, entries);
+    const head = tmp.querySelector('#calYearSelect'), row = head && head.closest('div.flex.items-center.justify-between'); if (row) row.remove();
+    const t = monthSum(entries, y, m), h = document.createElement('div'); h.className = 'v38h';
+    h.innerHTML = '<b>' + y + '년 ' + m + '월</b><span>' + (t.a ? '<span class="p">+' + man(t.a) + '</span> ' : '') + (t.b ? '<span class="n">-' + man(t.b) + '</span>' : '') + '</span>';
+    const wrap = document.createElement('div'); wrap.className = 'v38m'; wrap.appendChild(h); while (tmp.firstChild) wrap.appendChild(tmp.firstChild);
+    stickerDecorate(wrap, stickers);
+    const tip = document.createElement('p'); tip.className = 'v38tip'; tip.textContent = '날짜를 누르면 그날 내역·삭제·기분 스티커를 볼 수 있어요 · 날짜는 맨 위에서 골라요';
+    container.innerHTML = ''; container.appendChild(tip); container.appendChild(wrap);
+  }
+
+  // ---- 날짜 상세 창(2D 그대로) ----
+  function dayRowsHtml(dayEntries) {
+    let html = '<div class="space-y-1.5">';
+    dayEntries.forEach(item => {
+        const isSales = item.type === 'sales';
+        html += `
+            <div class="flex justify-between items-center p-2.5 rounded-xl ${isSales ? 'bg-emerald-50 text-emerald-900 border border-emerald-100' : 'bg-rose-50 text-rose-900 border border-rose-100'}">
+                <div class="flex-1 pr-2">
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isSales ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isSales ? '수입' : '지출'}</span>
+                        <span class="font-bold text-slate-800">${escapeHtml(item.category)}</span>
+                    </div>
+                    ${item.memo ? `<p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(item.memo)}</p>` : ''}
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-xs ${isSales ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${isSales ? '+' : '-'}${escapeHtml(item.amount.toLocaleString())}원
+                    </span>
+                    <button onclick="deleteEntry(${escapeHtml(JSON.stringify(String(item.id)))})" class="text-slate-400 hover:text-rose-600 p-1 transition" title="삭제">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    return html;
+  }
+
+  const DAY = "    <div id=\"dayDetailModal\" class=\"fixed inset-0 bg-slate-900/50 backdrop-blur-md z-50 hidden flex items-center justify-center p-4\">\n        <div class=\"ios-card bg-white w-full max-w-sm p-5 space-y-3 shadow-2xl max-h-[80vh] flex flex-col\">\n            <div class=\"flex justify-between items-center border-b border-slate-100 pb-2\">\n                <h3 id=\"dayDetailTitle\" class=\"text-xs font-bold text-slate-900\">📅 날짜 상세 내역</h3>\n                <button onclick=\"closeDayDetailModal()\" class=\"text-slate-400 hover:text-slate-600\"><i class=\"fa-solid fa-xmark text-lg\"></i></button>\n            </div>\n            <!-- v18: 🏷️ 그날 기분 스티커 -->\n            <div id=\"dayStickerRow\" class=\"space-y-1.5\">\n                <p class=\"text-[11px] font-bold text-slate-500\">그날 기분</p>\n                <div id=\"dayStickerButtons\" class=\"flex flex-wrap gap-1\"></div>\n            </div>\n            <div id=\"dayDetailList\" class=\"overflow-y-auto flex-1 space-y-2 text-xs\"></div>\n            <button onclick=\"closeDayDetailModal()\" class=\"w-full py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs\">닫기</button>\n        </div>\n    </div>\n";
+  function mountDay() { if (!document.getElementById('dayDetailModal')) { const s = document.currentScript; if (s && s.parentNode) s.insertAdjacentHTML('beforebegin', DAY); } }
+  function ensureDay(root) { if (!document.getElementById('dayDetailModal')) (root || document.body).insertAdjacentHTML('beforeend', DAY); return document.getElementById('dayDetailModal'); }
+
+  // ---- 풀화면 달력 + 서랍(2D v59 에서 옮김) ----
+  // o: { mount(sec), active() → 지금 이 화면인가, ym() → {y,m}, setYM(y, m), render(body, y, m), drawer() → 서랍 버튼 HTML, today() → 'YYYY-MM-DD', watch: [머리글 등 높이가 바뀌는 요소 선택자], onPick(button) }
+  function create(o) {
+    const $ = id => document.getElementById(id);
+    const sec = document.createElement('section'); sec.id = 'v59Cal'; sec.dataset.v30Part = 'cal';
+    let yo = '', mo = ''; for (let y = 2020; y <= 2040; y++) yo += '<option value="' + y + '">' + y + '년</option>'; for (let m = 1; m <= 12; m++) mo += '<option value="' + m + '">' + m + '월</option>';
+    sec.innerHTML = '<button type="button" id="v59Handle" aria-expanded="false" aria-controls="v59Drawer"><i aria-hidden="true">▾</i> 다른 기능</button>' +
+      '<div class="v59hd"><button type="button" class="v59nav" data-v59="prev" aria-label="이전 달">‹</button><select id="v59Y" aria-label="연도">' + yo + '</select><select id="v59M" aria-label="월">' + mo + '</select>' +
+      '<button type="button" class="v59nav" data-v59="next" aria-label="다음 달">›</button><span class="v59sum" id="v59Sum"></span></div>' +
+      '<div id="v59Body"></div><div id="v59Dim"></div>' +
+      '<div id="v59Drawer" role="region" aria-label="다른 기능" inert><div class="v59dw" id="v59Dw"></div><button type="button" id="v59Close">위로 밀거나 눌러서 닫기</button></div>';
+    o.mount(sec);
+    const body = $('v59Body'), drawer = $('v59Drawer'), handle = $('v59Handle'), dim = $('v59Dim');
+    $('v59Dw').addEventListener('scroll', () => more(), { passive: true });
+    const isCal = () => !!o.active();
+
+    function draw() {
+      const t = o.ym();
+      o.render(body, t.y, t.m);
+      $('v59Y').value = String(t.y); $('v59M').value = String(t.m);
+      const h = body.querySelector('.v38h span'); $('v59Sum').innerHTML = h ? h.innerHTML : '';
+      const grid = body.querySelector('.calendar-grid:last-child');
+      if (grid) { let n = grid.children.length; const wk = Math.ceil(n / 7); while (n < wk * 7) { const f = document.createElement('div'); f.className = 'bg-slate-50/50 rounded-lg'; f.setAttribute('aria-hidden', 'true'); grid.appendChild(f); n++; } // v59.1: 그 달에 필요한 주 수(4·5·6)만, 마지막 주의 빈칸만 채운다
+        grid.style.setProperty('--v59wk', String(wk));
+        const c = grid.querySelector('div[onclick="openDayDetailModal(\'' + o.today() + '\')"]'); if (c) c.classList.add('v59today'); }
+    }
+    function step(y, m) { if (y >= 2020 && y <= 2040) o.setYM(y, m); }
+    $('v59Y').addEventListener('change', () => o.setYM($('v59Y').value, $('v59M').value));
+    $('v59M').addEventListener('change', () => o.setYM($('v59Y').value, $('v59M').value));
+    sec.querySelectorAll('.v59nav').forEach(b => b.addEventListener('click', () => { const t = o.ym(); let y = +t.y, m = +t.m + (b.dataset.v59 === 'next' ? 1 : -1); if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } step(y, m); }));
+    // 높이: 화면에서 위쪽(머리글 등) 아래 남는 만큼(svh = 주소창이 펴진 높이 → 주소창이 접혀도 바뀌지 않아 떨리지 않음). 폭이 바뀌거나 이 화면을 열 때만 잰다
+    let sizedW = 0;
+    // v59.1: px 로 정확히 맞춘다(카드 아래 모서리까지 화면 안). 글꼴이 늦게 들어와 머리글 높이가 바뀌어도 다시 맞춘다
+    const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.appendChild(probe);
+    function size() { if (!isCal()) return; sizedW = window.innerWidth; const top = Math.round(sec.getBoundingClientRect().top + window.scrollY);
+      const vh = Math.min(probe.offsetHeight || window.innerHeight, window.innerHeight + 200); sec.style.height = Math.max(240, vh - top - 12) + 'px'; }
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => size()); } catch (e) {}
+    try { const ro = new ResizeObserver(() => { if (isCal()) size(); }); (o.watch || []).forEach(q => { const el = document.querySelector(q); if (el) ro.observe(el); }); } catch (e) {}
+    window.addEventListener('resize', () => { if (isCal() && window.innerWidth !== sizedW) size(); });
+    // 기록이 바뀌면(추가·삭제·스티커·로그인) 페이지가 redraw() 를 부른다
+    let q = false; const redraw = () => { if (q || !isCal()) return; q = true; (window.requestAnimationFrame || setTimeout)(() => { q = false; if (isCal()) draw(); }); };
+
+    // ---- 서랍 ----
+    function fillDrawer() { $('v59Dw').innerHTML = o.drawer();
+      const qq = $('v59Dw').querySelector('.v59q'), n = qq ? qq.children.length : 0; if (qq) qq.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(n, 3)) + ',minmax(0,1fr))'; (window.requestAnimationFrame || setTimeout)(more); }
+    function more() { const d = $('v59Dw'); d.classList.toggle('v59more', d.scrollHeight > d.clientHeight + 1 && d.scrollTop + d.clientHeight < d.scrollHeight - 4); }
+    let isOpen = false;
+    function setDrawer(on, focus) { isOpen = on; sec.classList.remove('v59drag'); drawer.style.transform = ''; dim.style.opacity = '';
+      if (on) fillDrawer(); sec.classList.toggle('v59open', on); handle.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) drawer.removeAttribute('inert'); else drawer.setAttribute('inert', '');
+      if (focus) try { (on ? drawer.querySelector('button') : handle).focus({ preventScroll: true }); } catch (e) {} }
+    handle.addEventListener('click', () => setDrawer(!isOpen, true));
+    $('v59Close').addEventListener('click', () => setDrawer(false, true));
+    dim.addEventListener('click', () => setDrawer(false));
+    drawer.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#v59Dw button'); if (!b) return; setDrawer(false); if (o.onPick) o.onPick(b, e); }); // 2D 는 버튼의 일을 main 의 V30 이 처리(onPick 없음)
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen && isCal()) setDrawer(false, true); });
+    // 끌어내리기: 달력 위에서 아래로 끌면 서랍이 손가락을 따라(감쇠) 내려온다. 약 70px 또는 서랍 높이 18% 를 넘기면 열리고, 못 넘기면 돌아간다. 열린 서랍은 위로 밀면 닫힌다
+    let g = null, swallow = false;
+    sec.addEventListener('touchstart', e => { swallow = false; if (e.touches.length !== 1) { g = null; return; } const t = e.touches[0];
+      const inDw = isOpen, dw = $('v59Dw'); // v59.1: 열린 동안에는 서랍 위든 바깥(어두운 곳)이든 위로 밀면 닫힘, 바깥을 누르면 닫힘
+      if (!isOpen) fillDrawer(); // 서랍 높이를 재려면 버튼이 들어 있어야 한다
+      g = { x: t.clientX, y: t.clientY, mode: '', h: drawer.offsetHeight || 300, inDw, top: inDw && drawer.contains(e.target) ? dw.scrollTop : 0, sy: window.scrollY }; }, { passive: true });
+    sec.addEventListener('touchmove', e => { if (!g || e.touches.length !== 1) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if (!g.mode) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) > Math.abs(dy)) { g = null; return; } // 옆으로 = 첫 화면으로 넘기기(2D V44)
+        if (!g.inDw && dy > 0 && g.sy <= 0) g.mode = 'open'; else if (g.inDw && dy < 0 && (g.top <= 0 || $('v59Dw').scrollHeight <= $('v59Dw').clientHeight + 1)) g.mode = 'close'; else { g = null; return; }
+        sec.classList.add('v59drag'); }
+      if (e.cancelable) e.preventDefault(); swallow = true;
+      const h = g.h, off = g.mode === 'open' ? h * (1 - Math.exp(-Math.max(0, dy) / h)) : Math.max(0, h + Math.min(0, dy) * .9);
+      g.off = off; drawer.style.transform = 'translateY(' + (off - h).toFixed(1) + 'px)'; dim.style.opacity = Math.min(1, off / h).toFixed(3); }, { passive: false });
+    const end = () => { if (!g) return; const m = g.mode, off = g.off || 0, h = g.h; g = null; if (!m) return;
+      const pass = off >= Math.min(70, h * .18); setDrawer(m === 'open' ? pass : h - off < Math.min(70, h * .18)); };
+    sec.addEventListener('touchend', end, { passive: true }); sec.addEventListener('touchcancel', end, { passive: true });
+    sec.addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true); // 끌기 뒤 손을 뗀 자리의 날짜가 눌리지 않게
+
+    function show() { setDrawer(false); draw(); (window.requestAnimationFrame || setTimeout)(size); }
+    return { sec, body, show, draw, redraw, size, setDrawer, isOpen: () => isOpen };
+  }
+
+  // 서랍 버튼(3D 처럼 #v30Menu 가 없는 화면용): 2D 전체 메뉴와 같은 모양·이름·순서. quick = [[키, 이름, 색]] · show = { 키: 보이기 }
+  function drawerHtml(quick, show, extra) {
+    const q = (quick || []).map(t => '<button type="button" data-v30-tab="' + t[0] + '" class="min-h-[72px] rounded-2xl text-white font-bold px-2 shadow-md break-keep ' + (quick.length > 2 ? 'text-xs ' : 'text-sm ') + (t[0] === 'sales' ? 'bg-blue-600' : t[0] === 'fixed' ? 'bg-slate-700' : 'bg-rose-500') + '"><span class="block text-xl leading-none mb-1">' + (t[0] === 'sales' ? '＋' : '－') + '</span>' + escapeHtml(t[1]) + '</button>').join('');
+    const g = MENU.items.filter(x => x[0] !== 'cal' && show[x[0]]).map(x => '<button type="button" data-v30-go="' + x[0] + '" class="' + MENU.BIG + '"><span class="sk-ic"><i class="fa-solid ' + (MENU.icons[x[0]] || 'fa-circle') + '"></i></span><span class="text-sm font-bold text-slate-900 break-keep">' + x[2] + '</span><span data-v30-sub class="text-[11px] text-slate-500 truncate w-full">' + escapeHtml((show[x[0]] && show[x[0]].sub) || x[3]) + '</span></button>').join('') + (extra || '');
+    const s = MENU.small.filter(x => show[x[0]]).map(x => '<button type="button" data-v30-go="' + x[0] + '" class="' + MENU.SMALL + '">' + (MENU.smallText[x[0]] || x[1]) + '</button>').join('');
+    return (q ? '<div class="v59q">' + q + '</div>' : '') + (g ? '<div class="v59g">' + g + '</div>' : '') + (s ? '<div class="v59s">' + s + '</div>' : '');
+  }
+
+  window.soloCal = { MENU, gridHtml, month, monthSum, dayRowsHtml, mountDay, ensureDay, create, drawerHtml, escapeHtml };
+})();

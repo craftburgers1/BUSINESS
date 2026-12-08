@@ -453,6 +453,63 @@ body.sm-open #xh,body.sm-open #tags{opacity:0}
 .htsel{display:flex;gap:4px}.htsel select{height:28px;border-radius:8px;border:1px solid var(--line2);background:#fffaf3;font-size:12px;max-width:50%}
 @media (prefers-reduced-motion:reduce){ .tg .b,.blob{animation:none} }
 </style>
+<!-- v60: 2D 와 같은 화면 모듈 — 테마·글꼴·꾸미기(soloTheme) · 달력·날짜 창·서랍(soloCal) · 스티커(soloStickers) · 최저가 검색어(soloSearch).
+     공용 창은 #soloTw(.solo-tw) 안에서만 Tailwind 규칙이 걸린다(3D 화면의 다른 요소에는 영향 없음). 3D 방·오브젝트 색과 3D 방 테마(solo3d_theme)는 그대로 -->
+<script src="soloTheme.js"></script>
+<script src="soloSearch.js"></script>
+<script src="soloStickers.js"></script>
+<script src="soloCal.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>try { tailwind.config = { important: '.solo-tw', corePlugins: { preflight: false } }; } catch (e) { /* 오프라인 첫 실행 등: 공용 창은 기본 모양으로 */ }</script>
+<style id="v60Style">
+/* 공용 창 안쪽만: Tailwind preflight 중 필요한 것(테두리 기본값·그림 블록) */
+.solo-tw *,.solo-tw ::before,.solo-tw ::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+.solo-tw img,.solo-tw svg{display:block;vertical-align:middle}.solo-tw .stk-tag img,.solo-tw .day-sticker img{display:block}
+.solo-tw select{font:inherit;color:inherit}.solo-tw p{margin:0}
+#soloTw>.fixed.z-50{z-index:59}/* 3D 시트(.aimodal 58) 위에서 열려도 보이게 */
+#soloTw{user-select:text;-webkit-user-select:text;font-family:inherit;color:#1e293b;line-height:1.5}
+/* 3D 풀화면 달력 층: 3D 화면 위에 2D 와 같은 화면(닫으면 3D 로) */
+#soloCalLayer{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;background:#F2F4F6;overflow:hidden;touch-action:pan-y}
+#soloCalLayer[hidden]{display:none!important}
+#soloCalLayer>#v60Bar,#soloCalLayer>#v59Cal{width:100%;max-width:896px;margin:0 auto}
+#v60Bar{flex:none;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:1px solid #e2e8f0;border-radius:16px;padding:6px 8px}
+#v60Bar button{min-height:44px;padding:0 14px;border-radius:12px;background:#0f172a;color:#fff;font-size:12px;font-weight:800;flex:none}
+#v60Bar b{font-size:14px;color:#1e293b;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-theme="paper"] #soloCalLayer{background-color:var(--paper);background-image:radial-gradient(rgba(30,28,24,.035) .8px,transparent 1px),radial-gradient(rgba(184,154,106,.05) .8px,transparent 1px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}
+body[data-theme="paper"] #v60Bar{background:rgba(244,241,236,.94);border-color:var(--cream)}body[data-theme="paper"] #v60Bar button{background:var(--espresso);color:var(--on-dark);border-radius:999px}body[data-theme="paper"] #v60Bar b{color:var(--ink)}
+body[data-theme="peach"] #soloCalLayer{background:#fdf2f5}body[data-theme="mint"] #soloCalLayer{background:#ecf8f3}body[data-theme="butter"] #soloCalLayer{background:#fdf8e7}
+body[data-theme="peach"] #v60Bar button{background:#db2777}body[data-theme="mint"] #v60Bar button{background:#0f766e}body[data-theme="butter"] #v60Bar button{background:#a16207}
+/* 3D 시트(입력·목록·내정보·영수증함·복식장부·사용설명서…)도 2D 와 같은 테마 색 — 토큰만 바꾼다 */
+body{--s-bg:#fffaf3;--s-card:#fff;--s-line:rgba(120,88,60,.13);--s-ink:#4a3b30;--s-muted:#8f7a69;--s-pri:var(--mint);--s-on:#fff;--s-soft:#f7efe4;--s-sel:#fff;--s-acc:var(--coral)}
+body[data-theme="paper"]{--s-bg:#f4f1ec;--s-card:#fffdf9;--s-line:#eae6df;--s-ink:#1e1c18;--s-muted:#6b665d;--s-pri:#1e1c18;--s-on:#f4f1ec;--s-soft:#eae6df;--s-sel:#fffdf9;--s-acc:#e7a17a}
+body[data-theme="white"]{--s-bg:#ffffff;--s-card:#f8fafc;--s-line:#e2e8f0;--s-ink:#0f172a;--s-muted:#64748b;--s-pri:#2563eb;--s-on:#fff;--s-soft:#f1f5f9;--s-sel:#fff;--s-acc:#3b82f6}
+body[data-theme="peach"]{--s-bg:#fff9fb;--s-card:#ffffff;--s-line:#f9d3de;--s-ink:#3b2530;--s-muted:#9d6b7a;--s-pri:#db2777;--s-on:#fff;--s-soft:#fdf2f5;--s-sel:#fff;--s-acc:#f472b6}
+body[data-theme="mint"]{--s-bg:#f7fdfa;--s-card:#ffffff;--s-line:#c5ebdb;--s-ink:#163a32;--s-muted:#4f7d70;--s-pri:#0f766e;--s-on:#fff;--s-soft:#ecf8f3;--s-sel:#fff;--s-acc:#2dd4bf}
+body[data-theme="butter"]{--s-bg:#fffdf5;--s-card:#ffffff;--s-line:#f3e3a8;--s-ink:#3d3214;--s-muted:#8a7340;--s-pri:#a16207;--s-on:#fff;--s-soft:#fdf8e7;--s-sel:#fff;--s-acc:#f59e0b}
+body[data-theme] .aisheet,body[data-theme] .aihead{background:var(--s-bg)}
+body[data-theme] .aisheet,body[data-theme] .ailead,body[data-theme] .aihead h2,body[data-theme] .tourt,body[data-theme] .instcard p.ib,body[data-theme] .aipros b{color:var(--s-ink)}
+body[data-theme] #panel{background:color-mix(in srgb,var(--s-bg) 95%,transparent);color:var(--s-ink)}
+body[data-theme] .sec,body[data-theme] .hintp,body[data-theme] .empty,body[data-theme] .row .d,body[data-theme] .form label,body[data-theme] .card span,body[data-theme] .stcard p,body[data-theme] .instcard p,body[data-theme] .aitip,body[data-theme] .aipros span{color:var(--s-muted)}
+body[data-theme] .rows,body[data-theme] .form,body[data-theme] .mcard,body[data-theme] .aistep,body[data-theme] .aipros>div,body[data-theme] .instcard,body[data-theme] .goalmini,body[data-theme] .htrow,body[data-theme] .arcc,body[data-theme] .card{background:var(--s-card);box-shadow:0 1px 2px rgba(30,28,24,.04),0 8px 22px -16px rgba(30,28,24,.25)}
+body[data-theme] .rows,body[data-theme] .form,body[data-theme] .mcard,body[data-theme] .instcard,body[data-theme] .arcc{border:1px solid var(--s-line)}
+body[data-theme] .row{border-bottom-color:var(--s-line)}
+body[data-theme] .form input{background:var(--s-sel);border-color:var(--s-line);color:var(--s-ink)}body[data-theme] .form input:focus{border-color:var(--s-pri)}
+body[data-theme] .mode,body[data-theme] .seg button,body[data-theme] .qk button,body[data-theme] .factions .cancel,body[data-theme] .ghost,body[data-theme] .aibtn.chrome,body[data-theme] .aix,body[data-theme] #pClose{background:var(--s-soft);color:var(--s-ink)}
+body[data-theme] .mode button{color:var(--s-muted)}body[data-theme] .mode button.on{background:var(--s-sel);color:var(--s-ink)}
+body[data-theme] .seg button.on{background:var(--s-pri);color:var(--s-on);box-shadow:none}
+body[data-theme] .factions .save,body[data-theme] .primary,body[data-theme] .ddone{background:var(--s-pri);color:var(--s-on);box-shadow:none}
+body[data-theme] .mcard.on{border-color:var(--s-acc);background:var(--s-soft)}body[data-theme] .mcard em,body[data-theme] .aistep>em{background:var(--s-pri);color:var(--s-on)}
+body[data-theme] .stcard{background:var(--s-card);border:1px solid var(--s-line);box-shadow:none}
+body[data-theme="paper"] .aisheet{background-image:radial-gradient(rgba(30,28,24,.035) .8px,transparent 1px);background-size:7px 7px;border:1px solid var(--cream)}
+body[data-theme="paper"][data-font="gothic"] .aihead h2,body[data-theme="paper"][data-font="gothic"] .phead h2{font-family:var(--serif);font-weight:600}
+/* 글꼴: 둥근 귀여운체(Jua)는 한 굵기뿐 — 가짜 굵게를 빼서 글자가 번지지 않게(아이콘 글꼴·게시판은 제외) */
+body[data-font="cute"] :where(#hud,#panel,.aimodal,#sm,#toast,#tags,#soloTw,#decorUI) :not(i):not(.fa-solid){font-weight:400!important}
+body[data-font="hand"] :where(#hud,#panel,.aimodal,#sm,#toast,#tags,#decorUI) :is(b,strong,h2,h3,button){font-weight:700}
+/* 목록 행의 항목 스티커·🛒 최저가 검색 */
+.row .stk-tag{margin-right:2px}.row .cpq{flex:none;height:26px;padding:0 7px;border-radius:8px;font-size:11px;font-weight:800;background:#fff4ec;color:#c2410c;border:1px solid #fed7aa;white-space:nowrap}
+body[data-theme="paper"] .row .cpq{background:var(--butter);color:var(--brass-ink);border-color:#e6d3b3}
+</style>
 <script type="importmap">
 { "imports": {
   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
@@ -3300,7 +3357,7 @@ function calListRes() {
       <div class="d">지난달(${pmN}월) <span class="num">${won(b)}</span>${a || b ? ` <b style="color:${d > 0 ? 'var(--neg)' : 'var(--pos)'}">${d === 0 ? '같음' : (d > 0 ? '▲' : '▼') + won(Math.abs(d))}</b>` : ''} · 올해 누적 <span class="num">${won(useIn ? yr.inn : yr.out)}</span>${!useIn && CAL.filter === 'all' && cur.inn > 0 ? ` · 수입 ${won(cur.inn)}도 함께 찾음` : ''}</div>${!useIn && CAL.s === 'all' && cur.pers > 0 ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><div style="background:#fff;border-radius:10px;padding:8px"><div class="d">🏪 가게에서 쓴 돈</div><b class="num">${won(cur.out - cur.pers)}</b></div><div style="background:#fff;border-radius:10px;padding:8px"><div class="d">👤 개인이 쓴 돈</div><b class="num">${won(cur.pers)}</b></div></div>` : ''}</div>`;
   }
   h += '<div class="rows">' + (E.map(x => { const s = x.type === 'sales', canDel = isLive() || (x.src && x.src !== 'fixed');
-    return `<div class="row"><div class="l"><span class="d num">${md(x.date)}</span><span><b>${esc(x.category)}</b>${x.memo ? ` <span class="d">${esc(x.memo)}</span>` : ''}${x.by === 'pickle' ? ' <span class="chip" style="background:#e8f0ff;color:#2f5fd0">🤖 피클</span>' : ''}${isPers(x) ? ' <span class="d">👛개인</span>' : ''}</span></div>
+    return `<div class="row" data-eid="${esc(x.id)}"><div class="l"><span class="d num">${md(x.date)}</span><span><b>${esc(x.category)}</b>${x.memo ? ` <span class="d">${esc(x.memo)}</span>` : ''}${x.by === 'pickle' ? ' <span class="chip" style="background:#e8f0ff;color:#2f5fd0">🤖 피클</span>' : ''}${isPers(x) ? ' <span class="d">👛개인</span>' : ''}</span></div>
       <div style="display:flex;align-items:center;gap:6px"><b class="num" style="color:${s ? 'var(--pos)' : 'var(--neg)'}">${s ? '+' : '-'}${won(x.amount)}</b>${canDel ? `<button type="button" class="del${CAL.delArm === x.id ? ' arm' : ''}" data-del="${esc(x.id)}" aria-label="삭제">${CAL.delArm === x.id ? '삭제?' : '🗑'}</button>` : ''}</div></div>`; }).join('') || `<div class="empty">${on ? '찾는 내역이 없어요.' : '이 달 내역이 없어요.'}</div>`);
   h += `</div><p class="hintp">${E.length}건${on ? ` / 이 달 전체 ${monthEntries().length}건` : ''} · 🗑을 두 번 누르면 삭제돼요${isLive() ? ' (2D 가계부에서도 지워져요)' : ''}.</p>`;
   return h;
@@ -4973,6 +5030,142 @@ if (window.soloI18n) { const I = window.soloI18n;
     try { renderHud(true); } catch (e) {} try { if (activeKey) renderPanel(); } catch (e) {} try { if (smOpen) renderSm(); } catch (e) {} try { if (aiOpen) renderAi(); } catch (e) {} });
   tell3(); }
 /* ==== V40_I18N_END ==== */
+/* ==== V60_UNIFY_BEGIN: 📅 3D 안 화면을 2D 와 통일 — 2D 와 같은 공용 모듈(soloCal · soloStickers · soloTheme · soloSearch)을 3D 데이터로 연결한다.
+   벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
+   스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
+   저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
+const APP_VERSION = 'v60';
+const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
+{ const _allEntries_v60 = allEntries;
+  allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
+    E.forEach(x => { const id = String(x.id); x.sticker = Object.prototype.hasOwnProperty.call(STK_ITEM, id) ? STK_ITEM[id] : (raw && raw.get(id) && raw.get(id).sticker) || ''; }); return E; }; }
+const canDelete = x => !!x && (x.live ? isLive() : !!(x.src && x.src !== 'fixed'));
+function cpSearch(q) { q = String(q || '').trim(); if (!q) return; // 2D 와 같은 주소 형식 · en/ja 는 제휴 없는 Amazon 검색(soloI18n.shop)
+  if (!CP_ON()) { if (window.soloI18n) soloI18n.shop(q); return; }
+  window.open(`https://www.coupang.com/np/search?q=${encodeURIComponent(q)}&lptag=${CP.track}&subid=${CP.sub}`, '_blank', 'noopener'); }
+
+// ---- 스티커: 2D 와 같은 모듈에 3D 장부를 넘겨 준다 ----
+soloStickers.attach({
+  user: () => (isLive() && fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid === REAL.uid ? { uid: REAL.uid } : null),
+  demo: () => !isLive(), toast: m => toast(m),
+  fb: () => (isLive() && REAL.db && FSm ? { db: REAL.db, doc: FSm.doc, getDoc: FSm.getDoc, setDoc: FSm.setDoc } : null),
+  items: () => allEntries(),
+  itemSet: (item, v) => { STK_ITEM[String(item.id)] = v || ''; }, // 체험 모드도 화면에는 남게(저장 안 됨) · 저장 실패면 예전 값으로
+  dayGet: d => loadStickers()[d] || '',
+  daySet(d, v) { const map = loadStickers(); if (!v || map[d] === v) delete map[d]; else map[d] = v; saveStickers(map); drawWallCal(); v60Refresh(); },
+  async saveItem(item, v) { const id = String(item.id);
+    if (!item.live) return; // 3D 체험·고정비 줄은 화면에만
+    await FSm.setDoc(FSm.doc(REAL.db, 'users', REAL.uid, 'ledger', id), { sticker: v }, { merge: true }); },
+  refresh: () => v60Refresh()
+});
+
+// ---- 📅 풀화면 달력 층 ----
+const calLayer = document.createElement('div'); calLayer.id = 'soloCalLayer'; calLayer.hidden = true; calLayer.setAttribute('role', 'dialog'); calLayer.setAttribute('aria-label', '달력');
+calLayer.innerHTML = '<div id="v60Bar"><button type="button" data-v60="back">← 3D 가게</button><b>📅 전체 메뉴 · 달력</b></div>';
+soloTheme.twRoot().appendChild(calLayer);
+const isCalOpen = () => !calLayer.hidden;
+const cal3 = soloCal.create({
+  mount: sec => calLayer.appendChild(sec), active: isCalOpen,
+  ym: () => ({ y: CAL.y, m: CAL.m }),
+  setYM(y, m) { CAL.y = +y; CAL.m = +m; cal3.draw(); },
+  render: (body, y, m) => soloCal.month(body, y, m, allEntries(), loadStickers()),
+  today: () => kst().date, watch: ['#v60Bar'],
+  drawer() {
+    const home = MODE === 'home', quick = ENTRY_TYPES.map(([t, l]) => [t, home && t === 'sales' ? '수입' : l]);
+    const show = POCKET ? { list: 1, chart: 1, goal: 1, alba: 1, pickle: 1, deco: 1, install: 1, manual: 1 } : { list: 1, chart: 1, receipt: isLive() ? 1 : 0, pickle: 1, ledger: 1, hometax: 1, deco: 1, install: 1, manual: 1 };
+    if (!show.receipt && !POCKET) show.receipt = 1; // 체험에서도 영수증함 화면은 열린다(안내)
+    const ym = `${CAL.y}-${String(CAL.m).padStart(2, '0')}`; show.list = { sub: '이번 기간 ' + allEntries().filter(x => x.date.startsWith(ym)).length + '건' };
+    const shop = '<button type="button" data-v30-go="stkshop" class="' + soloCal.MENU.BIG + '"><span class="sk-ic"><i class="fa-solid fa-store"></i></span><span class="text-sm font-bold text-slate-900 break-keep">스티커 샵</span><span class="text-[11px] text-slate-500 break-keep">꾸미기 아이템 · 선택 구매</span></button>';
+    return soloCal.drawerHtml(quick, show, shop);
+  },
+  onPick(b) { const t = b.dataset.v30Tab, k = b.dataset.v30Go;
+    if (k === 'deco') { soloTheme.openDeco(); return; }        // 꾸미기·샵은 달력 위에 뜬다
+    if (k === 'stkshop') { soloStickers.openShop('', b); return; }
+    closeCal();
+    setTimeout(() => {
+      if (t) { EN.type = t; openSm('entry'); return; }
+      if (k === 'list' || k === 'chart') { CAL.view = k; CAL.delArm = null; openSm('cal'); return; }
+      if (k === 'receipt') { const n = kst(); RCB.ym = n.ym; RCB.cat = ''; RCB.type = ''; openSm('rcbox'); return; }
+      if (k === 'pickle') { openAi(); return; }
+      if (k === 'ledger') { interact('ledger'); return; }
+      if (k === 'hometax') { openSm('ht'); return; }
+      if (k === 'goal') { openSm('pgoal'); return; }
+      if (k === 'alba') { openSm('alba'); return; }
+      if (k === 'install') { installApp(); return; }
+      if (k === 'manual') { openSm('me'); return; }
+    }, 60);
+  }
+});
+function openCal() { firstUse(); if (activeKey) closePanel(); if (smOpen) closeSm(); const t = kst(); CAL.y = t.y; CAL.m = t.m;
+  calLayer.hidden = false; document.body.classList.add('cal-open'); vel.yaw = vel.pitch = 0; cal3.show(); try { calLayer.querySelector('[data-v60="back"]').focus({ preventScroll: true }); } catch (e) {} }
+function closeCal() { if (calLayer.hidden) return; cal3.setDrawer(false); window.closeDayDetailModal(); calLayer.hidden = true; document.body.classList.remove('cal-open'); }
+calLayer.querySelector('[data-v60="back"]').addEventListener('click', closeCal);
+window.addEventListener('keydown', e => { if (!isCalOpen() && !dayOpen()) return;
+  if (e.key !== 'Escape') { if (!(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) e.stopImmediatePropagation(); return; } // 달력이 떠 있는 동안 방향키로 3D 카메라가 돌지 않게
+  if (document.querySelector('.stk-sheet:not([hidden])')) return; // 스티커 창이 먼저 닫힌다(soloStickers)
+  const deco = document.getElementById('decoModal'); if (deco && !deco.classList.contains('hidden')) return; // 꾸미기 창은 soloTheme 이 닫는다
+  e.stopImmediatePropagation();
+  if (dayOpen()) { window.closeDayDetailModal(); return; }
+  if (cal3.isOpen()) { cal3.setDrawer(false, true); return; }
+  closeCal(); }, true);
+const _interact_v60 = interact;
+interact = function (k) { if (k === 'calendar') { openCal(); return; } return _interact_v60(k); };
+// 예전 달력 시트의 '📅 달력' 탭 → 풀화면 달력(목록·차트 탭은 그대로)
+CAL.view = 'list';
+{ const _renderCal_v60 = renderCal; renderCal = function () { if (CAL.view === 'cal') { CAL.view = 'list'; setTimeout(() => { closeSm(); openCal(); }, 0); } return _renderCal_v60.apply(this, arguments); }; }
+
+// ---- 날짜 창: 2D 와 같은 창 + 두 번 눌러 삭제 + 이 날짜에 입력 ----
+let dayDate = '', delArm = '';
+const dayOpen = () => { const m = document.getElementById('dayDetailModal'); return !!m && !m.classList.contains('hidden'); };
+window.openDayDetailModal = function (ds) {
+  const m = soloCal.ensureDay(soloTheme.twRoot()); dayDate = ds;
+  const E = allEntries().filter(x => x.date === ds);
+  m.querySelector('#dayDetailTitle').innerText = `📅 ${ds} 내역 (${E.length}건)`;
+  const box = m.querySelector('#dayDetailList');
+  box.innerHTML = E.length ? soloCal.dayRowsHtml(E) : '<p class="text-center text-slate-400 py-4">등록된 수입/지출 내역이 없습니다.</p>';
+  box.querySelectorAll('button[onclick^="deleteEntry("]').forEach(b => { let id = null; try { id = String(JSON.parse(/deleteEntry\((.*)\)\s*$/.exec(b.getAttribute('onclick'))[1])); } catch (e) {}
+    const x = E.find(v => String(v.id) === id); if (!canDelete(x)) { b.remove(); return; } // 매달 고정비(체험)는 💰 금고에서
+    if (delArm === id) { b.innerHTML = '<span class="text-[11px] font-bold text-rose-600">삭제?</span>'; b.setAttribute('aria-label', '한 번 더 누르면 삭제'); } });
+  soloStickers.dayRow(ds); soloStickers.decorateRows(box, 'day');
+  if (!m.querySelector('#v60DayAdd')) { const close = m.querySelector('button.w-full[onclick="closeDayDetailModal()"]'); const add = document.createElement('button'); add.type = 'button'; add.id = 'v60DayAdd';
+    add.className = 'w-full py-2 bg-blue-600 text-white font-bold rounded-xl text-xs'; add.textContent = '✍️ 이 날짜에 입력';
+    add.onclick = () => { const d = dayDate; closeCal(); setTimeout(() => { openSm('entry'); const i = smBody.querySelector('#enDate'); if (i) i.value = d; }, 60); };
+    if (close) close.parentNode.insertBefore(add, close); }
+  m.classList.remove('hidden');
+};
+window.closeDayDetailModal = function () { const m = document.getElementById('dayDetailModal'); if (m) m.classList.add('hidden'); dayDate = ''; delArm = ''; };
+window.deleteEntry = function (id) { id = String(id); // 3D 처럼 두 번 눌러야 지운다(확인 창 없이)
+  if (delArm !== id) { delArm = id; window.openDayDetailModal(dayDate); setTimeout(() => { if (delArm === id) { delArm = ''; if (dayOpen()) window.openDayDetailModal(dayDate); } }, 4000); return; }
+  delArm = ''; deleteEntryAny(id); };
+document.addEventListener('click', e => { const m = document.getElementById('dayDetailModal'); if (m && e.target === m) window.closeDayDetailModal(); });
+function v60Refresh() {
+  if (dayOpen() && dayDate) window.openDayDetailModal(dayDate);
+  if (isCalOpen()) cal3.redraw();
+  if (smOpen === 'cal') v60Rows();
+}
+// 3D 에서 지우거나 장부가 바뀌면(실시간) 달력·날짜 창도 다시
+{ const _renderSm_v60 = renderSm; renderSm = function () { const r = _renderSm_v60.apply(this, arguments); if (smOpen === 'cal') v60Rows(); return r; }; }
+{ const _liveRefresh_v60 = liveRefresh; liveRefresh = function (first) { const r = _liveRefresh_v60.apply(this, arguments); Object.keys(STK_ITEM).forEach(k => { const d = REAL.docs.find(x => String(x.id) === k); if (d && (d.sticker || '') === STK_ITEM[k]) delete STK_ITEM[k]; });
+  if (dayOpen() || isCalOpen()) v60Refresh(); if (first && isLive()) soloStickers.afterLogin(); return r; }; }
+{ const _deleteEntryAny_v60 = deleteEntryAny; deleteEntryAny = async function (id) { const r = await _deleteEntryAny_v60.apply(this, arguments); drawWallCal(); v60Refresh(); return r; }; }
+
+// ---- 내역 목록(예전 달력 시트의 목록 탭): 항목마다 2D 처럼 스티커 자리 + 🛒 최저가 검색(적요의 실제 품목) ----
+function v60Rows() { const res = smBody.querySelector('#calRes'); if (!res) return; const E = allEntries();
+  res.querySelectorAll('.row[data-eid]').forEach(row => { if (row.querySelector('.stk-tag')) return; const x = E.find(v => String(v.id) === row.dataset.eid); if (!x) return;
+    const l = row.querySelector('.l'); if (l) l.insertBefore(soloStickers.tagFor(x), l.firstChild);
+    if (x.type !== 'sales') { const r = row.lastElementChild, b = document.createElement('button'); b.type = 'button'; b.className = 'cpq'; b.dataset.cp = soloSearch.itemKeyword(x.src === 'fixed' ? { category: x.category } : x); // 체험 고정비 메모 '매달 고정'은 품목이 아님
+      b.textContent = '🛒 검색'; b.setAttribute('aria-label', '쿠팡 최저가 검색: ' + b.dataset.cp); b.title = b.dataset.cp; if (r) r.insertBefore(b, r.firstChild); } }); }
+smEl.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button.cpq'); if (!b || smOpen !== 'cal') return; e.stopPropagation(); cpSearch(b.dataset.cp); }, true);
+smEl.addEventListener('input', e => { if (e.target && e.target.id === 'calQ') v60Rows(); });
+
+// ---- 🎨 화면 꾸미기(테마·글꼴) · ✦ 스티커 샵: 내정보 시트에서도. 3D 「🛋️ 가게 꾸미기」(코인 소품)와는 따로 ----
+{ const _renderMe_v60 = renderMe; renderMe = function () { _renderMe_v60.apply(this, arguments);
+  smBody.insertAdjacentHTML('afterbegin', `<div class="mcards" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px"><button type="button" class="mcard" data-act="v60-deco"><i>🎨</i><b>화면 꾸미기</b></button><button type="button" class="mcard" data-act="v60-shop"><i>✦</i><b>스티커 샵</b></button></div>`);
+  smBody.insertAdjacentHTML('beforeend', `<div class="rows" style="margin-top:10px"><div class="row"><span>앱 버전</span><b class="num" data-i18n-skip>${APP_VERSION}</b></div></div>`); }; }
+smEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || smOpen !== 'me') return; if (b.dataset.act === 'v60-deco') soloTheme.openDeco(); if (b.dataset.act === 'v60-shop') soloStickers.openShop('', b); });
+// 테마가 바뀌면 3D 화면 위쪽 띠 색 · 게시판(열려 있으면 다시 열어 페이퍼 톤 반영)
+window.addEventListener('soloThemeChange', () => { if (isCalOpen()) cal3.draw(); try { if (window.soloBoard && soloBoard.isOpen && soloBoard.isOpen() && soloBoard.refresh) soloBoard.refresh(); } catch (e) {} });
+/* ==== V60_UNIFY_END ==== */
 window.__solo3d = { info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, dpr: renderer.getPixelRatio(), geos: renderer.info.memory.geometries, fb: !!fbAuth, live: REAL.status }) };
 }
 </script>
