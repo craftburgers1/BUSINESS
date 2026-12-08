@@ -20,6 +20,7 @@
     <meta name="apple-mobile-web-app-title" content="가게콕핏">
     <!-- v40: 🌐 한국어·English·日本語 (ko 화면은 그대로, 사전은 다른 언어를 고를 때만 불러옴) -->
     <script src="soloI18n.js"></script>
+    <script src="soloAuth.js"></script><!-- v55: 구글 로그인 팝업 → 안 되면 페이지 이동 방식(안드로이드 앱 TWA 등) -->
     <script src="soloInstall.js" defer></script><!-- v54: 첫 방문 홈 화면 설치 안내(한 번만) -->
     <!-- v18: 꾸미기 폰트(손글씨체 Gaegu · 둥근체 Jua). 화면을 막지 않게 늦게 적용, 실패하면 Pretendard -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,7 +46,7 @@
     <!-- Firebase SDK (v10 Modular) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getDocsFromCache, Timestamp, terminate, clearIndexedDbPersistence, collection, doc, setDoc, getDocs, deleteDoc, query, where, getDoc, runTransaction, onSnapshot, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -69,6 +70,9 @@
         window.firebaseAuth = auth;
         window.firebaseDb = db;
         window.googleProvider = provider;
+        // v55: 팝업이 안 되는 곳(TWA·팝업 차단)은 페이지 이동 로그인 → 돌아오면 결과 마무리(로그인 뒤 처리는 onAuthStateChanged 가 그대로)
+        window.soloFb = { signInWithPopup, signInWithRedirect, getRedirectResult };
+        if (window.soloAuth) window.soloAuth.resume(window.soloFb, auth, m => alert(m));
         // v30.1: 장부를 저장할 때 서버 시각(updatedAt)을 붙이고, 지울 때 '지운 기록'(…_deleted)을 남김 → 다른 기기는 바뀐 것만 받아오면 됨(읽기 비용 절약)
         const V31_LEDGER = /^(users\/[^/]+\/(?:ledger|pocket_ledger))\/([^/]+)$/;
         const v31SetDoc = function (ref, data, opts) {
@@ -1564,11 +1568,7 @@
                 alert('이용약관·개인정보 처리방침 동의에 체크해 주셔야 시작하실 수 있습니다.');
                 return;
             }
-            try {
-                await window.signInWithPopup(window.firebaseAuth, window.googleProvider);
-            } catch (err) {
-                alert('로그인 오류: ' + err.message);
-            }
+            await window.soloAuth.login(window.soloFb, window.firebaseAuth, window.googleProvider, m => alert(m)); // v55: 팝업 → 안 되면 페이지 이동, 오류는 사용자용 문장만
         }
 
         async function handleLogout() {
@@ -2889,7 +2889,7 @@
                         try { sessionStorage.setItem('soloDriveToken:' + uid, JSON.stringify(driveToken)); } catch (e) {}
                         resolve(driveToken.token);
                     },
-                    error_callback: (err) => { if (done) return; done = true; reject(new Error((err && err.type) || 'popup')); }
+                    error_callback: (err) => { if (done) return; done = true; const ty = (err && err.type) || 'popup'; if (ty === 'popup_failed_to_open') showDemoToast(window.soloI18n ? soloI18n.t('구글 드라이브 권한 창이 열리지 않았어요 — 팝업 차단을 풀거나 Chrome에서 열어 다시 눌러 주세요') : '구글 드라이브 권한 창이 열리지 않았어요 — 팝업 차단을 풀거나 Chrome에서 열어 다시 눌러 주세요'); reject(new Error(ty)); } // v55: 권한 창이 막히면(팝업 차단·앱 안) 안내
                 });
                 client.requestAccessToken({ prompt: '' });
             });
