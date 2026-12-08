@@ -88,6 +88,7 @@
   · 알바 기록: users/{uid}/pocketJobs/{id}
   · 모으기 목표: users/{uid}/settings/pocket
   · 크레딧 지갑: users/{uid}/wallet/main (기록은 users/{uid}/wallet_log, 하루 집계는 users/{uid}/wallet/daily)
+  · 스티커(v58): 날짜는 users/{uid}/settings/stickers, 내역 항목은 그 문서의 sticker 필드, 가진 팩은 users/{uid} 의 unlockedPacks. 에이전트는 스티커를 붙이거나 사지 않는다.
 - 에이전트는 저장소를 직접 건드리지 않는다. 항상 앱 화면의 입력 폼으로 넣는다.
 
 [장부 한 건에 들어가는 것]
