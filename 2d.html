@@ -352,7 +352,7 @@
     </symbol>
   </defs>
 </svg>
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><span>오늘의 돈, 한눈에</span><small>v57</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><span>오늘의 돈, 한눈에</span><small>v58</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -446,6 +446,7 @@
   · 알바 기록: users/{uid}/pocketJobs/{id}
   · 모으기 목표: users/{uid}/settings/pocket
   · 크레딧 지갑: users/{uid}/wallet/main (기록은 users/{uid}/wallet_log, 하루 집계는 users/{uid}/wallet/daily)
+  · 스티커(v58): 날짜는 users/{uid}/settings/stickers, 내역 항목은 그 문서의 sticker 필드, 가진 팩은 users/{uid} 의 unlockedPacks. 에이전트는 스티커를 붙이거나 사지 않는다.
 - 에이전트는 저장소를 직접 건드리지 않는다. 항상 앱 화면의 입력 폼으로 넣는다.
 
 [장부 한 건에 들어가는 것]
@@ -941,6 +942,11 @@
                     <p class="font-bold text-slate-800">5. 근태관리 연동</p>
                     <p class="text-[11px] text-slate-500">오른쪽 위 <b>근태관리 ↗</b> 버튼을 누르면 직원 근태·급여 관리 앱이 새 탭으로 열립니다.</p>
                 </div>
+                <!-- v58: 스티커·꾸미기 -->
+                <div class="bg-slate-50 p-3 rounded-xl space-y-1">
+                    <p class="font-bold text-slate-800">6. 꾸미기 · 스티커</p>
+                    <p class="text-[11px] text-slate-500">달력 날짜를 누르거나 내역 줄의 작은 동그라미를 누르면 스티커를 붙이고 뗄 수 있어요. <b>기본 가계부·AI 자동 기입은 무료</b>이고, 스티커 팩 같은 꾸미기 아이템만 <b>전체 메뉴 → 스티커 샵</b>에서 선택 구매해요(안드로이드 Google Play 앱). 체험판에서는 모든 팩을 미리 붙여 볼 수 있어요.</p>
+                </div>
             </div>
 
             <button type="button" onclick="closeManualModal()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">
@@ -1334,7 +1340,8 @@
             <p class="text-[10px] text-slate-300">© 가게콕핏. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v57 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v58 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v58 — 프리미엄 스티커(직접 그린 SVG · 무료 4종 + 선택 구매 팩 3개), 내역 항목마다 스티커, 스티커 샵 · Google Play 결제(안드로이드 앱) · 구매 복원. 기본 가계부·AI 자동 기입은 계속 무료</p>
                 <p class="mt-1 leading-relaxed break-keep">v57 — 새 기본 테마 「페이퍼」(에스프레소·황동·살구, 소개 페이지와 같은 톤), 여는 화면에 콕냥. 예전 테마·폰트는 꾸미기에서 그대로 고를 수 있음</p>
                 <p class="mt-1 leading-relaxed break-keep">v54 — 앱 이름을 가게콕핏(무료) · 가게콕핏 PRO로 변경, 첫 방문 홈 화면 설치 안내</p>
                 <p class="mt-1 leading-relaxed break-keep">v53 — 게시판에 운영규칙 추가(📋 버튼 · 글쓰기 화면)</p>
@@ -5256,6 +5263,7 @@
             // 그림이 없거나(예전 값) 불러오지 못하면 이모지 글자로 보여 준다
             function pic(e, px) { if (!SLUG[e]) return document.createTextNode(e); const im = new Image(px, px); im.alt = e; im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false; im.onerror = () => im.replaceWith(document.createTextNode(e)); im.src = 'stickers/' + SLUG[e] + '.webp'; return im; }
             window.v52StickerPacks = PACKS;
+            window.v52StickerSlug = SLUG; // v58: soloStickers.js 가 같은 그림(webp)을 쓰도록 이모지→파일 이름표를 같이 내놓는다
             const css = document.createElement('style'); css.id = 'v52Style';
             css.textContent = '#dayStickerRow{display:flex;align-items:center;justify-content:space-between;gap:10px}#dayStickerRow>p{margin:0!important}#dayStickerButtons{display:flex;align-items:center;gap:8px;flex-wrap:nowrap!important}' +
                 '.v52open{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 8px;border:0;border-radius:999px;background:#F2F4F6;color:#333D4B;font-size:13px;font-weight:700;-webkit-tap-highlight-color:transparent;transition:transform .12s}.v52open:active{transform:scale(.95)}.v52open img{width:28px;height:28px}.v52open .v52plus{width:28px;height:28px;border-radius:50%;background:#fff;color:#8B95A1;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:500}' +
@@ -5507,7 +5515,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v57'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v58'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
@@ -5676,5 +5684,6 @@
         })();
         /* ==== V57_PAPER_JS_END ==== */
     </script>
+    <script src="soloStickers.js"></script><!-- v58: 프리미엄 스티커(직접 그린 SVG) · 내역 항목 스티커 · 스티커 샵 · Google Play 결제·복원 -->
 </body>
 </html>
