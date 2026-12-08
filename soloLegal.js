@@ -1,6 +1,7 @@
 /* 가게콕핏 — 이용약관 · 개인정보 처리방침 (2D·3D 공용, 한 곳에서만 고침)
    window.SoloLegal = { version, notice, effective, html(kind) }  kind: 'terms' | 'privacy'
-   ※ 운영자가 직접 작성한 문서이며 변호사 검토 전입니다. 문구를 바꾸면 version·공고일을 함께 올리세요. */
+   ※ 운영자가 직접 작성한 문서이며 변호사 검토 전입니다. 문구를 바꾸면 version·공고일을 함께 올리세요.
+   ※ 개인정보 처리방침을 바꾸면 공개 페이지 privacy.html 도 다시 만드세요: node tools/build-legal.js (account-delete.html 도 내용 확인) */
 (function () {
   'use strict';
   var OP = '자영업자 홀로서기', MAIL = 'solojayoungup@gmail.com', SVC = '가게콕핏';
