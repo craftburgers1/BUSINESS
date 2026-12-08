@@ -2216,6 +2216,7 @@ function endDrag(e, cancel) {
   if (!tap) return;
   const r = cv.getBoundingClientRect();
   const k = pickAt(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1) || (activeKey ? null : aimKey);
+  if (k === 'calendar' && e.pointerType !== 'mouse') calSwallowUntil = performance.now() + 400; // v61.3.1: 이 탭의 잔여 click 이 새로 깔린 날짜 칸에 떨어지지 않게(리스너 순서에 기대지 않음)
   if (k) interact(k); else if (activeKey) closePanel();
 }
 cv.addEventListener('pointerup', e => endDrag(e, false));
@@ -5038,7 +5039,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v61.3';
+const APP_VERSION = 'v61.3.1';
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
@@ -5112,11 +5113,9 @@ window.addEventListener('popstate', e => { if (H3.skip) { H3.skip--; return; }
   if (d < 2) window.closeDayDetailModal(true);
   if (d < 1) closeCal(true); });
 // v61.3: 터치로 벽걸이 달력을 연 그 탭의 잔여 click 이 새로 깔린 날짜 칸(오늘)에 떨어지지 않게 1회 삼킨다
-let calTouchUp = -1e9, calSwallowUntil = 0;
-cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') calTouchUp = performance.now(); }, true);
+let calSwallowUntil = 0; // endDrag 가 터치 탭으로 달력을 열 때 무장
 calLayer.addEventListener('click', e => { if (performance.now() < calSwallowUntil) { calSwallowUntil = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 function openCal() { firstUse(); if (activeKey) closePanel(); if (smOpen) closeSm(); const t = kst(); CAL.y = t.y; CAL.m = t.m;
-  if (performance.now() - calTouchUp < 80) calSwallowUntil = performance.now() + 400;
   h3Push(1);
   calLayer.hidden = false; document.body.classList.add('cal-open'); vel.yaw = vel.pitch = 0; cal3.show(); try { calLayer.querySelector('[data-v60="back"]').focus({ preventScroll: true }); } catch (e) {} }
 function closeCal(fromPop) { if (calLayer.hidden) return; if (fromPop !== true) h3Unwind(0); cal3.setDrawer(false); window.closeDayDetailModal(true); calLayer.hidden = true; document.body.classList.remove('cal-open'); }
