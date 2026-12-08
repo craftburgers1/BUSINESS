@@ -357,7 +357,7 @@
     </symbol>
   </defs>
 </svg>
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><span>오늘의 돈, 한눈에</span><small>v59.2</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><span>오늘의 돈, 한눈에</span><small>v59.3</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -1021,7 +1021,7 @@
                     <div class="grid grid-cols-3 gap-2">
                         <button type="button" data-font-pick="gothic" onclick="setDecoFont('gothic')" class="px-1.5 py-2 rounded-xl border border-slate-200 bg-white text-center min-w-0 transition"><span class="block text-[10px] font-bold text-slate-500 break-keep">기본 고딕</span><span class="block text-sm text-slate-900 truncate" style="font-family:'Pretendard', sans-serif">가나다 123</span></button>
                         <button type="button" data-font-pick="hand" onclick="setDecoFont('hand')" class="px-1.5 py-2 rounded-xl border border-slate-200 bg-white text-center min-w-0 transition"><span class="block text-[10px] font-bold text-slate-500 break-keep">손글씨체</span><span class="block text-sm text-slate-900 truncate" style="font-family:'Gaegu', 'Pretendard', sans-serif">가나다 123</span></button>
-                        <button type="button" data-font-pick="cute" onclick="setDecoFont('cute')" class="px-1.5 py-2 rounded-xl border border-slate-200 bg-white text-center min-w-0 transition"><span class="block text-[10px] font-bold text-slate-500 break-keep">둥근 귀여운체 <span class="text-[9px] font-semibold text-slate-400">기본</span></span><span class="block text-sm text-slate-900 truncate" style="font-family:'Jua', 'Pretendard', sans-serif">가나다 123</span></button>
+                        <button type="button" data-font-pick="cute" onclick="setDecoFont('cute')" class="px-1.5 py-2 rounded-xl border border-slate-200 bg-white text-center min-w-0 transition"><span class="block text-[10px] font-bold text-slate-500 break-keep" style="letter-spacing:-.02em">둥근 귀여운체<span class="block text-[8.5px] leading-tight font-semibold text-slate-400">기본</span></span><span class="block text-sm text-slate-900 truncate" style="font-family:'Jua', 'Pretendard', sans-serif">가나다 123</span></button>
                     </div>
                 </div>
             </div>
@@ -1345,7 +1345,8 @@
             <p class="text-[10px] text-slate-300">© 가게콕핏. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v59.2 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v59.3 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v59.3 — 꾸미기 창 글꼴 버튼의 「기본」 표시를 이름 아래 줄로, 소개 페이지 테마 견본 5개 한 줄 정렬·식당 영수증 문구 다듬기</p>
                 <p class="mt-1 leading-relaxed break-keep">v59.2 — 처음 열면 페이퍼 테마에 둥근 귀여운체가 기본(이미 고른 글꼴은 그대로), 소개 페이지에 꾸미기 섹션·식당 영수증 상세 기록 안내</p>
                 <p class="mt-1 leading-relaxed break-keep">v59.1 — 달력은 그 달의 주 수(4·5·6주)만큼 화면 안에 꽉 차게, 기능 서랍은 위에서 내려와 버튼이 한 번에 다 보이게, 서랍 버튼도 페이퍼 색</p>
                 <p class="mt-1 leading-relaxed break-keep">v59 — 「전체 메뉴」를 누르면 달력이 화면 가득(아래로 끌어내리거나 ▾ 다른 기능을 누르면 기능 서랍), 게시판도 페이퍼 디자인, 첫 화면 맨 아래에서 더 밀 때 화면이 떨리던 문제 수정(늘어나는 효과 끔)</p>
@@ -5524,7 +5525,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v59.2'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v59.3'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
