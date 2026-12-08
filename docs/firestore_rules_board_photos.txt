@@ -11,10 +11,12 @@
 //             [연결 확인]을 눌러 "✅ 열림"이 나오면 끝입니다. (이 카드의 [규칙 블록 복사]가 이 파일을 그대로 복사합니다.)
 // 앱 동작과 맞춘 값(soloBoard.js v45): 글 하나에 사진 3장(idx 0~2), 문서 이름 {글id}_{번호}, 사진 1장은 줄인 JPEG 글자 240,000자 이하
 //             (규칙 상한 300,000자), 저장 칸 5개(uid·postId·idx·data·createdAt), 수정 없음, 삭제는 올린 사람 또는 관리자.
+// v55 초안(2026-12-08): 사진 읽기를 '누구나' → '로그인한 사용자만'으로 좁힘. ⚠️ 이 파일은 초안입니다 — Firebase Console에서 게시 필요.
+//             (게시 전까지 실제 규칙은 예전 그대로 'allow read: if true'. 게시 후에는 로그인하지 않은 체험판 게시판에서 사진이 빈칸으로 보이고 글은 그대로 보입니다)
 
     match /board_photos/{photoId} {
-      // 공개 글에 붙는 사진이라 누구나 볼 수 있음(비공개 글에는 앱이 사진을 붙이지 않음)
-      allow read: if true;
+      // 로그인한 사용자만 볼 수 있음(v55 초안 — Firebase Console에서 게시 필요). 비공개 글에는 앱이 사진을 붙이지 않음
+      allow read: if request.auth != null;
       // 로그인한 본인만, 정해진 5칸만, 줄인 사진 1장(약 30만 글자 이하)만
       allow create: if request.auth != null
         && request.resource.data.keys().hasOnly(['uid', 'postId', 'idx', 'data', 'createdAt'])

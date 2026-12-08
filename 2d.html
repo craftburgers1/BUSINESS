@@ -1468,7 +1468,7 @@
             list.forEach((item, index) => {
                 html += `
                     <div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl text-xs">
-                        <span class="font-medium text-slate-700">${item}</span>
+                        <span class="font-medium text-slate-700">${escapeHtml(item)}</span>
                         <button onclick="removeCategory(${index})" class="text-rose-500 hover:text-rose-700 font-bold px-1 text-[11px]">
                             <i class="fa-solid fa-trash-can mr-1"></i>삭제
                         </button>
@@ -1895,7 +1895,7 @@
                 ? storeConfig.sales 
                 : ['일일 총매출', '홀 매출', '배달 매출'];
 
-            const options = salesCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+            const options = salesCategories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
             
             container.innerHTML = `
                 <div class="flex justify-between items-center mb-2">
@@ -1931,7 +1931,7 @@
 
         function renderExpenseForm(container, type, categories) {
             const options = (categories && categories.length > 0) 
-                ? categories.map(c => `<option value="${c}">${c}</option>`).join('') 
+                ? categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') 
                 : `<option value="기타 지출">기타 지출</option>`;
 
             container.innerHTML = `
@@ -2058,14 +2058,14 @@
                 const isSales = item.type === 'sales';
                 html += `
                     <tr>
-                        <td class="py-2.5 text-slate-600 font-medium">${item.date}</td>
+                        <td class="py-2.5 text-slate-600 font-medium">${escapeHtml(item.date)}</td>
                         <td class="py-2.5"><span class="px-1.5 py-0.5 rounded text-[10px] ${isSales ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-rose-50 text-rose-600 border border-rose-200'}">${isSales ? '수입' : '지출'}</span></td>
-                        <td class="py-2.5 text-slate-900 font-medium">${item.category} <span class="text-[10px] text-slate-400">${item.memo ? '('+item.memo+')' : ''}</span></td>
-                        <td class="py-2.5 text-right font-bold ${isSales ? 'text-emerald-600' : 'text-rose-600'}">${item.amount.toLocaleString()}원</td>
+                        <td class="py-2.5 text-slate-900 font-medium">${escapeHtml(item.category)} <span class="text-[10px] text-slate-400">${item.memo ? '('+escapeHtml(item.memo)+')' : ''}</span></td>
+                        <td class="py-2.5 text-right font-bold ${isSales ? 'text-emerald-600' : 'text-rose-600'}">${escapeHtml(item.amount.toLocaleString())}원</td>
                         <td class="py-2.5 text-center">
-                            ${!isSales ? `<button onclick="openCoupangSearch('${item.category}')" class="text-[10px] font-bold text-orange-600 hover:underline bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded">🛒 최저가</button>` : '-'}
+                            ${!isSales ? `<button onclick="openCoupangSearch(${escapeHtml(JSON.stringify(String(item.category)))})" class="text-[10px] font-bold text-orange-600 hover:underline bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded">🛒 최저가</button>` : '-'}
                         </td>
-                        <td class="py-2.5 text-center"><button onclick="deleteEntry('${item.id}')" class="text-slate-400 hover:text-rose-600 px-2 py-1"><i class="fa-solid fa-trash-can"></i></button></td>
+                        <td class="py-2.5 text-center"><button onclick="deleteEntry(${escapeHtml(JSON.stringify(String(item.id)))})" class="text-slate-400 hover:text-rose-600 px-2 py-1"><i class="fa-solid fa-trash-can"></i></button></td>
                     </tr>
                 `;
             });
@@ -2179,15 +2179,15 @@
                             <div class="flex-1 pr-2">
                                 <div class="flex items-center gap-1.5">
                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isSales ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isSales ? '수입' : '지출'}</span>
-                                    <span class="font-bold text-slate-800">${item.category}</span>
+                                    <span class="font-bold text-slate-800">${escapeHtml(item.category)}</span>
                                 </div>
-                                ${item.memo ? `<p class="text-[10px] text-slate-500 mt-0.5">${item.memo}</p>` : ''}
+                                ${item.memo ? `<p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(item.memo)}</p>` : ''}
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="font-bold text-xs ${isSales ? 'text-emerald-600' : 'text-rose-600'}">
-                                    ${isSales ? '+' : '-'}${item.amount.toLocaleString()}원
+                                    ${isSales ? '+' : '-'}${escapeHtml(item.amount.toLocaleString())}원
                                 </span>
-                                <button onclick="deleteEntry('${item.id}')" class="text-slate-400 hover:text-rose-600 p-1 transition" title="삭제">
+                                <button onclick="deleteEntry(${escapeHtml(JSON.stringify(String(item.id)))})" class="text-slate-400 hover:text-rose-600 p-1 transition" title="삭제">
                                     <i class="fa-solid fa-trash-can text-sm"></i>
                                 </button>
                             </div>
