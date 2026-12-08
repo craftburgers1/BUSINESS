@@ -1,18 +1,54 @@
-// 가게콕핏 가계부 서비스 워커 (v55) — 저장(캐시)하지 않음. 홈 화면 설치 조건을 맞추고, 화면·코드는 항상 최신인지 확인해서 연다.
-self.addEventListener('install', () => { self.skipWaiting(); });
-self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });
-self.addEventListener('fetch', (event) => {
-  // 이 앱의 화면(.html)과 코드(.js)는 브라우저 보관본(GitHub Pages 기본 10분)을 그대로 쓰지 않고 매번 서버에 "바뀌었나요?"를 묻는다.
-  // → 새 버전을 올리면 다시 열었을 때 바로 보인다(안 바뀌었으면 내려받지 않아 느려지지 않음). 그 밖의 요청(Firebase·사진·3D 모델 등)은 손대지 않는다.
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  let url; try { url = new URL(req.url); } catch (e) { return; }
-  if (url.origin !== self.location.origin) return;
-  const isPage = req.mode === 'navigate';
-  if (!isPage && !/\.(js|html)$/.test(url.pathname)) return;
-  event.respondWith(
-    fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
-      .then((res) => (res.redirected ? fetch(req) : res))   // 주소가 옮겨진 응답은 페이지 이동에 쓸 수 없어 원래 방식으로
-      .catch(() => fetch(req))
-  );
+// 가게콕핏 가계부 서비스 워커 (v56) — 오프라인 앱 셸 캐시.
+// · 이 사이트의 화면·코드·아이콘(같은 출처 GET): 캐시에 있으면 바로 보여 주고, 뒤에서 서버에 "바뀌었나요?"를 물어 캐시를 새로 채운다(다음에 열 때 최신).
+// · 화면 라이브러리(CDN의 버전 고정 파일)도 같은 방식 — 없으면 오프라인에서 화면이 안 그려진다.
+// · Firestore·로그인·구글 API·광고 등 그 밖의 요청은 손대지 않는다(항상 네트워크, 절대 캐시 안 함).
+// 배포할 때 VERSION 을 올리면 새 워커가 셸을 다시 받고 옛 캐시는 지운다.
+const VERSION = 'v56';
+const SHELL = 'gagecockpit-shell-' + VERSION, LIB = 'gagecockpit-lib-' + VERSION;
+const PRECACHE = ['./', 'index.html', '2d.html', '3d.html', 'privacy.html', 'account-delete.html', 'manifest.json',
+  'soloAuth.js', 'soloBoard.js', 'soloBook.js', 'soloHolidays.js', 'soloI18n.js', 'soloI18n.en.js', 'soloI18n.ja.js',
+  'soloInstall.js', 'soloLegal.js', 'soloPickle.js', 'soloStretch.js',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png'];
+const LIBS = ['https://cdn.tailwindcss.com', 'https://cdn.jsdelivr.net/', 'https://cdnjs.cloudflare.com/', 'https://unpkg.com/three@',
+  'https://unpkg.com/xlsx@', 'https://cdn.sheetjs.com/', 'https://www.gstatic.com/firebasejs/', 'https://fonts.gstatic.com/'];
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  // 하나가 실패해도 설치는 계속(그 파일은 처음 열 때 채워진다)
+  event.waitUntil(caches.open(SHELL).then((c) => Promise.all(PRECACHE.map((u) =>
+    fetch(u, { cache: 'reload' }).then((r) => (r.ok && !r.redirected ? c.put(u, r) : null)).catch(() => null)))));
 });
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('gagecockpit-') && k !== SHELL && k !== LIB).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET' || req.headers.has('range')) return;
+  let url; try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin === self.location.origin) {
+    if (url.pathname.endsWith('/sw.js')) return;
+    // ?by=pickle·?mode=pro·?v=53 같은 꼬리표는 같은 파일이라 꼬리표 없는 주소로 보관
+    const key = url.origin + url.pathname;
+    const net = () => fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+      .then((res) => (res.redirected ? fetch(req) : res)); // 옮겨진 응답은 페이지 이동에 못 써서 원래 방식으로(보관 안 함)
+    event.respondWith(swr(event, SHELL, key, net, (res) => res.ok && !res.redirected && res.type === 'basic'));
+    return;
+  }
+  if (LIBS.some((p) => req.url.startsWith(p))) {
+    event.respondWith(swr(event, LIB, req, () => fetch(req), (res) => res.ok || res.type === 'opaque'));
+  }
+  // 그 밖(Firestore·googleapis·accounts.google.com·광고 등): respondWith 하지 않음 = 네트워크 그대로
+});
+
+// 캐시 먼저 + 뒤에서 새로 고침. 캐시에 없으면 네트워크를 기다린다.
+function swr(event, name, key, net, keep) {
+  return caches.open(name).then((c) => c.match(key).then((hit) => {
+    const fresh = net().then((res) => { if (keep(res)) return c.put(key, res.clone()).then(() => res, () => res); return res; });
+    if (hit) { event.waitUntil(fresh.catch(() => null)); return hit; }
+    return fresh;
+  }));
+}
