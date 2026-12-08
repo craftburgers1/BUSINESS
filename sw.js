@@ -1,14 +1,15 @@
-// 가게콕핏 가계부 서비스 워커 (v59.4) — 오프라인 앱 셸 캐시.
+// 가게콕핏 가계부 서비스 워커 (v59.5) — 오프라인 앱 셸 캐시.
 // · 이 사이트의 화면·코드·아이콘(같은 출처 GET): 캐시에 있으면 바로 보여 주고, 뒤에서 서버에 "바뀌었나요?"를 물어 캐시를 새로 채운다(다음에 열 때 최신).
 // · 화면 라이브러리(CDN의 버전 고정 파일)도 같은 방식 — 없으면 오프라인에서 화면이 안 그려진다.
 // · Firestore·로그인·구글 API·광고 등 그 밖의 요청은 손대지 않는다(항상 네트워크, 절대 캐시 안 함).
 // 배포할 때 VERSION 을 올리면 새 워커가 셸을 다시 받고 옛 캐시는 지운다.
-const VERSION = 'v59.4'; // v59.4: 부제 '스마트 가계부' 표기 · v59.3: 꾸미기 창 글꼴 '기본' 표시 줄바꿈·소개 테마 견본 정렬·영수증 문구 · v59.2: 기본 글꼴 둥근 귀여운체·소개에 꾸미기 섹션·식당 영수증 상세 기록 안내 · v59.1: 달력 주 수 맞춤·서랍 크기·서랍 페이퍼 색 · v59: 전체 메뉴 달력 풀화면·서랍, 게시판 페이퍼, 떨림 수정 (v58: soloStickers.js · 프리미엄 스티커 SVG 추가)
+const VERSION = 'v59.5'; // v59.5: 앱 아이콘을 콕냥(고글 쓴 고양이)으로 교체 · v59.4: 부제 '스마트 가계부' 표기 · v59.3: 꾸미기 창 글꼴 '기본' 표시 줄바꿈·소개 테마 견본 정렬·영수증 문구 · v59.2: 기본 글꼴 둥근 귀여운체·소개에 꾸미기 섹션·식당 영수증 상세 기록 안내 · v59.1: 달력 주 수 맞춤·서랍 크기·서랍 페이퍼 색 · v59: 전체 메뉴 달력 풀화면·서랍, 게시판 페이퍼, 떨림 수정 (v58: soloStickers.js · 프리미엄 스티커 SVG 추가)
 const SHELL = 'gagecockpit-shell-' + VERSION, LIB = 'gagecockpit-lib-' + VERSION;
 const PRECACHE = ['./', 'index.html', '2d.html', '3d.html', 'privacy.html', 'account-delete.html', 'manifest.json',
   'soloAuth.js', 'soloBoard.js', 'soloBook.js', 'soloHolidays.js', 'soloI18n.js', 'soloI18n.en.js', 'soloI18n.ja.js',
   'soloInstall.js', 'soloLegal.js', 'soloPickle.js', 'soloStretch.js', 'soloStickers.js',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png'].concat(
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
+  'icons/favicon-32.png', 'icons/apple-touch-icon-180.png', 'icons/mark-64.png'].concat(
   // v58: 프리미엄 스티커(직접 그린 SVG, 40개 · 모두 3KB 이하) — 오프라인에서도 붙인 스티커가 보이게
   ['cafe-cake', 'cafe-cherry', 'cafe-cookie', 'cafe-croissant', 'cafe-donut', 'cafe-flower', 'cafe-icecream', 'cafe-latte', 'cafe-macaron', 'cafe-pudding', 'cafe-strawberry', 'cafe-teapot', 'free-checkribbon', 'free-coffee', 'free-heart', 'free-sprout', 'gold-best', 'gold-coin', 'gold-crown', 'gold-gem', 'gold-laurel', 'gold-medal', 'gold-off', 'gold-open', 'gold-ribbon', 'gold-seal', 'gold-soldout', 'gold-wax', 'koknyang-coffee', 'koknyang-compass', 'koknyang-gauge', 'koknyang-love', 'koknyang-pilot', 'koknyang-plane', 'koknyang-sleepy', 'koknyang-smile', 'koknyang-star', 'koknyang-wings', 'koknyang-wink', 'koknyang-wow'].map((n) => 'stickers/premium/' + n + '.svg'));
 const LIBS = ['https://cdn.tailwindcss.com', 'https://cdn.jsdelivr.net/', 'https://cdnjs.cloudflare.com/', 'https://unpkg.com/three@',
