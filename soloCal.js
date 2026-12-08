@@ -3,6 +3,7 @@
  *  - month: 풀화면 달력 한 장(제목·월 합계·날짜 스티커까지) — 2D v59 풀화면 · 3D 벽걸이 달력
  *  - create: v59 풀화면 달력 껍데기(연·월 고르기·‹›·월 합계·오늘 살구 링·주 수 4~6 맞춤·화면 높이 채움 + 위에서 끌어내리는 ▾다른 기능 서랍)
  *  - MENU: 서랍·전체 메뉴 버튼(이름·순서) · dayRowsHtml / mountDay: 날짜 상세 창
+ *  - v61 day / dayAttach / diaryMarks: 날짜 창의 🤖 피클 자동입력 · ✍️ 직접 입력 · 📔 다이어리(달력 ✎)
  * 데이터는 읽기만 한다. 어떤 장부를 보여 줄지·버튼을 누르면 어디로 갈지는 페이지가 넘겨 준다(2D 와 3D 의 차이는 그것뿐). */
 (function () {
   'use strict';
@@ -12,7 +13,9 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
   const css = document.createElement('style'); css.id = 'v59Style';
-  css.textContent = '.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}' + /* 2D 기본 칸 배치(2d.html 과 같은 값) */
+  css.textContent = '.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}' +
+    '.v61pen{font-style:normal;font-size:10px;line-height:1;margin-left:2px;vertical-align:top;color:#B08D57;font-weight:700}' + /* v61: 다이어리 있는 날 ✎ (스티커는 오른쪽 끝, ✎ 는 날짜 숫자 바로 옆) */
+    '#v61Diary>summary{list-style:none}#v61Diary>summary::-webkit-details-marker{display:none}#v61Diary>summary::after{content:" ▾";color:#94a3b8}#v61Diary[open]>summary::after{content:" ▴"}' + /* 2D 기본 칸 배치(2d.html 과 같은 값) */
     /* v38: 달력 제목·월 합계 */ ('.v38m{margin-top:18px}.v38m:first-child{margin-top:0}.v38h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 2px 8px}' +
     '.v38h b{font-size:16px;font-weight:800;color:#191F28;letter-spacing:-.02em}.v38h span{font-size:11px;font-weight:700;white-space:nowrap}.v38h .p{color:#059669}.v38h .n{color:#E11D48}.v38tip{font-size:11px;color:#8B95A1;text-align:center;padding:0 0 8px}') +
     /* v59: 풀화면 달력 + 서랍 */ (
@@ -184,7 +187,7 @@
     const t = monthSum(entries, y, m), h = document.createElement('div'); h.className = 'v38h';
     h.innerHTML = '<b>' + y + '년 ' + m + '월</b><span>' + (t.a ? '<span class="p">+' + man(t.a) + '</span> ' : '') + (t.b ? '<span class="n">-' + man(t.b) + '</span>' : '') + '</span>';
     const wrap = document.createElement('div'); wrap.className = 'v38m'; wrap.appendChild(h); while (tmp.firstChild) wrap.appendChild(tmp.firstChild);
-    stickerDecorate(wrap, stickers);
+    stickerDecorate(wrap, stickers); diaryMarks(wrap);
     const tip = document.createElement('p'); tip.className = 'v38tip'; tip.textContent = '날짜를 누르면 그날 내역·삭제·기분 스티커를 볼 수 있어요 · 날짜는 맨 위에서 골라요';
     container.innerHTML = ''; container.appendChild(tip); container.appendChild(wrap);
   }
@@ -218,7 +221,7 @@
     return html;
   }
 
-  const DAY = "    <div id=\"dayDetailModal\" class=\"fixed inset-0 bg-slate-900/50 backdrop-blur-md z-50 hidden flex items-center justify-center p-4\">\n        <div class=\"ios-card bg-white w-full max-w-sm p-5 space-y-3 shadow-2xl max-h-[80vh] flex flex-col\">\n            <div class=\"flex justify-between items-center border-b border-slate-100 pb-2\">\n                <h3 id=\"dayDetailTitle\" class=\"text-xs font-bold text-slate-900\">📅 날짜 상세 내역</h3>\n                <button onclick=\"closeDayDetailModal()\" class=\"text-slate-400 hover:text-slate-600\"><i class=\"fa-solid fa-xmark text-lg\"></i></button>\n            </div>\n            <!-- v18: 🏷️ 그날 기분 스티커 -->\n            <div id=\"dayStickerRow\" class=\"space-y-1.5\">\n                <p class=\"text-[11px] font-bold text-slate-500\">그날 기분</p>\n                <div id=\"dayStickerButtons\" class=\"flex flex-wrap gap-1\"></div>\n            </div>\n            <div id=\"dayDetailList\" class=\"overflow-y-auto flex-1 space-y-2 text-xs\"></div>\n            <button onclick=\"closeDayDetailModal()\" class=\"w-full py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs\">닫기</button>\n        </div>\n    </div>\n";
+  const DAY = "    <div id=\"dayDetailModal\" class=\"fixed inset-0 bg-slate-900/50 backdrop-blur-md z-50 hidden flex items-center justify-center p-4\">\n        <div class=\"ios-card bg-white w-full max-w-sm p-5 space-y-3 shadow-2xl max-h-[80vh] flex flex-col\">\n            <div class=\"flex justify-between items-center border-b border-slate-100 pb-2\">\n                <h3 id=\"dayDetailTitle\" class=\"text-xs font-bold text-slate-900\">📅 날짜 상세 내역</h3>\n                <button onclick=\"closeDayDetailModal()\" class=\"text-slate-400 hover:text-slate-600\"><i class=\"fa-solid fa-xmark text-lg\"></i></button>\n            </div>\n            <!-- v18: 🏷️ 그날 기분 스티커 -->\n            <div id=\"dayStickerRow\" class=\"space-y-1.5\">\n                <p class=\"text-[11px] font-bold text-slate-500\">그날 기분</p>\n                <div id=\"dayStickerButtons\" class=\"flex flex-wrap gap-1\"></div>\n            </div>\n            <div id=\"dayDetailList\" class=\"overflow-y-auto flex-1 space-y-2 text-xs\"></div>\n            <!-- v61: 🤖 피클 자동입력 · ✍️ 직접 입력(그 날짜로) · 📔 다이어리 -->\n            <div id=\"v61DayActs\" class=\"grid grid-cols-2 gap-2\">\n                <button type=\"button\" id=\"v61Pickle\" class=\"py-2 bg-blue-50 text-blue-700 border border-blue-200 font-bold rounded-xl text-xs\">🤖 피클 자동입력</button>\n                <button type=\"button\" id=\"v61Direct\" class=\"py-2 bg-blue-600 text-white font-bold rounded-xl text-xs\">✍️ 직접 입력</button>\n            </div>\n            <details id=\"v61Diary\" class=\"rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs\">\n                <summary class=\"cursor-pointer font-bold text-slate-700\">📔 다이어리 <span id=\"v61DiaryPeek\" class=\"font-normal text-slate-400\">그날 일기·메모를 남겨요</span></summary>\n                <textarea id=\"v61DiaryText\" maxlength=\"300\" rows=\"3\" placeholder=\"오늘 있었던 일, 손님 이야기, 메모…\" class=\"mt-2 w-full text-xs rounded-xl p-2.5 border border-slate-200 bg-white resize-none\"></textarea>\n                <p id=\"v61DiaryState\" class=\"mt-1 text-[10px] text-slate-400 break-keep\" aria-live=\"polite\"></p>\n                <div class=\"mt-1 flex items-center justify-between gap-2 whitespace-nowrap\">\n                    <span id=\"v61DiaryCount\" class=\"text-[10px] text-slate-400\" data-i18n-skip>0/300</span>\n                    <span class=\"flex items-center gap-1\">\n                    <button type=\"button\" id=\"v61DiaryDel\" class=\"px-2.5 py-1 bg-slate-100 text-slate-600 font-bold rounded-lg text-[11px]\">지우기</button>\n                    <button type=\"button\" id=\"v61DiarySave\" class=\"px-2.5 py-1 bg-blue-600 text-white font-bold rounded-lg text-[11px]\">저장</button></span>\n                </div>\n            </details>\n            <button onclick=\"closeDayDetailModal()\" class=\"w-full py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs\">닫기</button>\n        </div>\n    </div>\n";
   function mountDay() { if (!document.getElementById('dayDetailModal')) { const s = document.currentScript; if (s && s.parentNode) s.insertAdjacentHTML('beforebegin', DAY); } }
   function ensureDay(root) { if (!document.getElementById('dayDetailModal')) (root || document.body).insertAdjacentHTML('beforeend', DAY); return document.getElementById('dayDetailModal'); }
 
@@ -309,5 +312,76 @@
     return (q ? '<div class="v59q">' + q + '</div>' : '') + (g ? '<div class="v59g">' + g + '</div>' : '') + (s ? '<div class="v59s">' + s + '</div>' : '');
   }
 
-  window.soloCal = { MENU, gridHtml, month, monthSum, dayRowsHtml, mountDay, ensureDay, create, drawerHtml, escapeHtml };
+  // ---- v61: 📔 다이어리 · 🤖 피클 자동입력 · ✍️ 직접 입력 (날짜 창 안) ----
+  // 저장: 로그인 → users/{uid}/diaries/{YYYY-MM-DD} = { text, date, updatedAt } · 체험 → 이 기기 localStorage 만.
+  // 달력 ✎: 날짜마다 읽지 않고 그 달 것을 date 범위 쿼리 한 번으로(문서가 날짜별이라 맵 한 문서가 커지지 않고, 단일 필드 범위라 색인도 필요 없음).
+  const DIARY_MAX = 300;
+  let DA = { user: () => null, fb: () => null, demo: () => true, pickle: () => {}, direct: () => {}, toast: () => {} };
+  let CUR = '', BLOCKED = false, WARNED = false;
+  const MON = {}; // 'uid|YYYY-MM' → { 'YYYY-MM-DD': text } (불러오는 중이면 'loading')
+  const uidOf = () => { const u = DA.user && DA.user(); return u && u.uid ? u.uid : ''; };
+  const cloud = () => !!uidOf() && !(DA.demo && DA.demo()) && !!(DA.fb && DA.fb());
+  const lkey = () => 'soloDiary:' + (uidOf() || 'demo');
+  function lmap() { try { return JSON.parse(localStorage.getItem(lkey()) || '{}') || {}; } catch (e) { return {}; } }
+  function lset(d, text) { const m = lmap(); if (text) m[d] = { text: text, date: d, updatedAt: Date.now() }; else delete m[d]; try { localStorage.setItem(lkey(), JSON.stringify(m)); } catch (e) {} }
+  const ltext = d => { const v = lmap()[d]; return v && typeof v.text === 'string' ? v.text : ''; };
+  function blocked(e) {
+    if (!e || !/permission/i.test(String(e.code || e.message || ''))) return false;
+    BLOCKED = true; if (!WARNED) { WARNED = true; console.warn('[soloCal] 다이어리: Firestore 규칙이 users/{uid}/diaries 를 막고 있어요 — 규칙 게시 필요. 이 기기에만 저장합니다.'); }
+    return true;
+  }
+  function monthMap(ym) { // 그 달 다이어리 { 날짜: 글 } — 없으면 한 번만 불러오고 다 오면 달력 ✎ 를 다시 단다
+    const k = uidOf() + '|' + ym, loc = {}; Object.keys(lmap()).forEach(d => { if (d.slice(0, 7) === ym) loc[d] = ltext(d); });
+    if (!cloud() || BLOCKED) return loc;
+    if (MON[k] === 'loading') return loc; if (MON[k]) return Object.assign({}, loc, MON[k]);
+    MON[k] = 'loading'; const F = DA.fb();
+    F.getDocs(F.query(F.collection(F.db, 'users', uidOf(), 'diaries'), F.where('date', '>=', ym + '-01'), F.where('date', '<=', ym + '-31')))
+      .then(snap => { const o = {}; snap.forEach(x => { const v = x.data() || {}; if (v.text) o[x.id] = String(v.text); }); MON[k] = o; diaryMarks(document); })
+      .catch(e => { blocked(e); MON[k] = {}; diaryMarks(document); });
+    return loc;
+  }
+  function diaryMarks(root) { // 날짜 숫자 바로 옆에 작은 ✎ (스티커는 같은 줄 오른쪽 끝이라 겹치지 않음)
+    if (!root) return; const cache = {};
+    root.querySelectorAll('.calendar-grid > div[onclick^="openDayDetailModal("]').forEach(cell => {
+      const mm = /openDayDetailModal\('([0-9-]+)'\)/.exec(cell.getAttribute('onclick') || ''); if (!mm) return; const d = mm[1], ym = d.slice(0, 7);
+      const map = cache[ym] || (cache[ym] = monthMap(ym)), has = !!map[d];
+      const num = cell.querySelector('span'), pen = cell.querySelector('.v61pen');
+      if (has && !pen && num) { const i = document.createElement('i'); i.className = 'v61pen'; i.textContent = '✎'; i.setAttribute('aria-label', '다이어리 있음'); num.appendChild(i); }
+      else if (!has && pen) pen.remove();
+    });
+  }
+  function setMonth(d, text) { const k = uidOf() + '|' + d.slice(0, 7); if (MON[k] && MON[k] !== 'loading') { if (text) MON[k][d] = text; else delete MON[k][d]; } }
+  const $ = id => document.getElementById(id);
+  function state(t) { const s = $('v61DiaryState'); if (s) s.textContent = t || ''; }
+  function count() { const t = $('v61DiaryText'), c = $('v61DiaryCount'); if (t && c) c.textContent = t.value.length + '/' + DIARY_MAX; }
+  function fill(text, note) {
+    const t = $('v61DiaryText'), dt = $('v61Diary'), pk = $('v61DiaryPeek'); if (!t) return;
+    t.value = text || ''; count(); if (dt) dt.open = !!text; if (pk) pk.textContent = text ? (text.length > 18 ? text.slice(0, 18) + '…' : text) : '그날 일기·메모를 남겨요';
+    state(note != null ? note : (text ? '저장됨' : (DA.demo && DA.demo() ? '체험판 · 이 기기에만 저장돼요(계정엔 저장 안 됨)' : '')));
+  }
+  function day(ds) { // 날짜 창을 열 때마다 페이지가 부른다
+    CUR = ds; fill(ltext(ds)); if (!cloud() || BLOCKED) { if (BLOCKED) state('규칙 게시 필요 — 이 기기에만 저장돼요'); return; }
+    const F = DA.fb(), want = ds; state('불러오는 중…');
+    F.getDoc(F.doc(F.db, 'users', uidOf(), 'diaries', ds)).then(s => { if (CUR !== want) return; const v = s.exists() ? s.data() : null; fill(v && v.text ? String(v.text) : ltext(ds)); })
+      .catch(e => { if (CUR !== want) return; fill(ltext(ds), blocked(e) ? '규칙 게시 필요 — 이 기기에만 저장돼요' : '불러오지 못했어요 — 이 기기 것만 보여요'); });
+  }
+  async function save(del) {
+    const d = CUR, t = $('v61DiaryText'); if (!d || !t) return;
+    const text = del ? '' : t.value.trim().slice(0, DIARY_MAX);
+    if (del) fill('', ''); 
+    if (!cloud() || BLOCKED) { lset(d, text); setMonth(d, text); diaryMarks(document); state(BLOCKED ? '규칙 게시 필요 — 이 기기에만 저장했어요' : (DA.demo && DA.demo() ? (text ? '체험판 · 이 기기에만 저장했어요(계정엔 저장 안 됨)' : '지웠어요') : (text ? '저장됨' : '지웠어요'))); return; }
+    const F = DA.fb(), ref = F.doc(F.db, 'users', uidOf(), 'diaries', d); state('저장 중…');
+    try { if (text) await F.setDoc(ref, { text: text, date: d, updatedAt: new Date() }); else await F.deleteDoc(ref); lset(d, ''); setMonth(d, text); if (CUR === d) state(text ? '저장됨' : '지웠어요'); }
+    catch (e) { if (blocked(e)) { lset(d, text); state('규칙 게시 필요 — 이 기기에만 저장했어요'); } else { state('저장하지 못했어요 — 다시 눌러 주세요'); return; } }
+    diaryMarks(document);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#v61Pickle,#v61Direct,#v61DiarySave,#v61DiaryDel'); if (!b) return;
+    if (b.id === 'v61Pickle') DA.pickle(CUR); else if (b.id === 'v61Direct') DA.direct(CUR); else save(b.id === 'v61DiaryDel');
+  });
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'v61DiaryText') { count(); state(''); } });
+  function dayAttach(a) { DA = Object.assign(DA, a || {}); }
+  function diaryReset() { Object.keys(MON).forEach(k => delete MON[k]); BLOCKED = false; diaryMarks(document); } // 로그인·로그아웃 뒤
+
+  window.soloCal = { MENU, gridHtml, month, monthSum, dayRowsHtml, mountDay, ensureDay, create, drawerHtml, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
 })();
