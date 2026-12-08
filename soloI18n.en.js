@@ -2369,6 +2369,17 @@
 "이 사용자의 글과 댓글을 모두 숨길까요? 내 화면에서만 숨겨지고, 게시판 프로필에서 언제든 풀 수 있어요.":"Hide all posts and comments from this user? They are hidden only on your screen, and you can unblock them anytime in your board profile.",
 "차단한 사용자가 없어요. 글이나 댓글의 「차단」을 누르면 그 사람의 글과 댓글이 내 화면에서 사라져요.":"You haven’t blocked anyone. Tap “Block” on a post or comment to hide that person’s posts and comments from your screen.",
 "개인정보 처리방침 전체 보기":"Full privacy policy (web)",
-"계정·데이터 삭제 요청":"Request account & data deletion"};
+"계정·데이터 삭제 요청":"Request account & data deletion",
+"🤖 피클 자동입력":"🤖 Pickle auto-entry",
+"📔 다이어리":"📔 Diary",
+"그날 일기·메모를 남겨요":"Leave a diary note for the day",
+"오늘 있었던 일, 손님 이야기, 메모…":"What happened today, customer stories, notes…",
+"지웠어요":"Deleted",
+"다이어리 있음":"Has a diary note",
+"체험판 · 이 기기에만 저장돼요(계정엔 저장 안 됨)":"Trial · saved on this device only (not to your account)",
+"체험판 · 이 기기에만 저장했어요(계정엔 저장 안 됨)":"Trial · saved on this device only (not to your account)",
+"규칙 게시 필요 — 이 기기에만 저장돼요":"Rules need publishing — saved on this device only",
+"규칙 게시 필요 — 이 기기에만 저장했어요":"Rules need publishing — saved on this device only",
+"불러오지 못했어요 — 이 기기 것만 보여요":"Couldn't load — showing this device's copy only"};
 (window.soloI18nDemo = window.soloI18nDemo || {}).en = {"가게콕핏 PRO 체험 매장":"StoreCockpit PRO Demo Diner","홀 매출":"Dine-in sales","배민 매출":"DoorDash sales","쿠팡이츠 매출":"Uber Eats sales","주말 홀 매출":"Weekend dine-in","배민 주문":"DoorDash orders","쿠팡이츠 주문":"Uber Eats orders","배달앱 수수료":"Delivery app fees","배달앱 광고 충전":"Delivery app ads top-up","배민·쿠팡이츠 중개·결제 수수료 약 {0}% ({1}일분)":"DoorDash/Uber Eats commission ~{0}% (day {1})","배민·쿠팡이츠 중개·결제 수수료 약 {0}% ({1}~{2}일분)":"DoorDash/Uber Eats commission ~{0}% (days {1}–{2})","가게 부담 배달비 {0}건×{1}원 ({2}일분)":"Delivery fees paid by shop, {0} orders (day {2})","가게 부담 배달비 {0}건×{1}원 ({2}~{3}일분)":"Delivery fees paid by shop, {0} orders (days {2}–{3})","{0}월 알바 급여 {1}명 (주휴 포함)":"Part-time payroll for {M0}, {1} staff","{0}월 매장 월세":"Shop rent ({M0})","{0}월 상가 관리비":"Building maintenance fee ({M0})","인터넷·포스 회선":"Internet & POS line","화재·영업배상 보험":"Fire & liability insurance","식자재 도매 (패티·번)":"Wholesale (patties & buns)","야채 도매 (양상추·토마토)":"Produce (lettuce & tomatoes)","정육 (다짐육)":"Butcher (ground beef)","치즈·소스 일괄 구매":"Cheese & sauces (bulk)","떡볶이":"Pizza slice","심부름":"Helping out at home","이번 달 용돈":"This month's allowance","공책·펜":"Notebook & pens","버스":"Bus","민지":"Mia","준호":"Jake","수아":"Sophie","하린":"Hannah","자전거 사기":"Buy a bike"};
 if (window.soloI18n && window.soloI18n._dictReady) window.soloI18n._dictReady("en");
