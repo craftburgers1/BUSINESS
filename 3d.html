@@ -2856,7 +2856,7 @@ function renderSupplyPanel() {
   if (live) { const mo = liveMonth(); k = mo.k; list = mo.etc.filter(x => x.acc === SUP_ACC).map(x => ({ id: x.id, date: x.date, label: (x.category || '') + (x.memo ? ' · ' + x.memo : ''), amount: x.amount, category: x.category })); total = sum(list); }
   else { const mo = month(); k = mo.k; list = mo.sup.map(x => ({ id: x.id, date: x.date, label: x.category + ' · ' + x.name, amount: x.amount, category: x.category })); total = mo.su; }
   pTag.textContent = `${ob[0]} ${ob[1]} · ${live ? '☁ ' : ''}${SUP_ACC}`; pTitle.textContent = `${k.m}월 ${ob[3]}`;
-  let h = `<div class="big"><span>이번 달 ${ob[3]} 합계 (계정: ${SUP_ACC})</span><b class="num">${won(total)}</b><em>${list.length}건 · ${cats.map(ct => `${ct} ${won(sum(list.filter(x => x.category === ct)))}`).join(' · ')}</em></div>`;
+  let h = `<div class="big"><span>이번 달 ${ob[3]} 합계 (계정: ${SUP_ACC})</span><b class="num">${won(total)}</b><em>${list.length}건 · ${cats.map(ct => `${esc(ct)} ${won(sum(list.filter(x => x.category === ct)))}`).join(' · ')}</em></div>`;
   h += `<div class="sec"><span>최근 ${ob[3]}</span></div><div class="rows">`;
   h += list.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id)).slice(0, 6).map(x => `<div class="row${x.id === lastNewId ? ' new' : ''}"><div class="l"><span class="d num">${md(x.date)}</span><span>${esc(x.label)}</span></div><b class="num">${won(x.amount)}</b></div>`).join('') || `<div class="empty">이번 달 ${ob[3]} 기록이 없어요.</div>`;
   h += '</div>';
@@ -3579,7 +3579,7 @@ function renderRcView() {
   const { items } = rcItems(), it = items[RCB.idx]; if (!it) { smOpen = 'rcbox'; return renderRcBox(); }
   smTitle.textContent = `🧾 영수증 ${RCB.idx + 1} / ${items.length}`;
   const en = it.en, url = rcBlobCache[it.r.fileId];
-  smBody.innerHTML = `<div class="rcview">${url || it.r.thumb ? `<img id="rcImg" src="${url || it.r.thumb}" alt="영수증">` : '<span>🧾</span>'}</div>
+  smBody.innerHTML = `<div class="rcview">${url || it.r.thumb ? `<img id="rcImg" src="${esc(url || it.r.thumb)}" alt="영수증">` : '<span>🧾</span>'}</div>
     ${url ? '' : `<button type="button" class="ghost" data-act="rc-orig" style="margin:0 0 10px">🔍 원본 크게 보기 (구글 드라이브)</button>`}
     <div class="rows">${[['날짜', en.date], ['구분', en.type === 'sales' ? '수입' : en.type === 'fixed' ? '고정비' : '변동비'], ['항목', en.category], ['금액', won(Number(en.amount) || 0)], ['메모', en.memo || '-']].map(([a, b]) => `<div class="row"><div class="l"><span class="d">${a}</span></div><b>${esc(b)}</b></div>`).join('')}</div>
     <div class="factions" style="margin-top:12px"><button type="button" class="cancel" data-act="rc-back">← 영수증함</button>${items.length > 1 ? '<button type="button" class="cancel" data-rcs="-1">◀</button><button type="button" class="cancel" data-rcs="1">▶</button>' : ''}</div>`;
