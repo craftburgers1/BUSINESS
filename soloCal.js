@@ -14,7 +14,7 @@
   }
   const css = document.createElement('style'); css.id = 'v59Style';
   css.textContent = '.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}' +
-    '.v61pen{font-style:normal;font-size:10px;line-height:1;margin-left:2px;vertical-align:top;color:#B08D57;font-weight:700}' + /* v61: 다이어리 있는 날 ✎ (스티커는 오른쪽 끝, ✎ 는 날짜 숫자 바로 옆) */
+    '.calendar-grid>div.v61has{position:relative}.v61pen{position:absolute;left:4px;top:16px;font-style:normal;font-size:12px;line-height:1;color:#C2410C;font-weight:800;pointer-events:none}' + /* v61.1: 다이어리 있는 날 ✎ — 날짜 숫자 아래 왼쪽, 진한 주황 */
     '#v61Diary>summary{list-style:none}#v61Diary>summary::-webkit-details-marker{display:none}#v61Diary>summary::after{content:" ▾";color:#94a3b8}#v61Diary[open]>summary::after{content:" ▴"}' + /* 2D 기본 칸 배치(2d.html 과 같은 값) */
     /* v38: 달력 제목·월 합계 */ ('.v38m{margin-top:18px}.v38m:first-child{margin-top:0}.v38h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 2px 8px}' +
     '.v38h b{font-size:16px;font-weight:800;color:#191F28;letter-spacing:-.02em}.v38h span{font-size:11px;font-weight:700;white-space:nowrap}.v38h .p{color:#059669}.v38h .n{color:#E11D48}.v38tip{font-size:11px;color:#8B95A1;text-align:center;padding:0 0 8px}') +
@@ -346,8 +346,11 @@
       const mm = /openDayDetailModal\('([0-9-]+)'\)/.exec(cell.getAttribute('onclick') || ''); if (!mm) return; const d = mm[1], ym = d.slice(0, 7);
       const map = cache[ym] || (cache[ym] = monthMap(ym)), has = !!map[d];
       const num = cell.querySelector('span'), pen = cell.querySelector('.v61pen');
-      if (has && !pen && num) { const i = document.createElement('i'); i.className = 'v61pen'; i.textContent = '✎'; i.setAttribute('aria-label', '다이어리 있음'); num.appendChild(i); }
-      else if (!has && pen) pen.remove();
+      if (has && !pen && num) { // v61.1: 날짜 숫자(truncate) 안이 아니라 숫자 바로 아래 왼쪽 빈자리에 — 스티커(오른쪽 위)·금액(오른쪽 아래)과 안 겹침
+        const i = document.createElement('i'); i.className = 'v61pen'; i.textContent = '✎'; i.setAttribute('aria-label', '다이어리 있음'); i.title = '다이어리';
+        cell.classList.add('v61has'); const t = num.offsetTop + num.offsetHeight; if (t > 0) i.style.top = (t + 1) + 'px'; cell.appendChild(i);
+      }
+      else if (!has && pen) { pen.remove(); cell.classList.remove('v61has'); }
     });
   }
   function setMonth(d, text) { const k = uidOf() + '|' + d.slice(0, 7); if (MON[k] && MON[k] !== 'loading') { if (text) MON[k][d] = text; else delete MON[k][d]; } }
