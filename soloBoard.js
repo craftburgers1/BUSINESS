@@ -1,4 +1,4 @@
-/* soloBoard.js (v46) — 💬 사장님 커뮤니티 게시판 (2D·3D 공용, 자체 화면)
+/* soloBoard.js (v59) — 💬 사장님 커뮤니티 게시판 (2D·3D 공용, 자체 화면)
    저장 위치: 기존 community_board 그대로. Firestore 규칙이 글 하나에 7개 칸(id·uid·author·content·isPrivate·createdAt·dateStr)만
    허용하고 수정을 막고 있어서, 새 기능은 전부 content 앞머리로 구분한다(오락실 랭킹 'ARCADE|…' 과 같은 방식).
      글      : 'BBS2|분류|업종|지역|사진수\n제목\n본문'      (앞머리 없는 예전 글은 그대로 '자유' 글로 보임)
@@ -7,6 +7,7 @@
      신고    : 'REPORT|글id|사유'      (비공개 글 → 작성자와 관리자만 읽음)
    사진만 새 컬렉션 board_photos/{글id}_{번호} 를 쓴다(줄인 JPEG 를 글자로 저장). 이 컬렉션은 Firestore 규칙에 한 번 추가해야 열린다
    (docs/firestore_rules_board_photos.txt). 규칙이 없으면 사진만 실패하고 글은 그대로 올라간다.
+   v59: 「페이퍼」 테마일 때 게시판 전체(목록·글·글쓰기·댓글·프로필·운영규칙·사진 보기)를 앱 본체와 같은 페이퍼 톤으로(#soloBoard.sb-paper). 기능은 그대로.
    v46: 휴대폰 뒤로 버튼이 게시판 안에서 한 단계씩 뒤로 간다(크게 보기 → 글 → 목록 → 게시판 닫기). 예전에는 앱이 바로 닫혔다.
    v45: 사진 저장 실패 원인(저장소 닫힘·연결·용량)을 구분해 안내, 관리자용 '사진 저장소 상태' 카드, 글에서 사진 크게 보기 + 전체 화면 뷰어. */
 (function () {
@@ -363,7 +364,8 @@
     var body = S.view === 'list' ? listView() : S.view === 'post' ? postView() : S.view === 'write' ? writeView() : profileView();
     var wrap = root.querySelector('.sb-wrap'), keep = root.querySelector('.sb-body'), top = keep && S.view === render.last ? keep.scrollTop : 0;
     var act = document.activeElement && document.activeElement.id, pos = act === 'sbQ' ? document.activeElement.selectionStart : null;
-    var h = '<header class="sb-head"><button type="button" class="sb-ico" data-act="back" aria-label="' + (S.view === 'list' ? '닫기' : '뒤로') + '">' + (S.view === 'list' ? '✕' : '‹') + '</button><h1 id="sbH">' + title + (O.isAdmin && S.view === 'list' ? ' <span class="sb-tag w">👑 관리자</span>' : '') + '</h1><span class="sb-grow"></span>' + right + '</header>';
+    var pp = paper(); root.classList.toggle('sb-paper', pp);
+    var h = '<header class="sb-head"><button type="button" class="sb-ico" data-act="back" aria-label="' + (S.view === 'list' ? '닫기' : '뒤로') + '">' + (S.view === 'list' ? '✕' : '‹') + '</button>' + (pp ? kok() : '') + '<h1 id="sbH">' + title + (O.isAdmin && S.view === 'list' ? ' <span class="sb-tag w">👑 관리자</span>' : '') + '</h1><span class="sb-grow"></span>' + right + '</header>';
     h += '<div class="sb-body">' + body + '</div>';
     if (S.view === 'list') h += '<button type="button" class="sb-fab" data-act="write">✏️ 글쓰기</button>';
     if (S.view === 'post' && findPost(S.cur) && !findPost(S.cur).priv) h += '<div class="sb-rebar"><textarea id="sbRe" rows="1" maxlength="300" placeholder="' + (me() ? '따뜻한 댓글을 남겨 주세요' : '로그인하면 댓글을 남길 수 있어요') + '" aria-label="댓글 쓰기"></textarea><button type="button" class="sb-done" data-act="resend">등록</button></div>';
@@ -373,6 +375,7 @@
       '<button type="button" class="sb-vx" data-act="zoomx" aria-label="닫기">×</button>' +
       (S.viewer.n > 1 ? '<span class="sb-vcnt" data-i18n-skip>' + (S.viewer.i + 1) + '/' + S.viewer.n + '</span><button type="button" class="sb-vnav prev" data-act="vprev" aria-label="이전 사진">‹</button><button type="button" class="sb-vnav next" data-act="vnext" aria-label="다음 사진">›</button>' : '') + '</div>';
     wrap.innerHTML = h;
+    if (pp) Array.prototype.forEach.call(root.querySelectorAll('.sb-card.flat.center,.sb-body>.sb-empty'), function (el) { el.insertAdjacentHTML('afterbegin', kok('e')); }); // 빈 상태에 콕냥 조용히
     var nb = root.querySelector('.sb-body'); if (nb) nb.scrollTop = top; render.last = S.view;
     var re = root.querySelector('#sbRe'); if (re && S.reDraft) re.value = S.reDraft;
     if (act === 'sbQ') { var q = root.querySelector('#sbQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} } }
@@ -454,6 +457,17 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('sb-card')) { e.preventDefault(); e.target.click(); }
   }
 
+  // v59: 「페이퍼」 테마(2D 기본)일 때 게시판도 앱과 같은 톤(종이·에스프레소·황동·살구, 제목 세리프). 다른 테마를 골랐으면 위의 예전 모습 그대로.
+  // 규칙은 전부 #soloBoard.sb-paper 안쪽에서만 걸린다(앱 본체에는 영향 없음)
+  function paper() { return !!(document.body && document.body.dataset.theme === 'paper'); }
+  function paperCss() {
+    if (document.getElementById('soloBoardPaper')) return;
+    var s = document.createElement('style'); s.id = 'soloBoardPaper';
+    s.textContent = '#soloBoard.sb-paper{background:#f4f1ec;color:#1e1c18}#soloBoard.sb-paper .sb-wrap{background:#f4f1ec;background-image:radial-gradient(rgba(30,28,24,.035) .8px,transparent 1px);background-size:7px 7px}#soloBoard.sb-paper .sb-head{background:#1e1c18;border-bottom:1px solid #3a3731;color:#f4f1ec;gap:6px;padding-left:10px;padding-right:10px}#soloBoard.sb-paper .sb-head h1{font-family:\'Noto Serif KR\',Georgia,serif;font-weight:600;font-size:18px;letter-spacing:-.02em;color:#f4f1ec}#soloBoard.sb-paper .sb-head .sb-ico{width:40px;height:40px;border-radius:999px;background:rgba(244,241,236,.1);border:1px solid rgba(244,241,236,.16);color:#f4f1ec;font-size:17px}#soloBoard.sb-paper .sb-head .sb-ico:active{background:rgba(244,241,236,.2)}#soloBoard.sb-paper .sb-kok{flex:none;width:30px;height:28px;color:#b89a6a;margin:0 0 0 2px}#soloBoard.sb-paper .sb-kok.e{display:block;width:32px;height:30px;margin:0 auto 8px;color:#b89a6a;opacity:.9}#soloBoard.sb-paper span.sb-kok.e{font-size:22px;text-align:center;height:auto}#soloBoard.sb-paper .sb-head .sb-tag.w{background:#b89a6a;color:#1e1c18}#soloBoard.sb-paper .sb-done{background:#e7a17a;color:#1e1c18;border-radius:999px;padding:9px 18px}#soloBoard.sb-paper .sb-done:disabled{background:#c9c6bf;color:#6b665d}#soloBoard.sb-paper .sb-fab{background:#e7a17a;color:#1e1c18;border-radius:999px;box-shadow:0 12px 26px -10px rgba(231,161,122,.85),0 2px 6px rgba(30,28,24,.12)}#soloBoard.sb-paper .sb-pri{background:#1e1c18;color:#f4f1ec;border-radius:999px}#soloBoard.sb-paper .sb-line{background:#f7e9d2;border:1px solid #b89a6a;color:#7d6136;border-radius:999px}#soloBoard.sb-paper .sb-txtbtn{color:#6b665d}#soloBoard.sb-paper .sb-like{background:#fffdf9;border:1px solid #b89a6a;color:#7d6136}#soloBoard.sb-paper .sb-like.on{background:#e7a17a;border-color:#e7a17a;color:#1e1c18}#soloBoard.sb-paper .sb-search{background:transparent;padding:12px 14px 0}#soloBoard.sb-paper .sb-search input,#soloBoard.sb-paper .sb-in,#soloBoard.sb-paper .sb-rebar textarea,#soloBoard.sb-paper select{background-color:#fffdf9!important;border:1px solid #eae6df!important;color:#1e1c18!important}#soloBoard.sb-paper .sb-in:focus,#soloBoard.sb-paper .sb-search input:focus,#soloBoard.sb-paper .sb-rebar textarea:focus,#soloBoard.sb-paper select:focus{border-color:#b89a6a!important;box-shadow:0 0 0 3px rgba(184,154,106,.22)!important}#soloBoard.sb-paper .sb-tabs{background:transparent;padding:14px 18px 0;border-bottom:1px solid #eae6df}#soloBoard.sb-paper .sb-tabs button{font-family:\'Noto Serif KR\',Georgia,serif;font-weight:600;color:#8a857c;border-bottom-width:2px}#soloBoard.sb-paper .sb-tabs button[aria-selected=\"true\"]{color:#1e1c18;border-bottom-color:#1e1c18}#soloBoard.sb-paper .sb-chips{background:transparent;border-bottom:0}#soloBoard.sb-paper .sb-chip{background:#fffdf9;border:1px solid #eae6df;color:#6b665d}#soloBoard.sb-paper .sb-chip[aria-pressed=\"true\"]{background:#1e1c18;border-color:#1e1c18;color:#f4f1ec}#soloBoard.sb-paper .sb-card,#soloBoard.sb-paper .sb-post,#soloBoard.sb-paper .sb-res,#soloBoard.sb-paper .sb-help{background:#fffdf9;border:1px solid #eae6df;border-radius:22px;box-shadow:0 1px 2px rgba(30,28,24,.04),0 10px 28px -18px rgba(30,28,24,.18)}#soloBoard.sb-paper .sb-card{margin:10px 14px 0;padding:16px 18px}#soloBoard.sb-paper .sb-card:focus-visible{box-shadow:0 0 0 2px #b89a6a}#soloBoard.sb-paper .sb-post{margin:12px 14px 0;padding:20px 18px}#soloBoard.sb-paper .sb-res{margin:12px 14px 0}#soloBoard.sb-paper .sb-help{margin:12px 14px 0}#soloBoard.sb-paper .sb-ph.full{margin-left:-18px;margin-right:-18px}#soloBoard.sb-paper .sb-txt h3,#soloBoard.sb-paper .sb-post h2{font-family:\'Noto Serif KR\',Georgia,serif;font-weight:600;color:#1e1c18}#soloBoard.sb-paper .sb-txt p,#soloBoard.sb-paper .sb-rp{color:#6b665d}#soloBoard.sb-paper .sb-bodytxt{color:#1e1c18}#soloBoard.sb-paper .sb-q{color:#b5603a}#soloBoard.sb-paper .sb-meta{color:#8a857c}#soloBoard.sb-paper .sb-meta b{color:#1e1c18}#soloBoard.sb-paper .sb-av{background:#f7e9d2;color:#7d6136;border:1px solid #eadcc2}#soloBoard.sb-paper .sb-ph{background:#f4f1ec;color:#8a857c}#soloBoard.sb-paper .sb-count,#soloBoard.sb-paper .sb-empty,#soloBoard.sb-paper .sb-hint,#soloBoard.sb-paper .sb-rulef{color:#8a857c}#soloBoard.sb-paper .sb-hint.warn{color:#b5603a}#soloBoard.sb-paper .sb-cat,#soloBoard.sb-paper .sb-tag{background:#f4f1ec;color:#6b665d;border-radius:999px;padding:2px 8px}#soloBoard.sb-paper .sb-cat.c-qna{background:#f7e9d2;color:#7d6136}#soloBoard.sb-paper .sb-cat.c-log{background:#e8eee3;color:#4f6a45}#soloBoard.sb-paper .sb-cat.c-info{background:#efe9f3;color:#6b5480}#soloBoard.sb-paper .sb-cat.c-ask,#soloBoard.sb-paper .sb-cat.c-free{background:#f8e3d6;color:#a4552f}#soloBoard.sb-paper .sb-tag.lock{background:#f7e9d2;color:#7d6136}#soloBoard.sb-paper .sb-cnt{color:#8a857c}#soloBoard.sb-paper .sb-cnt.on{color:#b5603a}#soloBoard.sb-paper .sb-acts{border-top-color:#eae6df}#soloBoard.sb-paper .sb-re{border-top-color:#eae6df}#soloBoard.sb-paper .sb-helph{color:#7d6136;font-family:\'Noto Serif KR\',Georgia,serif;font-weight:600}#soloBoard.sb-paper .sb-helpi{background:#f4f1ec;border-radius:16px}#soloBoard.sb-paper .sb-rebar{background:#fffdf9;border-top:1px solid #eae6df}#soloBoard.sb-paper .sb-lab,#soloBoard.sb-paper .sb-ruleh{color:#1e1c18}#soloBoard.sb-paper .sb-check{color:#1e1c18}#soloBoard.sb-paper .sb-check input{accent-color:#1e1c18}#soloBoard.sb-paper .sb-rule,#soloBoard.sb-paper .sb-who{background:#fffdf9;border:1px solid #eae6df;border-radius:16px;color:#6b665d}#soloBoard.sb-paper .sb-add{background:#fffdf9;border-color:#b89a6a;color:#7d6136;border-radius:20px}#soloBoard.sb-paper .sb-pv{border-radius:20px}#soloBoard.sb-paper .sb-pv button{border-radius:0 20px 0 16px;background:rgba(30,28,24,.72)}#soloBoard.sb-paper .sb-sheet{background:rgba(30,28,24,.45)}#soloBoard.sb-paper .sb-sheetin{background:#f4f1ec;border-radius:24px 24px 0 0;border-top:1px solid #eae6df}#soloBoard.sb-paper .sb-sheetin>b{font-family:\'Noto Serif KR\',Georgia,serif;font-weight:600;font-size:17px}#soloBoard.sb-paper .sb-viewer{background:#1e1c18}#soloBoard.sb-paper .sb-vx,#soloBoard.sb-paper .sb-vnav{background:rgba(244,241,236,.14);color:#f4f1ec}#soloBoard.sb-paper .sb-toast{background:rgba(30,28,24,.94);color:#f4f1ec}';
+    document.head.appendChild(s);
+  }
+  // 콕냥: 2D 의 <symbol id="kok"> 를 다시 쓴다(3D 처럼 없으면 🐾)
+  function kok(cls) { return document.getElementById('kok') ? '<svg class="sb-kok' + (cls ? ' ' + cls : '') + '" viewBox="0 0 120 112" aria-hidden="true" focusable="false"><use href="#kok"/></svg>' : '<span class="sb-kok' + (cls ? ' ' + cls : '') + '" aria-hidden="true">🐾</span>'; }
   /* ---------- 열기 · 닫기 ---------- */
   function css() {
     if (document.getElementById('soloBoardStyle')) return;
@@ -522,7 +536,7 @@
   // opts: { db, fs:{collection,doc,setDoc,getDoc,getDocs,deleteDoc,query,where}, user:{uid,email}|null, isAdmin, toast?, onClose? }
   function open(opts) {
     if (!opts || !opts.db || !opts.fs) return false;
-    O = opts; css();
+    O = opts; css(); paperCss();
     if (!root) {
       root = document.createElement('div'); root.id = 'soloBoard'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'sbH');
       root.innerHTML = '<div class="sb-wrap"></div><div class="sb-toast" role="status" aria-live="polite"></div>';

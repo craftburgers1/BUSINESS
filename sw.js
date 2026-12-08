@@ -1,9 +1,9 @@
-// 가게콕핏 가계부 서비스 워커 (v58) — 오프라인 앱 셸 캐시.
+// 가게콕핏 가계부 서비스 워커 (v59) — 오프라인 앱 셸 캐시.
 // · 이 사이트의 화면·코드·아이콘(같은 출처 GET): 캐시에 있으면 바로 보여 주고, 뒤에서 서버에 "바뀌었나요?"를 물어 캐시를 새로 채운다(다음에 열 때 최신).
 // · 화면 라이브러리(CDN의 버전 고정 파일)도 같은 방식 — 없으면 오프라인에서 화면이 안 그려진다.
 // · Firestore·로그인·구글 API·광고 등 그 밖의 요청은 손대지 않는다(항상 네트워크, 절대 캐시 안 함).
 // 배포할 때 VERSION 을 올리면 새 워커가 셸을 다시 받고 옛 캐시는 지운다.
-const VERSION = 'v58'; // v58: soloStickers.js · 프리미엄 스티커 SVG 추가
+const VERSION = 'v59'; // v59: 전체 메뉴 달력 풀화면·서랍, 게시판 페이퍼, 떨림 수정 (v58: soloStickers.js · 프리미엄 스티커 SVG 추가)
 const SHELL = 'gagecockpit-shell-' + VERSION, LIB = 'gagecockpit-lib-' + VERSION;
 const PRECACHE = ['./', 'index.html', '2d.html', '3d.html', 'privacy.html', 'account-delete.html', 'manifest.json',
   'soloAuth.js', 'soloBoard.js', 'soloBook.js', 'soloHolidays.js', 'soloI18n.js', 'soloI18n.en.js', 'soloI18n.ja.js',
