@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#f8fafc">
-    <link rel="apple-touch-icon" href="icons/icon-maskable-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
     <!-- v18: 📲 홈 화면에 앱 추가(PWA) -->
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-title" content="가게콕핏">
@@ -31,7 +31,7 @@
     <!-- v18: 꾸미기 폰트(손글씨체 Gaegu · 둥근체 Jua). 화면을 막지 않게 늦게 적용, 실패하면 Pretendard -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap" media="print" onload="this.media='all'">
-    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <!-- v48: 🐾 여는 화면(앱을 켜면 잠깐 보이는 대문). 화면이 준비되면 스르르 사라진다 -->
     <style>
         #v48Splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#fff 0%,#F2F6FF 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s ease,visibility .45s;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
@@ -366,7 +366,7 @@
     </symbol>
   </defs>
 </svg>
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v59.4</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v59.5</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -1355,7 +1355,8 @@
             <p class="text-[10px] text-slate-300">© 가게콕핏. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v59.4 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v59.5 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v59.5 — 앱 아이콘을 콕냥으로 교체</p>
                 <p class="mt-1 leading-relaxed break-keep">v59.4 — 앱 이름 가게콕핏 옆에 부제 「스마트 가계부」 표기</p>
                 <p class="mt-1 leading-relaxed break-keep">v59.3 — 꾸미기 창 글꼴 버튼의 「기본」 표시를 이름 아래 줄로, 소개 페이지 테마 견본 5개 한 줄 정렬·식당 영수증 문구 다듬기</p>
                 <p class="mt-1 leading-relaxed break-keep">v59.2 — 처음 열면 페이퍼 테마에 둥근 귀여운체가 기본(이미 고른 글꼴은 그대로), 소개 페이지에 꾸미기 섹션·식당 영수증 상세 기록 안내</p>
@@ -5540,7 +5541,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v59.4'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v59.5'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
