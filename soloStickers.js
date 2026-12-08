@@ -208,9 +208,12 @@
     '.stk-grid img{width:78%;height:78%}.stk-grid button[aria-pressed="true"]{background:var(--butter,#f7e9d2);box-shadow:inset 0 0 0 2px var(--brass,#b89a6a)}',
     '.stk-grid button.locked img{opacity:.42}.stk-grid button.locked::after{content:"🔒";position:absolute;right:2px;bottom:0;font-size:11px}',
     '.stk-lockbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 18px 0;padding:10px 12px;border-radius:16px;background:var(--card,#fffdf9);border:1px solid var(--cream,#eae6df);font-size:12.5px;font-weight:600}',
-    // 항목 줄·상세 창의 작은 스티커 자리(없으면 거의 안 보이는 점선 동그라미)
+    // 항목 줄·상세 창의 작은 스티커 자리
     '.stk-tag{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;min-width:30px;border-radius:50%;border:0;background:none;padding:0;cursor:pointer;vertical-align:middle;-webkit-tap-highlight-color:transparent}',
-    '.stk-tag img{width:24px;height:24px}.stk-tag.empty::before{content:"";width:18px;height:18px;border-radius:50%;border:1.5px dashed #cfc8bb;box-sizing:border-box}.stk-tag.empty:hover::before,.stk-tag.empty:focus-visible::before{border-color:var(--brass,#b89a6a)}',
+    '.stk-tag img{width:24px;height:24px}' +
+    // 빈 자리: 아주 옅은 1px 원 + 황동 ＋. 평소 0.35, 마우스 기기는 그 줄에 올리거나 키보드 포커스면 1, 터치 기기는 0.45 고정
+    '.stk-tag.empty::before{content:"＋";width:18px;height:18px;border-radius:50%;border:1px solid #ddd6ca;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:var(--brass,#b89a6a);opacity:.35;transition:opacity .15s}' +
+    '.stk-tag.empty:focus-visible::before{opacity:1}@media (hover:hover){tr:hover .stk-tag.empty::before,#dayDetailList div.justify-between:hover .stk-tag.empty::before{opacity:1}}@media (hover:none){.stk-tag.empty::before{opacity:.45}}',
     '.stk-tag.has{font-size:18px;line-height:1}',
     'table.v39t td.v39i .stk-tag{margin-right:4px;width:26px;height:26px;min-width:26px}table.v39t td.v39i .stk-tag img{width:22px;height:22px}',
     '.day-sticker .stk-img{width:16px;height:16px;display:block}',
