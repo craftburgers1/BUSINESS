@@ -191,7 +191,7 @@
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
 <script>soloTheme.sprite()</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v61.3</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v61.3.1</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -1137,7 +1137,8 @@
             <p class="text-[10px] text-slate-300">© 가게콕핏. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v61.3 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v61.3.1 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v61.3.1 — 3D 벽걸이 달력을 손가락으로 눌렀을 때 날짜 창이 따라 열리지 않도록 한 번 더 단단히 막았어요</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.3 — 3D에서 달력을 누르면 오늘 날짜 창이 함께 열리던 문제를 고쳤어요. 뒤로가기는 날짜 창 → 달력 → 3D 가게 순서로 닫혀요</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.2 — 고정비·변동비 「지출 항목」을 누르면 맨 아래 「＋ 항목 추가하기」「－ 항목 빼기」가 보여요. 그 자리에서 항목을 넣고 뺄 수 있어요(항목 관리와 같은 목록)</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.1 — 다이어리 쓴 날 달력 ✎ 를 더 크고 진하게, 스티커가 있는 날도 「…」로 잘리지 않게(날짜 숫자 아래)</p>
@@ -5225,7 +5226,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v61.3'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v61.3.1'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
