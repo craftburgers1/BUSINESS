@@ -214,6 +214,7 @@
         body[data-font="hand"] input, body[data-font="hand"] select, body[data-font="hand"] textarea, body[data-font="hand"] button,
         body[data-font="cute"] input, body[data-font="cute"] select, body[data-font="cute"] textarea, body[data-font="cute"] button { font-family: inherit; }
         body[data-font="hand"] .font-medium, body[data-font="hand"] .font-semibold { font-weight: 700; } /* 손글씨체는 굵게 써야 숫자가 잘 읽힘 */
+        body[data-font="cute"] .font-semibold, body[data-font="cute"] .font-bold, body[data-font="cute"] .font-extrabold, body[data-font="cute"] .font-black, body[data-font="cute"] b, body[data-font="cute"] strong, body[data-font="cute"] h1, body[data-font="cute"] h2, body[data-font="cute"] h3, body[data-font="cute"] th { font-weight: 400; } /* v59.2: Jua는 한 굵기(이미 굵은 글꼴)뿐 — 가짜 굵게가 글자를 번지고 넓혀 390px에서 숫자·버튼·탭이 넘치지 않게 */
     </style>
     <!-- V57_PAPER_BEGIN: 🎨 페이퍼 테마(에스프레소·황동·살구) — 소개 페이지(index.html C안)와 같은 톤. 새 기본 테마. 화면 글자·구조는 그대로, 겉모습만 덧입힌다.
          제목·큰 숫자·앱 이름에만 Noto Serif KR(화면을 막지 않게 늦게 적용), 본문은 Pretendard 그대로. 다른 테마(화이트·피치·민트·버터)를 고르면 이 규칙은 하나도 걸리지 않는다 -->
@@ -225,7 +226,8 @@
         #v48Splash{background:var(--paper)!important}
         #v48Splash img{display:none!important}
         #v48Splash .v57kok{width:96px;height:90px;color:var(--ink);animation:v48Pop .6s cubic-bezier(.2,.9,.3,1.2) both}
-        #v48Splash b{font-family:var(--serif)!important;font-weight:400!important;color:var(--espresso)!important;letter-spacing:-.02em!important}
+        #v48Splash b{font-family:'Jua',var(--serif)!important;font-weight:400!important;color:var(--espresso)!important;letter-spacing:-.02em!important}
+        body[data-font="gothic"] #v48Splash b{font-family:var(--serif)!important}body[data-font="hand"] #v48Splash b{font-family:'Gaegu',var(--serif)!important;font-weight:700!important} /* v59.2: 기본 글꼴(둥근 귀여운체)이면 Jua */
         #v48Splash span{color:var(--muted-ink)!important}
         #v48Splash small{color:var(--muted)!important}
         .v57kok{display:block;color:var(--ink);overflow:visible}
@@ -244,6 +246,7 @@
         '§ header #v48Brand img{display:none}§ header #v48Brand .v57kok{display:block!important;width:34px;height:32px;flex:none;color:var(--brass)}',
         '§ header #v48Brand b{color:var(--on-dark)!important}',
         '§[data-font="gothic"] header #v48Brand b{font-family:var(--serif)!important;font-weight:400!important;letter-spacing:-.02em!important;font-size:20px!important}',
+        '§[data-font="cute"] header #v48Brand b{font-weight:400!important;letter-spacing:-.02em!important;font-size:20px!important}', // v59.2: Jua는 한 굵기뿐 — 가짜 굵게를 빼야 넓어지지 않는다
         '§ header #v48Gear{color:var(--closing)!important}§ header #v48Gear:active{background:var(--well)!important}',
         '§ header #displayStoreName,§ header .text-slate-900,§ header .text-slate-800{color:var(--on-dark)!important}',
         '§ header #displayIndustry,§ header .text-slate-500,§ header .text-slate-400,§ header i{color:var(--closing)!important}',
@@ -268,6 +271,7 @@
         '§ #v44Dash .v44l{color:var(--closing)!important}§ #v44Dash .v44p{background:var(--well)!important;color:var(--brass)!important;border:1px solid var(--rule-dark)}',
         '§ #v44Dash .v44n,§ #v44Dash .v44m{color:var(--on-dark)!important}',
         '§[data-font="gothic"] #v44Dash .v44n,§[data-font="gothic"] #v44Dash .v44m{font-family:var(--serif)!important;font-weight:600!important;letter-spacing:-.03em!important}',
+        '§[data-font="cute"] #v44Dash .v44n,§[data-font="cute"] #v44Dash .v44m{font-weight:400!important;letter-spacing:-.03em!important}',
         '§ #v44Dash .v44chip{background:var(--well)!important;color:var(--closing)!important;border:1px solid var(--rule-dark)}§ #v44Dash .v44chip b{color:var(--on-dark)!important}',
         '§ #v44Dash .v44s{color:var(--closing)!important}§ #v44Dash .v44s b{color:var(--on-dark)!important}',
         '§ #v44Dash .v44up{color:#b5cca9!important}§ #v44Dash .v44dn{color:var(--apricot)!important}',
@@ -278,7 +282,7 @@
         // 위쪽 막대·전체 메뉴
         '§ #v30Bar{background:rgba(244,241,236,.94)!important}',
         '§ #v30Bar button{background:var(--espresso)!important;color:var(--on-dark)!important;border-radius:999px!important}',
-        '§ #v30BarTitle{color:var(--ink)!important}§[data-font="gothic"] #v30BarTitle{font-family:var(--serif)!important;font-weight:600!important}',
+        '§ #v30BarTitle{color:var(--ink)!important}§[data-font="gothic"] #v30BarTitle{font-family:var(--serif)!important;font-weight:600!important}§[data-font="cute"] #v30BarTitle{font-weight:400!important}',
         '§ #v30Grid{background:var(--card)!important;border:1px solid var(--cream);border-radius:24px!important}',
         '§ #v30Grid .sk-ic{background:var(--butter)!important;color:var(--brass-ink)!important}',
         '§ #v30Grid button+button{border-top:1px solid #f1ede6!important}',
@@ -305,6 +309,7 @@
         '§ [id$="Modal"].fixed,§ #v44Sheet .v44bd,§ #v52Stk .bg{background-color:rgba(30,28,24,.5)!important}',
         '§ [id$="Modal"]>div,§.sk [id$="Modal"]>div{background:var(--card)!important;border:1px solid var(--cream)!important;border-radius:24px!important;box-shadow:0 24px 60px -20px rgba(30,28,24,.45)!important}',
         '§[data-font="gothic"] [id$="Modal"] h2,§[data-font="gothic"] [id$="Modal"] h3,§[data-font="gothic"] #v44Sheet h3,§[data-font="gothic"] #v52Stk h3{font-family:var(--serif)!important;font-weight:600!important;letter-spacing:-.02em}',
+        '§[data-font="cute"] [id$="Modal"] h2,§[data-font="cute"] [id$="Modal"] h3,§[data-font="cute"] #v44Sheet h3,§[data-font="cute"] #v52Stk h3{font-weight:400!important;letter-spacing:-.02em}',
         '§.sk [id$="Modal"] button.bg-white,§.sk [id$="Modal"] button.bg-slate-50,§.sk [id$="Modal"] button.bg-slate-100,§.sk [id$="Modal"] button.bg-amber-50,§.sk [id$="Modal"] button.bg-blue-50{background-color:var(--cream)!important;color:var(--ink)!important;border-radius:999px!important}',
         '§.sk [id$="Modal"] div.border,§.sk [id$="Modal"] label.border,§.sk [id$="Modal"] p.border{background-color:#f8f5f0!important}',
         '§ #v44Sheet .v44sh{background:var(--paper)!important}§ #v44Sheet .v44o,§ #v44Sheet .v48row{background:var(--card)!important;border:1px solid var(--cream)!important;color:var(--ink)!important}',
@@ -352,7 +357,7 @@
     </symbol>
   </defs>
 </svg>
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><span>오늘의 돈, 한눈에</span><small>v59.1</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><span>오늘의 돈, 한눈에</span><small>v59.2</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -1016,7 +1021,7 @@
                     <div class="grid grid-cols-3 gap-2">
                         <button type="button" data-font-pick="gothic" onclick="setDecoFont('gothic')" class="px-1.5 py-2 rounded-xl border border-slate-200 bg-white text-center min-w-0 transition"><span class="block text-[10px] font-bold text-slate-500 break-keep">기본 고딕</span><span class="block text-sm text-slate-900 truncate" style="font-family:'Pretendard', sans-serif">가나다 123</span></button>
                         <button type="button" data-font-pick="hand" onclick="setDecoFont('hand')" class="px-1.5 py-2 rounded-xl border border-slate-200 bg-white text-center min-w-0 transition"><span class="block text-[10px] font-bold text-slate-500 break-keep">손글씨체</span><span class="block text-sm text-slate-900 truncate" style="font-family:'Gaegu', 'Pretendard', sans-serif">가나다 123</span></button>
-                        <button type="button" data-font-pick="cute" onclick="setDecoFont('cute')" class="px-1.5 py-2 rounded-xl border border-slate-200 bg-white text-center min-w-0 transition"><span class="block text-[10px] font-bold text-slate-500 break-keep">둥근 귀여운체</span><span class="block text-sm text-slate-900 truncate" style="font-family:'Jua', 'Pretendard', sans-serif">가나다 123</span></button>
+                        <button type="button" data-font-pick="cute" onclick="setDecoFont('cute')" class="px-1.5 py-2 rounded-xl border border-slate-200 bg-white text-center min-w-0 transition"><span class="block text-[10px] font-bold text-slate-500 break-keep">둥근 귀여운체 <span class="text-[9px] font-semibold text-slate-400">기본</span></span><span class="block text-sm text-slate-900 truncate" style="font-family:'Jua', 'Pretendard', sans-serif">가나다 123</span></button>
                     </div>
                 </div>
             </div>
@@ -1340,7 +1345,8 @@
             <p class="text-[10px] text-slate-300">© 가게콕핏. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v59.1 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v59.2 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v59.2 — 처음 열면 페이퍼 테마에 둥근 귀여운체가 기본(이미 고른 글꼴은 그대로), 소개 페이지에 꾸미기 섹션·식당 영수증 상세 기록 안내</p>
                 <p class="mt-1 leading-relaxed break-keep">v59.1 — 달력은 그 달의 주 수(4·5·6주)만큼 화면 안에 꽉 차게, 기능 서랍은 위에서 내려와 버튼이 한 번에 다 보이게, 서랍 버튼도 페이퍼 색</p>
                 <p class="mt-1 leading-relaxed break-keep">v59 — 「전체 메뉴」를 누르면 달력이 화면 가득(아래로 끌어내리거나 ▾ 다른 기능을 누르면 기능 서랍), 게시판도 페이퍼 디자인, 첫 화면 맨 아래에서 더 밀 때 화면이 떨리던 문제 수정(늘어나는 효과 끔)</p>
                 <p class="mt-1 leading-relaxed break-keep">v58 — 프리미엄 스티커(직접 그린 SVG · 무료 4종 + 선택 구매 팩 3개), 내역 항목마다 스티커, 스티커 샵 · Google Play 결제(안드로이드 앱) · 구매 복원. 기본 가계부·AI 자동 기입은 계속 무료</p>
@@ -3672,7 +3678,7 @@
         };
 
         /* ===================== v18: 🎨 꾸미기 · 🏷️ 날짜 스티커 · 📲 홈 화면 추가 ===================== */
-        // 기본값(심플 화이트 + 기본 고딕)일 때는 CSS 규칙이 하나도 걸리지 않아 v17 화면 그대로.
+        // 심플 화이트 + 기본 고딕을 고르면 CSS 규칙이 하나도 걸리지 않아 v17 화면 그대로. 아직 고른 적 없으면 페이퍼(v57) + 둥근 귀여운체(v59.2).
         // 테마·폰트는 기기 설정(localStorage)만, Firebase 쓰기 0. 스티커는 로컬 우선 + 로그인 시 best-effort 동기화.
         const V18_THEMES = ['white', 'peach', 'mint', 'butter', 'paper']; // v57: 'paper'(페이퍼 · 에스프레소·살구) 추가 = 새 기본값
         const V18_FONTS = ['gothic', 'hand', 'cute'];
@@ -3693,7 +3699,7 @@
         function v18ApplyDeco() {
             const t = v18Get(V18_THEME_KEY), f = v18Get(V18_FONT_KEY);
             document.body.dataset.theme = V18_THEMES.includes(t) ? t : 'paper'; // v57: 아직 테마를 고른 적 없으면 페이퍼(고른 테마는 그대로)
-            document.body.dataset.font = V18_FONTS.includes(f) ? f : 'gothic';
+            document.body.dataset.font = V18_FONTS.includes(f) ? f : 'cute'; // v59.2: 아직 글꼴을 고른 적 없으면 둥근 귀여운체(고른 글꼴은 그대로)
             document.querySelectorAll('#decoModal [data-theme-pick]').forEach(b => {
                 const on = b.dataset.themePick === document.body.dataset.theme;
                 b.classList.toggle('ring-2', on); b.classList.toggle('ring-blue-500', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -3704,8 +3710,8 @@
             });
         }
         function setDecoTheme(t) { v18Set(V18_THEME_KEY, V18_THEMES.includes(t) ? t : 'white'); v18ApplyDeco(); }
-        function setDecoFont(f) { v18Set(V18_FONT_KEY, V18_FONTS.includes(f) ? f : 'gothic'); v18ApplyDeco(); }
-        function resetDeco() { v18Set(V18_THEME_KEY, 'paper'); /* v57: 기본 = 페이퍼 */ v18Set(V18_FONT_KEY, 'gothic'); v18ApplyDeco(); }
+        function setDecoFont(f) { v18Set(V18_FONT_KEY, V18_FONTS.includes(f) ? f : 'cute'); v18ApplyDeco(); }
+        function resetDeco() { v18Set(V18_THEME_KEY, 'paper'); /* v57: 기본 = 페이퍼 */ v18Set(V18_FONT_KEY, 'cute'); /* v59.2: 기본 = 둥근 귀여운체 */ v18ApplyDeco(); }
         function openDecoModal() { v18ApplyDeco(); document.getElementById('decoModal').classList.remove('hidden'); }
         function closeDecoModal() { document.getElementById('decoModal').classList.add('hidden'); }
         v18ApplyDeco();
@@ -5518,7 +5524,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v59.1'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v59.2'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +

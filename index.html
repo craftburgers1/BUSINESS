@@ -30,6 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Noto+Serif+KR:wght@300;400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap" media="print" onload="this.media='all'"><!-- 꾸미기 글꼴 견본용: 화면을 막지 않게 늦게 적용 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root {
@@ -228,6 +229,21 @@
   .ecard b { display:block; margin-top:16px; font-size:17px; font-weight:500; }
   .ecard p { margin-top:8px; font-size:15px; color:var(--muted); line-height:1.7; }
 
+  /* 꾸미기 */
+  .deco-grid { margin-top:56px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .sw-row { margin-top:18px; display:flex; flex-wrap:wrap; gap:10px 14px; }
+  .sw { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px; color:var(--muted); text-align:center; }
+  .sw i { width:40px; height:40px; border-radius:12px; display:block; }
+  .sw em, .ft em { font-style:normal; color:var(--brass); }
+  .ft-list { margin-top:16px; display:grid; gap:8px; }
+  .ft { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:8px; border-bottom:1px solid var(--rule); font-size:13px; color:var(--muted); }
+  .ft span:last-child { font-size:22px; color:var(--ink); white-space:nowrap; }
+  .stk-row { margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; }
+  .stk-row img { width:44px; height:44px; }
+  .ecard .stk-note { margin-top:12px; font-size:13px; }
+  .rnote { margin-top:28px; max-width:720px; padding:22px 26px; border:1px solid var(--rule-light); border-radius:var(--r); background:var(--butter); font-size:15px; line-height:1.75; color:var(--ink); }
+  .rnote b { display:block; font-weight:500; margin-bottom:4px; }
+
   /* 3D */
   .ws-grid { margin-top:56px; display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:760px; }
   .ws-grid .shot { max-width:none; }
@@ -328,6 +344,8 @@
     .step + .step { border-left:none; border-top:1px solid var(--rule); }
     .rcard { padding:26px 22px; min-height:0; }
     .items-compare { grid-template-columns:1fr; gap:16px; }
+    .deco-grid { grid-template-columns:1fr; gap:16px; }
+    .rnote { padding:20px; }
     .icard { padding:24px 22px; }
     .ilines div { font-size:15px; }
     .isearch { padding:20px 16px; }
@@ -574,6 +592,7 @@
         <div class="ires-foot" aria-hidden="true"><b>3건 · 합계 146,300원</b><span class="sample">샘플</span></div>
       </div>
       <p class="icap reveal">‘이번엔 대두유 얼마에 샀더라’ 싶으면, 품목 이름으로 치면 돼요. 언제·어디서·얼마에 샀는지 바로 나와요.</p>
+      <p class="rnote reveal"><b>식당 영수증도 그대로 맡기세요.</b>식당에서 받은 영수증도 사진만 피클에 보내면 돼요. 삼겹살 3인분, 소주 2병처럼 메뉴와 수량까지 나눠서 장부에 적고, 영수증 원본 사진은 내 구글 드라이브에 보관해 두어 ‘영수증함’에서 다시 볼 수 있어요.</p>
     </div>
   </section>
 
@@ -681,6 +700,52 @@
       <figure class="reveal">
         <div class="shot card"><img src="landing/shot-pocket.webp" width="780" height="870" loading="lazy" alt="용돈기입장 모드 화면: 들어온 돈, 남은 돈, 나간 돈"></div>
       </figure>
+    </div>
+  </section>
+
+  <!-- 꾸미기 -->
+  <section class="sec" id="deco">
+    <div class="container">
+      <div class="reveal">
+        <p class="eyebrow">꾸미기</p>
+        <h2 class="h"><span>장부도 내 취향대로.</span><span class="brass">페이퍼에 둥근 귀여운체가 기본.</span></h2>
+        <p class="desc">처음 열면 페이퍼 테마에 둥근 귀여운체로 열려요. 기분 따라 테마와 글씨체를 바꾸고, 달력과 장부 내역에 스티커를 붙여 둘 수 있어요.</p>
+      </div>
+      <div class="deco-grid">
+        <div class="ecard card reveal">
+          <b>테마 5종</b>
+          <p>누르면 앱 전체 색이 바로 바뀌어요.</p>
+          <div class="sw-row" role="list">
+            <span class="sw" role="listitem"><i style="background:linear-gradient(135deg,#f4f1ec 0 50%,#1e1c18 50% 100%);border:1px solid #b89a6a"></i>페이퍼<em>기본</em></span>
+            <span class="sw" role="listitem"><i style="background:#f1f5f9;border:1px solid #cbd5e1"></i>심플 화이트</span>
+            <span class="sw" role="listitem"><i style="background:#fdf2f5;border:1px solid #f2c4d2"></i>피치 블라썸</span>
+            <span class="sw" role="listitem"><i style="background:#ecf8f3;border:1px solid #b9e3d1"></i>민트 라떼</span>
+            <span class="sw" role="listitem"><i style="background:#fdf8e7;border:1px solid #eedc96"></i>버터 크림</span>
+          </div>
+        </div>
+        <div class="ecard card reveal">
+          <b>글꼴 3종</b>
+          <p>숫자까지 같은 글씨체로 바뀌어요.</p>
+          <div class="ft-list">
+            <div class="ft"><span>기본 고딕</span><span style="font-family:'Pretendard',sans-serif">가나다 123</span></div>
+            <div class="ft"><span>손글씨체</span><span style="font-family:'Gaegu','Pretendard',sans-serif">가나다 123</span></div>
+            <div class="ft"><span>둥근 귀여운체 <em>기본</em></span><span style="font-family:'Jua','Pretendard',sans-serif">가나다 123</span></div>
+          </div>
+        </div>
+        <div class="ecard card reveal">
+          <b>스티커</b>
+          <p>달력 날짜와 장부 내역 한 줄마다 붙일 수 있어요.</p>
+          <div class="stk-row">
+            <img src="stickers/premium/free-heart.svg" width="44" height="44" loading="lazy" alt="하트 스티커">
+            <img src="stickers/premium/free-coffee.svg" width="44" height="44" loading="lazy" alt="커피 스티커">
+            <img src="stickers/premium/free-sprout.svg" width="44" height="44" loading="lazy" alt="새싹 스티커">
+            <img src="stickers/premium/free-checkribbon.svg" width="44" height="44" loading="lazy" alt="체크 리본 스티커">
+            <img src="stickers/premium/koknyang-star.svg" width="44" height="44" loading="lazy" alt="콕냥 파일럿 팩의 별 스티커">
+          </div>
+          <p class="stk-note">콕냥 별은 프리미엄 ‘콕냥 파일럿’ 팩 스티커예요.</p>
+        </div>
+      </div>
+      <p class="free reveal"><i aria-hidden="true"></i>테마·글꼴·기본 스티커(무료 팩 포함)는 무료예요. 콕냥 파일럿·파스텔 카페·골드 스탬프 같은 프리미엄 스티커 팩만 선택 구매예요.</p>
     </div>
   </section>
 
