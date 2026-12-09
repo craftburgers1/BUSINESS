@@ -53,7 +53,7 @@
     uiUp();
   }
   var S = { view: 'list', tab: 'all', chip: 'hot', q: '', searching: false, cur: null, posts: null, comments: {}, likes: {}, reports: [], err: '', busy: false,
-    draft: null, reDraft: '', photoCache: {}, sheet: null, viewer: null, store: '', storeBusy: false, rules: '' };
+    draft: null, reDraft: '', photoCache: {}, sheet: null, viewer: null, store: '' };
 
   /* ---------- 작은 도구 ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -199,33 +199,6 @@
   var PHOTO_ERR = { closed: '게시판 사진 저장소가 아직 열리지 않았어요(관리자 설정 1회 필요).', net: '인터넷 연결이 불안정해서 사진을 올리지 못했어요.', big: '사진 용량이 커서 저장하지 못했어요.', auth: '로그인이 풀려서 사진을 올리지 못했어요.', etc: '사진을 올리지 못했어요.' };
   var SHRINK_ERR = { type: '사진 파일만 올릴 수 있어요', load: '이 사진 형식은 열 수 없어요 (JPG·PNG로 바꿔서 올려 주세요)', big: '사진이 너무 커서 줄일 수 없어요' };
 
-  /* ---------- 관리자: 게시판 사진 저장소 상태 ---------- */
-  // 읽기 → (열려 있으면) 아주 작은 시험 사진 1장을 썼다가 바로 지워서 쓰기까지 확인한다. 관리자 계정에서만 부른다.
-  function checkStore() {
-    if (S.storeBusy || !O.isAdmin || !me()) return; S.storeBusy = true; S.store = ''; render();
-    var probe = O.fs.doc(O.db, PCOL, 'probe_' + me() + '_0');
-    O.fs.getDoc(probe).then(function (d) { // 지난번 시험 사진이 남아 있으면 먼저 지운다(규칙이 수정을 막고 있어 덮어쓸 수 없다)
-      return (d && d.exists && d.exists() ? O.fs.deleteDoc(probe) : Promise.resolve()).catch(function () {});
-    }).then(function () {
-      return O.fs.setDoc(probe, { uid: me(), postId: 'probe', idx: 0, data: 'data:image/jpeg;base64,', createdAt: Date.now() }).then(function () { S.store = 'open'; return O.fs.deleteDoc(probe).catch(function () {}); }, function (e) { S.store = photoErrKind(e) === 'closed' ? 'readonly' : 'error'; });
-    }, function (e) { S.store = photoErrKind(e) === 'closed' ? 'closed' : 'error'; })
-      .then(function () { S.storeBusy = false; render(); });
-  }
-  function copyRules() {
-    var done = function (t) { S.rules = t; var ok = function () { toast('규칙 블록을 복사했어요. Firebase 콘솔 규칙에 붙여넣고 [게시]를 눌러 주세요'); render(); }, no = function () { toast('복사가 안 됐어요. 아래 글상자를 길게 눌러 복사해 주세요', true); render(); };
-      try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, no); else no(); } catch (e) { no(); } };
-    if (S.rules) { done(S.rules); return; }
-    fetch('docs/firestore_rules_board_photos.txt', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); }).then(done).catch(function () { toast('규칙 파일을 불러오지 못했어요 (docs/firestore_rules_board_photos.txt)', true); });
-  }
-  function adminCard() {
-    var st = S.storeBusy ? '확인하는 중…' : S.store === 'open' ? '✅ 열림 (사진 올리기 가능)' : S.store === 'closed' ? '⛔ 닫힘 (규칙 게시 필요)' : S.store === 'readonly' ? '⛔ 읽기만 열림 · 쓰기 닫힘 (규칙 다시 게시 필요)' : S.store === 'error' ? '⚠️ 확인하지 못했어요 (연결을 확인해 주세요)' : '아직 확인하지 않았어요';
-    return '<section class="sb-card flat sb-adm"><b>🛠 게시판 사진 저장소 상태</b><p class="sb-admst" role="status">' + st + '</p>' +
-      '<div class="sb-rowbtn"><button type="button" class="sb-line" data-act="stchk"' + (S.storeBusy ? ' disabled' : '') + '>연결 확인</button><button type="button" class="sb-line" data-act="stcopy">규칙 블록 복사</button></div>' +
-      '<p class="sb-hint">Firebase 콘솔 → alluser-77808 → Firestore Database → 규칙에 붙여넣고 [게시]. 한 번만 하면 끝나요.</p>' +
-      (S.rules ? '<textarea class="sb-in sb-rules" readonly data-i18n-skip aria-label="Firestore 규칙 블록">' + esc(S.rules) + '</textarea>' : '') +
-      '<a class="sb-txtbtn" href="ai-agent.txt" target="_blank" rel="noopener noreferrer">🤖 AI 지침 보기</a></section>';
-  }
-
   /* ---------- 쓰기 · 지우기 ---------- */
   function rec(id, content, priv, author) { var now = Number(id); return { id: id, uid: me(), author: (author || ensureNick().nick).slice(0, 30), content: String(content).slice(0, 1000), isPrivate: !!priv, createdAt: now, dateStr: kstDate(now) }; }
   function put(r) { return O.fs.setDoc(O.fs.doc(O.db, COL, r.id), r); }
@@ -304,7 +277,6 @@
     h += '<div class="sb-tabs" role="tablist">' + [['all', '전체'], ['ind', '내 업종'], ['reg', '내 지역'], ['mine', '내 글']].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     h += '<div class="sb-chips">' + [['hot', '추천'], ['new', '최신']].concat(CATS).map(function (c) { return '<button type="button" class="sb-chip' + (c[0] === 'notice' ? ' nt' : '') + '" aria-pressed="' + (S.chip === c[0]) + '" data-act="chip" data-v="' + c[0] + '">' + (c[0] === 'notice' ? '📢 ' : '') + c[1] + '</button>'; }).join('') +
       (O.isAdmin ? '<button type="button" class="sb-chip" aria-pressed="' + (S.chip === 'report') + '" data-act="chip" data-v="report">🚨 신고 ' + S.reports.length + '</button>' : '') + '</div>';
-    if (O.isAdmin) h += adminCard();
     if (S.posts === null) return h + '<p class="sb-empty">불러오는 중…</p>';
     if (S.err) return h + '<p class="sb-empty">' + esc(S.err) + '</p><button type="button" class="sb-line" data-act="reload">다시 불러오기</button>';
     if (S.chip === 'report' && O.isAdmin) {
@@ -444,8 +416,6 @@
       case 'zoomx': if (e.target.tagName === 'IMG') return; S.viewer = null; break; // 사진 자체를 눌러서는 닫히지 않는다(바깥·×·Esc)
       case 'vprev': stepPhoto(-1); return;
       case 'vnext': stepPhoto(1); return;
-      case 'stchk': checkStore(); return;
-      case 'stcopy': copyRules(); return;
       default: return;
     }
     render();
@@ -537,7 +507,7 @@
       '.sb-hint,.sb-rule{margin:6px 2px 0;font-size:13px;color:#8B95A1;line-height:1.55;word-break:keep-all}.sb-rule{margin-top:14px;padding:10px 12px;background:#fff;border-radius:12px}' +
       '.sb-photos{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.sb-pv,.sb-add{position:relative;width:96px;height:96px;border-radius:16px;overflow:hidden;flex:none}.sb-pv img{width:100%;height:100%;object-fit:cover;display:block}' +
       '.sb-pv button{position:absolute;top:0;right:0;width:36px;height:36px;border:0;border-radius:0 16px 0 16px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;padding:0}' +
-      '.sb-hint.warn{color:#B4540A;font-weight:700}.sb-adm{margin-bottom:4px}.sb-adm b{font-size:14px}.sb-admst{margin:6px 0 0;font-size:13px;font-weight:700;color:#333D4B}.sb-adm .sb-line{min-height:44px}.sb-adm .sb-line:disabled{color:#B0B8C1}.sb-adm .sb-txtbtn{display:inline-block;margin:8px 0 0;padding:8px 0;text-decoration:underline}.sb-rules{margin-top:8px;height:140px;font-size:13px;font-family:ui-monospace,Menlo,monospace;white-space:pre;resize:vertical}' +
+      '.sb-hint.warn{color:#B4540A;font-weight:700}' +
       '.sb-add{border:1.5px dashed #B0B8C1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#6B7684}.sb-add span{font-size:22px;line-height:1.1}.sb-add em{font-style:normal;font-size:13px;font-weight:700}' +
       '.sb-check{display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:13px;font-weight:700;color:#333D4B;cursor:pointer}.sb-check input{width:18px;height:18px;margin:1px 0 0;accent-color:#3182F6;flex:none}.sb-check small{font-weight:500;color:#8B95A1}' +
       '.sb-who{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;background:#fff;border-radius:12px;font-size:13px;color:#4E5968}.sb-who span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb-who b{color:#191F28}' +
