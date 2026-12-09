@@ -227,6 +227,12 @@
   .judge i { width:8px; height:8px; border-radius:50%; }
   .ok i { background:var(--sage); } .warn i { background:#d9b45c; } .bad i { background:var(--apricot); }
   .tnote { margin-top:14px; font-size:12.5px; color:var(--muted); }
+  /* v61.5 #pricing */
+  #pricing .desc b { font-weight:500; color:var(--ink); }
+  .pr-up { font-weight:500; color:var(--apricot); } .pr-down { font-weight:500; color:var(--sage); }
+  .pr-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .pr-scroll table { min-width:560px; }
+  #pricing .ilines div { flex-wrap:wrap; }
 
   /* 내보내기 */
   .export-grid { margin-top:56px; display:grid; grid-template-columns:1fr 1fr; gap:24px; }
@@ -600,6 +606,46 @@
       </div>
       <p class="icap reveal">‘이번엔 대두유 얼마에 샀더라’ 싶으면, 품목 이름으로 치면 돼요. 언제·어디서·얼마에 샀는지 바로 나와요.</p>
       <p class="rnote reveal"><b>식당 영수증도 그대로 맡기세요.</b>받은 영수증을 사진으로 피클에 보내면, 삼겹살 3인분·소주 2병처럼 메뉴와 수량까지 나눠서 장부에 적고, 영수증 원본 사진은 내 구글 드라이브에 보관해 두어 ‘영수증함’에서 다시 볼 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- v61.5: 식자재 가격 모니터링 + 메뉴 적정가격 -->
+  <section class="sec" id="pricing">
+    <div class="container">
+      <div class="reveal">
+        <p class="eyebrow">품목이 적히니까, 단가가 보여요</p>
+        <h2 class="h"><span>치즈값이 언제 올랐는지,</span><span class="brass">피클이 먼저 알려 줘요.</span></h2>
+        <p class="desc"><b>AI 식자재 가격 모니터링.</b> 지난번에 얼마에 샀는지 기억하고, 이번 매입이 얼마나 올랐는지 알려 줘요. 5% 넘게 오르면 그날 알려 줘요. 용량이 달라도 kg·L당 값으로 맞춰서 비교해요.</p>
+      </div>
+      <div class="items-compare">
+        <div class="icard rich card reveal">
+          <div class="rcard-top"><span class="icard-label">🔺 오른 품목</span><span class="sample dark">샘플</span></div>
+          <div class="ilines"><div><span>체다 치즈 2kg</span><span>38,900원 → 43,500원 <b class="pr-up">+11.8%</b></span></div></div>
+          <small>11.18 쿠팡 → 12.08 식자재 거래처</small>
+        </div>
+        <div class="icard dim card reveal">
+          <div class="rcard-top"><span class="icard-label">🔻 내린 품목</span><span class="sample">샘플</span></div>
+          <div class="ilines"><div><span>대두유 18L</span><span>78,000원 → 74,000원 <b class="pr-down">−5.1%</b></span></div></div>
+          <small>내린 것도 한 줄로 알려 줘요.</small>
+        </div>
+      </div>
+
+      <div class="reveal" style="margin-top:72px">
+        <p class="desc"><b>메뉴 적정가격 솔루션.</b> POS·배달앱 메뉴 가격과 수수료, 식자재 원가, 홀/배달 비중을 같이 보고 메뉴별 마진과 적정 판매가를 제안해요. 배달은 수수료·배달비까지 넣어서요.</p>
+      </div>
+      <div class="tcard reveal">
+        <div class="tcard-head"><b>메뉴별 마진과 제안가</b><span class="sample">샘플</span></div>
+        <div class="pr-scroll">
+          <table>
+            <thead><tr><th>메뉴</th><th class="num">지금</th><th class="num">원가율</th><th class="num">홀 마진</th><th class="num">배달 마진</th><th>제안</th></tr></thead>
+            <tbody>
+              <tr><td>콕핏 버거</td><td class="num">8,500원</td><td class="num">31%</td><td class="num">5,900원</td><td class="num">4,100원</td><td>홀 8,500원 유지 / 배달 9,500원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tnote">가격은 제안만 해요. POS·배달앱 메뉴 가격은 사장님이 직접 바꾸세요.</p>
+      </div>
+      <p class="rnote reveal"><b>계산은 피클이 해요.</b>사장님은 레시피만 한 번 알려 주면 돼요. 따로 채울 입력 폼은 없어요.</p>
     </div>
   </section>
 
