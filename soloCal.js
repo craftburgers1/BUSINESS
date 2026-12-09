@@ -4,6 +4,7 @@
  *  - create: v59 풀화면 달력 껍데기(연·월 고르기·‹›·월 합계·오늘 살구 링·주 수 4~6 맞춤·화면 높이 채움 + 위에서 끌어내리는 ▾다른 기능 서랍)
  *  - MENU: 서랍·전체 메뉴 버튼(이름·순서) · dayRowsHtml / mountDay: 날짜 상세 창
  *  - v61 day / dayAttach / diaryMarks: 날짜 창의 🤖 피클 자동입력 · ✍️ 직접 입력 · 📔 다이어리(달력 ✎)
+ *  - v62 hook / safeLink: 날짜 창 줄 옆 🧾 영수증 썸네일 · 🛒 산 내용 바로가기(link) · ⋯ 붙이기(2D)
  * 데이터는 읽기만 한다. 어떤 장부를 보여 줄지·버튼을 누르면 어디로 갈지는 페이지가 넘겨 준다(2D 와 3D 의 차이는 그것뿐). */
 (function () {
   'use strict';
@@ -193,24 +194,49 @@
   }
 
   // ---- 날짜 상세 창(2D 그대로) ----
+  // v62: 내역 줄 옆 🧾 영수증 썸네일 · 🛒 산 내용 바로가기(ledger 문서 link/linkLabel)
+  // 페이지가 hook({ receipt(id) 크게 보기, edit(id) 영수증·링크 붙이기 }) 로 연결. edit 이 없으면(3D) 붙이기 버튼도 없다.
+  const HOOK = {};
+  function hook(o) { Object.assign(HOOK, o || {}); }
+  function safeLink(u) { // http/https 만. 스킴 없이 적으면 https:// 를 붙인다(javascript:·data: 등은 빈 값)
+    u = String(u == null ? '' : u).trim(); if (!u) return '';
+    if (!/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+    if (!/^https?:\/\//i.test(u)) return '';
+    try { const x = new URL(u); if (!/^https?:$/.test(x.protocol) || !(x.hostname.indexOf('.') > 0 || x.hostname === 'localhost')) return ''; return x.href.length <= 2000 ? x.href : ''; } catch (e) { return ''; }
+  }
+  const THUMB_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+  function receiptCell(item, idj) {
+    const rs = Array.isArray(item.receipts) ? item.receipts.filter(r => r && (r.thumb || r.fileId)) : [];
+    if (!rs.length) return '';
+    const t = rs[0].thumb && THUMB_OK.test(rs[0].thumb) ? rs[0].thumb : '';
+    return `<button type="button" onclick="soloCal.openReceipt(${idj})" class="v62rc relative shrink-0 mr-2 w-11 h-11 border border-slate-200 overflow-hidden flex items-center justify-center" style="border-radius:8px;background:#fff;padding:0" title="영수증 크게 보기" aria-label="영수증 크게 보기${rs.length > 1 ? ' (' + rs.length + '장)' : ''}">` +
+      (t ? `<img src="${escapeHtml(t)}" alt="" class="w-full h-full object-cover">` : '<span class="text-lg" aria-hidden="true">🧾</span>') +
+      (rs.length > 1 ? `<span class="absolute bottom-0 right-0 px-1 rounded-tl bg-slate-900/70 text-white text-[9px] font-bold leading-tight">+${rs.length - 1}</span>` : '') + '</button>';
+  }
+  function linkPill(item) {
+    const href = safeLink(item.link); if (!href) return '';
+    const label = String(item.linkLabel || '').trim().slice(0, 30) || '산 내용 바로가기';
+    return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="v62link inline-flex items-center max-w-full mt-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-300 text-sky-700 text-[10px] font-bold no-underline"><span class="truncate">🛒 ${escapeHtml(label)}</span></a>`;
+  }
   function dayRowsHtml(dayEntries) {
     let html = '<div class="space-y-1.5">';
     dayEntries.forEach(item => {
-        const isSales = item.type === 'sales';
+        const isSales = item.type === 'sales', idj = escapeHtml(JSON.stringify(String(item.id)));
         html += `
             <div class="flex justify-between items-center p-2.5 rounded-xl ${isSales ? 'bg-emerald-50 text-emerald-900 border border-emerald-100' : 'bg-rose-50 text-rose-900 border border-rose-100'}">
-                <div class="flex-1 pr-2">
+                ${receiptCell(item, idj)}<div class="flex-1 pr-2 min-w-0">
                     <div class="flex items-center gap-1.5">
                         <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isSales ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isSales ? '수입' : '지출'}</span>
                         <span class="font-bold text-slate-800">${escapeHtml(item.category)}</span>
                     </div>
-                    ${item.memo ? `<p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(item.memo)}</p>` : ''}
+                    ${item.memo ? `<p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(item.memo)}</p>` : ''}${linkPill(item)}
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 shrink-0">
                     <span class="font-bold text-xs ${isSales ? 'text-emerald-600' : 'text-rose-600'}">
                         ${isSales ? '+' : '-'}${escapeHtml(item.amount.toLocaleString())}원
-                    </span>
-                    <button onclick="deleteEntry(${escapeHtml(JSON.stringify(String(item.id)))})" class="text-slate-400 hover:text-rose-600 p-1 transition" title="삭제">
+                    </span>${HOOK.edit ? `
+                    <button type="button" onclick="soloCal.editEntry(${idj})" class="v62edit text-slate-400 hover:text-blue-600 px-0.5 py-1 text-base font-bold leading-none" title="영수증·구매 링크 붙이기" aria-label="영수증·구매 링크 붙이기">⋯</button>` : ''}
+                    <button onclick="deleteEntry(${idj})" class="text-slate-400 hover:text-rose-600 p-1 transition" title="삭제">
                         <i class="fa-solid fa-trash-can text-sm"></i>
                     </button>
                 </div>
@@ -386,5 +412,5 @@
   function dayAttach(a) { DA = Object.assign(DA, a || {}); }
   function diaryReset() { Object.keys(MON).forEach(k => delete MON[k]); BLOCKED = false; diaryMarks(document); } // 로그인·로그아웃 뒤
 
-  window.soloCal = { MENU, gridHtml, month, monthSum, dayRowsHtml, mountDay, ensureDay, create, drawerHtml, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
+  window.soloCal = { MENU, gridHtml, month, monthSum, dayRowsHtml, hook, safeLink, openReceipt: id => HOOK.receipt && HOOK.receipt(String(id)), editEntry: id => HOOK.edit && HOOK.edit(String(id)), mountDay, ensureDay, create, drawerHtml, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
 })();

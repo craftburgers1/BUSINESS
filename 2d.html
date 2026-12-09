@@ -191,7 +191,7 @@
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
 <script>soloTheme.sprite()</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v61.7</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v62.0</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -310,6 +310,8 @@
 [영수증]
 - 영수증 사진 원본은 사용자 본인의 구글 드라이브 "솔로운영_영수증/YYYY-MM/" 폴더에 남고, 장부에는 내용(날짜·항목·금액)이 들어간다.
 - 세무용 장부를 구글 시트로 내보내면 "솔로운영_장부" 폴더에 만들어진다.
+- 달력 날짜 상세에서 각 내역 옆에 영수증 썸네일이 보인다(누르면 크게 보기). 인터넷 주문 건은 ledger 문서 link 필드(상품·주문내역 URL, https:// 만)를 넣으면 '산 내용 바로가기' 버튼이 생긴다(linkLabel 이 있으면 그 문구). 영수증은 receipts 배열(드라이브 업로드 메타 + thumb)로 들어간다.
+- 이미 넣은 내역에도 2D 날짜 상세 각 줄의 「⋯」(영수증·구매 링크 붙이기)로 영수증 사진(또는 같은 달 다른 내역의 영수증)과 구매 링크를 나중에 붙일 수 있다.
 
 [화면 구조]
 - 첫 화면은 계기판: 총매출 · 이익률 · 지출(용돈기입장은 들어온 돈 · 남은 돈 · 나간 돈). 위쪽에서 연도·월을 고른다.
@@ -1177,7 +1179,8 @@
             <p class="text-[10px] text-slate-300">© 가게콕핏. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v61.7 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v62.0 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.0 — 달력에서 날짜를 누르면 내역 옆에 영수증 사진이 작게 보이고, 누르면 크게 봐요. 인터넷에서 산 건 「🛒 산 내용 바로가기」로 주문 페이지를 바로 열어요. 이미 넣은 내역에도 날짜 상세의 「⋯」로 영수증·구매 링크를 나중에 붙일 수 있어요</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.7 — 홈 화면에 추가한 앱·Play 앱에서도 「앱 설명」이 소개 페이지로 열려요. 소개 페이지의 메뉴 적정가 표는 휴대폰에서 세로 카드로 보여요</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.6 — 지난달 고정비를 불러올 때 각 항목의 원래 날짜(일)를 유지(31일 등은 말일 보정). 메모 앞 '(지난달 복사)'가 겹쳐 붙지 않게.</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.5 — 피클이 식자재 매입 단가가 오르면 알려 주고, 메뉴별 원가·마진과 적정 판매가를 제안해요(AI 지침 v47). 홈 상단에 「앱 설명」 버튼</p>
@@ -1779,6 +1782,14 @@
             document.getElementById('displayIndustry').innerText = `${storeConfig.icon} ${storeConfig.industryKey === 'pocket' ? '무료 용돈기입장' : storeConfig.industryName}`; // 무료 개인 모드 부제(저장된 업종 이름은 그대로)
         }
 
+        // v62: 직접 입력 「구매 링크(선택)」 → ledger 문서 link (http/https 만, 스킴 없으면 https://). 수입엔 없음
+        function v62LinkField(type) {
+            const i = document.getElementById('inputLink');
+            const link = i && type !== 'sales' && window.soloCal ? soloCal.safeLink(i.value) : '';
+            if (i) i.value = '';
+            return link ? { link } : {};
+        }
+
         async function handleSaveEntry(e, type) {
             e.preventDefault();
             if (!currentUser) return;
@@ -1796,7 +1807,8 @@
                 amount: amount,
                 memo: memo,
                 ...v17ScopeField(type), // v17: 지출에만 scope('store'|'personal'), 수입은 그대로
-                ...v21ByField() // v21: 피클이 넣은 것만 by:'pickle' (주인장은 필드 없음)
+                ...v21ByField(), // v21: 피클이 넣은 것만 by:'pickle' (주인장은 필드 없음)
+                ...v62LinkField(type) // v62: 구매 링크(선택) → link
             };
 
             await window.setDoc(window.doc(window.firebaseDb, "users", currentUser.uid, "ledger", newEntry.id), newEntry);
@@ -1996,6 +2008,10 @@
                         <label class="text-[11px] text-slate-500 font-medium">적요 / 사용처</label>
                         <input type="text" id="inputMemo" placeholder="예: 마트 장보기" class="w-full text-xs rounded-xl p-2.5">
                     </div>
+                    <div>
+                        <label for="inputLink" class="text-[11px] text-slate-500 font-medium">구매 링크 (선택 · 인터넷에서 산 것)</label>
+                        <input type="text" id="inputLink" inputmode="url" autocomplete="off" maxlength="2000" placeholder="예: 쿠팡·네이버 주문내역 주소" class="w-full text-xs rounded-xl p-2.5">
+                    </div>
                     <button type="submit" class="w-full py-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition shadow-md">
                         <i class="fa-solid fa-minus mr-1"></i> 지출 내역 저장
                     </button>
@@ -2095,7 +2111,7 @@
                         <td class="py-2.5 text-slate-900 font-medium">${escapeHtml(item.category)} <span class="text-[10px] text-slate-400">${item.memo ? '('+escapeHtml(item.memo)+')' : ''}</span></td>
                         <td class="py-2.5 text-right font-bold ${isSales ? 'text-emerald-600' : 'text-rose-600'}">${escapeHtml(item.amount.toLocaleString())}원</td>
                         <td class="py-2.5 text-center">
-                            ${!isSales ? `<button onclick="openCoupangSearch(${escapeHtml(JSON.stringify(String(soloSearch.itemKeyword(item))))})" class="text-[10px] font-bold text-orange-600 hover:underline bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded">🛒 최저가</button>` : '-'}
+                            ${!isSales ? `<button onclick="openCoupangSearch(${escapeHtml(JSON.stringify(String(soloSearch.itemKeyword(item))))})" class="text-[10px] font-bold text-orange-600 hover:underline bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded">🛒 최저가</button>` : (soloCal.safeLink(item.link) ? '' : '-')}${soloCal.safeLink(item.link) ? `<a href="${escapeHtml(soloCal.safeLink(item.link))}" target="_blank" rel="noopener noreferrer" class="v62link inline-block ml-1 mt-0.5 text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-300 px-1.5 py-0.5 rounded-full whitespace-nowrap">↗ ${escapeHtml(String(item.linkLabel || '').trim().slice(0, 30) || '산 내용 바로가기')}</a>` : ''}
                         </td>
                         <td class="py-2.5 text-center"><button onclick="deleteEntry(${escapeHtml(JSON.stringify(String(item.id)))})" class="text-slate-400 hover:text-rose-600 px-2 py-1"><i class="fa-solid fa-trash-can"></i></button></td>
                     </tr>
@@ -2544,7 +2560,7 @@
             const amount = parseInt(document.getElementById('inputAmount').value) || 0;
             const memo = document.getElementById('inputMemo').value || '';
             const category = type === 'sales' ? document.getElementById('salesType').value : document.getElementById('inputCategory').value;
-            dbData.push({ id: 'demo-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6), type, date, category, amount, memo, ...v17ScopeField(type), ...v21ByField() });
+            dbData.push({ id: 'demo-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6), type, date, category, amount, memo, ...v17ScopeField(type), ...v21ByField(), ...v62LinkField(type) });
             document.getElementById('inputAmount').value = '';
             document.getElementById('inputMemo').value = '';
             renderDashboard();
@@ -3052,6 +3068,40 @@
             return list;
         }
 
+        // v62: 드라이브 업로드(압축된 사진 → 솔로운영_영수증/YYYY-MM) — 새 거래 저장과 기존 내역 붙이기가 같이 쓴다
+        async function uploadReceiptFiles(entry, files, token, uid, onStep) {
+            const metas = [];
+            let failed = files.length;
+            if (token && uid && currentUser && currentUser.uid === uid) {
+                const ym = String(entry.date || getTodayStr()).slice(0, 7);
+                failed = 0;
+                let folderId = null;
+                try { folderId = await driveEnsureMonthFolder(token, ym); }
+                catch (err) { console.warn('[영수증] 폴더 준비 실패', err); }
+                const base = receiptFileBase(entry);
+                const usedNames = [];
+                for (let i = 0; i < files.length; i++) {
+                    if (onStep) onStep(i + 1, files.length);
+                    const p = files[i];
+                    try {
+                        if (!folderId) throw new Error('no-folder');
+                        let name = await driveUniqueName(token, folderId, base, usedNames);
+                        let up;
+                        try { up = await driveUploadJpeg(token, folderId, name, p.blob); }
+                        catch (err) {
+                            if (err.status !== 404) throw err; // 폴더가 지워졌으면 한 번만 다시 만듦
+                            driveResetFolders(); folderId = await driveEnsureMonthFolder(token, ym);
+                            name = await driveUniqueName(token, folderId, base, usedNames);
+                            up = await driveUploadJpeg(token, folderId, name, p.blob);
+                        }
+                        usedNames.push(up.name || name);
+                        metas.push({ fileId: up.id, name: up.name || name, folderId, mime: 'image/jpeg', size: Number(up.size) || p.blob.size, w: p.w, h: p.h, thumb: p.thumb || '' });
+                    } catch (err) { console.warn('[영수증] 업로드 실패', err); failed++; }
+                }
+            }
+            return { metas, failed };
+        }
+
         // ---- 저장: (1) 거래 저장(기존 로직) → (2) 드라이브 업로드 → (3) 성공한 파일만 문서에 덧붙임 ----
         const v16Orig = { handleSaveEntry, deleteEntry, renderDashboard, renderListView, openDayDetailModal };
 
@@ -3078,35 +3128,8 @@
             renderReceiptAttach();
             setReceiptSaveBusy(true, '영수증 올리는 중…');
             const token = await tokenP;
-            const metas = [];
-            let failed = files.length;
-            if (token && uid && currentUser && currentUser.uid === uid) {
-                const ym = String(entry.date || getTodayStr()).slice(0, 7);
-                failed = 0;
-                let folderId = null;
-                try { folderId = await driveEnsureMonthFolder(token, ym); }
-                catch (err) { console.warn('[영수증] 폴더 준비 실패', err); }
-                const base = receiptFileBase(entry);
-                const usedNames = [];
-                for (let i = 0; i < files.length; i++) {
-                    setReceiptSaveBusy(true, `영수증 올리는 중… ${i + 1}/${files.length}`);
-                    const p = files[i];
-                    try {
-                        if (!folderId) throw new Error('no-folder');
-                        let name = await driveUniqueName(token, folderId, base, usedNames);
-                        let up;
-                        try { up = await driveUploadJpeg(token, folderId, name, p.blob); }
-                        catch (err) {
-                            if (err.status !== 404) throw err; // 폴더가 지워졌으면 한 번만 다시 만듦
-                            driveResetFolders(); folderId = await driveEnsureMonthFolder(token, ym);
-                            name = await driveUniqueName(token, folderId, base, usedNames);
-                            up = await driveUploadJpeg(token, folderId, name, p.blob);
-                        }
-                        usedNames.push(up.name || name);
-                        metas.push({ fileId: up.id, name: up.name || name, folderId, mime: 'image/jpeg', size: Number(up.size) || p.blob.size, w: p.w, h: p.h, thumb: p.thumb || '' });
-                    } catch (err) { console.warn('[영수증] 업로드 실패', err); failed++; }
-                }
-            }
+            const { metas, failed: upFailed } = await uploadReceiptFiles(entry, files, token, uid, (i, n) => setReceiptSaveBusy(true, `영수증 올리는 중… ${i}/${n}`));
+            let failed = upFailed;
             if (metas.length) {
                 const receipts = receiptMetaFitsDoc(entry, (entry.receipts || []).concat(metas));
                 try {
@@ -3136,8 +3159,8 @@
         function decorateReceiptBadges(root) {
             if (!root) return;
             root.querySelectorAll('button[onclick^="deleteEntry("]').forEach(b => {
-                const m = /deleteEntry\('([^']*)'\)/.exec(b.getAttribute('onclick') || '');
-                const entry = m && dbData.find(x => x.id === m[1]);
+                const m = /deleteEntry\((['"])(.*?)\1\)/.exec(b.getAttribute('onclick') || ''); // v62: 큰따옴표(JSON) 아이디도
+                const entry = m && dbData.find(x => String(x.id) === m[2]);
                 const n = entry && Array.isArray(entry.receipts) ? entry.receipts.length : 0;
                 if (!n) return;
                 const holder = b.closest('tr') ? b.closest('tr').children[2] : (b.closest('.flex.justify-between') || b.parentNode).querySelector('.font-bold.text-slate-800');
@@ -3156,11 +3179,7 @@
             decorateReceiptBadges(container);
             return r;
         };
-        openDayDetailModal = function (dateStr) {
-            const r = v16Orig.openDayDetailModal(dateStr);
-            decorateReceiptBadges(document.getElementById('dayDetailList'));
-            return r;
-        };
+        // v62: 날짜 상세는 soloCal 줄 옆 🧾 썸네일이 대신(배지는 내역 목록에만)
 
         // ---- 대시보드: 영수증함 버튼 장수 + 첨부 칸 ----
         function countReceipts(list) { return list.reduce((s, x) => s + (Array.isArray(x.receipts) ? x.receipts.length : 0), 0); }
@@ -5283,7 +5302,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v61.7'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v62.0'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
@@ -5514,6 +5533,152 @@
         const lu = loadUserDataFromCloud; loadUserDataFromCloud = async function () { const r = await lu.apply(this, arguments); await S.afterLogin(); return r; };
         // 지금 열려 있는 날짜 창을 새 모양으로
         try { const m0 = document.getElementById('dayDetailModal'); if (m0 && !m0.classList.contains('hidden') && currentActiveDetailDate) S.dayRow(currentActiveDetailDate); } catch (e) {}
+    })();
+    </script>
+    <!-- v62: ⋯ 기존 내역에 영수증 사진·구매 링크 붙이기 (날짜 상세 줄의 ⋯ 버튼) -->
+    <div id="v62AttachModal" onclick="if (event.target === this) v62Attach.close()" role="dialog" aria-modal="true" aria-labelledby="v62AttachTitle" class="fixed inset-0 bg-slate-900/60 z-[56] hidden flex items-center justify-center p-3">
+        <div class="ios-card bg-white w-full max-w-sm p-4 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <h3 id="v62AttachTitle" class="text-xs font-bold text-slate-900">🧾 영수증·구매 링크 붙이기</h3>
+                <button type="button" onclick="v62Attach.close()" aria-label="닫기" class="text-slate-400 hover:text-slate-600 text-xs font-bold px-1">닫기</button>
+            </div>
+            <p id="v62What" class="text-[11px] font-semibold text-slate-600 break-all"></p>
+            <div class="space-y-1.5">
+                <p class="text-[11px] font-bold text-slate-500">영수증 사진</p>
+                <div id="v62Have" class="flex flex-wrap gap-1.5"></div>
+                <button type="button" id="v62Pick" class="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-dashed border-slate-300 rounded-lg text-[11px] text-slate-600 font-bold">📷 사진 골라 붙이기</button>
+                <details id="v62MonthBox" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+                    <summary class="cursor-pointer text-[11px] font-bold text-slate-600">🗂️ 이 달 영수증에서 고르기 <span id="v62MonthN" class="font-normal text-slate-400"></span></summary>
+                    <p class="text-[10px] text-slate-400 mt-1 break-keep">다른 내역에 이미 붙인 영수증을 다시 올리지 않고 이 내역에도 연결해요.</p>
+                    <div id="v62Month" class="grid grid-cols-4 gap-1.5 mt-1.5"></div>
+                </details>
+            </div>
+            <div class="space-y-1.5">
+                <label for="v62Link" class="block text-[11px] font-bold text-slate-500">🛒 구매 링크 (인터넷 주문·상품 페이지)</label>
+                <input type="text" id="v62Link" inputmode="url" autocomplete="off" maxlength="2000" placeholder="https://… 주문내역·상품 주소" class="w-full text-xs rounded-xl p-2.5 border border-slate-200">
+                <input type="text" id="v62Label" autocomplete="off" maxlength="30" placeholder="버튼 이름 (선택 · 기본: 산 내용 바로가기)" class="w-full text-xs rounded-xl p-2.5 border border-slate-200">
+                <button type="button" id="v62LinkDel" class="px-2.5 py-1 bg-slate-100 text-slate-600 font-bold rounded-lg text-[11px]">링크 지우기</button>
+            </div>
+            <p id="v62State" class="text-[10px] text-slate-500 break-keep min-h-[1em]" aria-live="polite"></p>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="v62Attach.close()" class="py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs">닫기</button>
+                <button type="button" id="v62Save" class="py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs">저장</button>
+            </div>
+        </div>
+    </div>
+    <script>/* v62: 날짜 상세 줄 옆 🧾 썸네일(크게 보기) · ⋯ 기존 내역에 영수증·구매 링크 붙이기 — 공용 soloCal.js 2D 어댑터
+       저장은 ledger 문서에 merge(바뀐 필드만: receipts · link · linkLabel). 영수증을 빼도 드라이브 원본은 그대로(메타만 지움). */
+    window.v62Attach = (function () {
+        if (!window.soloCal || !soloCal.hook) return { close() {} };
+        const $ = id => document.getElementById(id);
+        const W = { id: '', keep: [], files: [], busy: false, comp: 0 };
+        const THUMB_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+        const entryOf = id => dbData.find(x => String(x.id) === String(id));
+        const state = t => { $('v62State').textContent = t || ''; };
+        function chip(r, onX, label) {
+            const c = document.createElement('span'); c.className = 'relative inline-flex w-12 h-12 rounded-lg border border-slate-200 bg-slate-50 overflow-hidden items-center justify-center';
+            if (r.thumb && THUMB_OK.test(r.thumb)) { const im = document.createElement('img'); im.src = r.thumb; im.alt = ''; im.className = 'w-full h-full object-cover'; c.appendChild(im); }
+            else { const t = document.createElement('span'); t.className = 'text-lg'; t.textContent = '🧾'; c.appendChild(t); }
+            if (label) { const l = document.createElement('span'); l.className = 'absolute top-0 left-0 px-0.5 bg-blue-600 text-white text-[8px] font-bold rounded-br'; l.textContent = label; c.appendChild(l); }
+            const x = document.createElement('button'); x.type = 'button'; x.className = 'absolute top-0 right-0 w-4 h-4 leading-4 text-center bg-slate-900/70 text-white text-[9px] font-bold rounded-bl'; x.textContent = '✕'; x.setAttribute('aria-label', '이 영수증 빼기');
+            x.onclick = onX; c.appendChild(x); return c;
+        }
+        function monthPool() { // 같은 달 다른 내역에 붙은 영수증(같은 파일은 한 번만, 이미 붙은 것 빼고)
+            const e = entryOf(W.id); if (!e) return [];
+            const ym = String(e.date || '').slice(0, 7), have = new Set(W.keep.map(r => r.fileId).filter(Boolean)), seen = new Set(), out = [];
+            dbData.forEach(x => { if (String(x.id) === W.id || String(x.date || '').slice(0, 7) !== ym || !Array.isArray(x.receipts)) return;
+                x.receipts.forEach(r => { if (!r || !r.fileId || have.has(r.fileId) || seen.has(r.fileId)) return; seen.add(r.fileId); out.push({ r, x }); }); });
+            return out;
+        }
+        function draw() {
+            const have = $('v62Have'); have.innerHTML = '';
+            W.keep.forEach((r, i) => have.appendChild(chip(r, () => { W.keep.splice(i, 1); draw(); })));
+            W.files.forEach((p, i) => have.appendChild(chip(p, () => { W.files.splice(i, 1); draw(); }, '새')));
+            if (!W.keep.length && !W.files.length) { const p = document.createElement('p'); p.className = 'text-[10px] text-slate-400'; p.textContent = W.comp ? '' : '아직 붙인 영수증이 없어요'; have.appendChild(p); }
+            const pool = monthPool(), grid = $('v62Month'); grid.innerHTML = '';
+            $('v62MonthN').textContent = '(' + pool.length + ')';
+            if (!pool.length) { const p = document.createElement('p'); p.className = 'col-span-4 text-[10px] text-slate-400 py-1'; p.textContent = '이 달에 고를 영수증이 없어요'; grid.appendChild(p); }
+            pool.forEach(({ r, x }) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'v62pool relative aspect-square border border-slate-200 overflow-hidden flex items-center justify-center'; b.style.cssText = 'border-radius:8px;background:#fff;padding:0';
+                b.title = `${x.date} ${x.category} ${Number(x.amount).toLocaleString()}원`; b.setAttribute('aria-label', '이 영수증 연결: ' + b.title);
+                if (r.thumb && THUMB_OK.test(r.thumb)) { const im = document.createElement('img'); im.src = r.thumb; im.alt = ''; im.className = 'w-full h-full object-cover'; b.appendChild(im); } else b.textContent = '🧾';
+                const cap = document.createElement('span'); cap.className = 'absolute bottom-0 inset-x-0 bg-slate-900/60 text-white text-[8px] font-bold truncate px-0.5'; cap.textContent = String(x.date).slice(5) + ' ' + (x.memo || x.category); b.appendChild(cap);
+                b.onclick = () => { W.keep.push(Object.assign({}, r)); draw(); state('저장을 누르면 연결돼요 (드라이브에 다시 올리지 않아요)'); };
+                grid.appendChild(b); });
+            if (W.comp) state(`사진 줄이는 중… (${W.comp}장)`);
+        }
+        function fileInput() {
+            let i = $('v62File'); if (i) return i;
+            i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.id = 'v62File'; i.className = 'hidden';
+            i.addEventListener('change', async () => {
+                const fs = Array.from(i.files || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name || '')); i.value = '';
+                const take = fs.slice(0, Math.max(0, RECEIPT_MAX_FILES - W.files.length - W.comp));
+                if (fs.length > take.length) showDemoToast(`영수증은 한 번에 ${RECEIPT_MAX_FILES}장까지예요`);
+                W.comp += take.length; draw();
+                for (const f of take) { try { W.files.push(await compressReceiptImage(f)); } catch (e) { showDemoToast('이 사진은 열 수 없어요 (다른 형식으로 다시 찍어 주세요)'); } finally { W.comp--; draw(); } }
+                if (!W.comp) state(W.files.length ? '저장을 누르면 내 구글 드라이브 [솔로운영_영수증] 폴더에 올라가요' : '');
+            });
+            document.body.appendChild(i); return i;
+        }
+        function open(id) {
+            const e = entryOf(id); if (!e) return;
+            Object.assign(W, { id: String(e.id), keep: Array.isArray(e.receipts) ? e.receipts.map(r => Object.assign({}, r)) : [], files: [], busy: false });
+            $('v62What').textContent = `${e.date} · ${e.type === 'sales' ? '수입' : '지출'} · ${e.category} · ${Number(e.amount).toLocaleString()}원${e.memo ? ' · ' + e.memo : ''}`;
+            $('v62Link').value = e.link || ''; $('v62Label').value = e.linkLabel || '';
+            $('v62MonthBox').open = false; $('v62Save').disabled = false; state('');
+            draw(); $('v62AttachModal').classList.remove('hidden');
+        }
+        function close() { if (W.busy) return; $('v62AttachModal').classList.add('hidden'); W.id = ''; W.files = []; }
+        function refresh() {
+            if (currentActiveDetailDate && !$('dayDetailModal').classList.contains('hidden')) openDayDetailModal(currentActiveDetailDate);
+            renderDashboard();
+            const box = $('receiptBoxModal'); if (box && !box.classList.contains('hidden')) renderReceiptBox();
+        }
+        async function save() {
+            if (W.busy) return;
+            const e = entryOf(W.id); if (!e) { close(); return; }
+            if (W.comp) { state('사진을 줄이는 중이에요. 잠시 후 다시 눌러 주세요'); return; }
+            const raw = $('v62Link').value.trim(), link = raw ? soloCal.safeLink(raw) : '';
+            if (raw && !link) { state('링크는 인터넷 주소(https://…)만 넣을 수 있어요'); $('v62Link').focus(); return; }
+            const label = link ? $('v62Label').value.trim().slice(0, 30) : '';
+            const patch = {};
+            if (link !== (e.link || '')) patch.link = link;
+            if (label !== (e.linkLabel || '')) patch.linkLabel = label;
+            if (isDemoMode) { // 체험판: 링크만 메모리에(영수증은 로그인 후)
+                if (W.files.length || JSON.stringify(W.keep) !== JSON.stringify(e.receipts || [])) { showDemoToast('체험판에서는 영수증을 붙일 수 없어요 (로그인 후 가능)'); return; }
+                Object.assign(e, patch); close(); refresh(); showDemoToast(); return;
+            }
+            if (!currentUser) return;
+            const uid = currentUser.uid, files = W.files.slice();
+            const tokenP = files.length ? driveGetToken(true).catch(err => { console.warn('[영수증] 토큰 없음', err); return null; }) : null; // 같은 클릭 안에서(팝업 차단 방지)
+            W.busy = true; $('v62Save').disabled = true; state('저장 중…');
+            let list = W.keep.slice(), failed = 0;
+            if (files.length) {
+                const token = await tokenP;
+                const up = await uploadReceiptFiles(e, files, token, uid, (i, n) => state(`영수증 올리는 중… ${i}/${n}`));
+                list = list.concat(up.metas); failed = up.failed;
+                if (!token) state('드라이브 권한이 없어 사진은 올리지 못했어요');
+            }
+            list = receiptMetaFitsDoc(e, list);
+            if (JSON.stringify(list) !== JSON.stringify(e.receipts || [])) patch.receipts = list;
+            if (Object.keys(patch).length) {
+                try { await window.setDoc(window.doc(window.firebaseDb, 'users', uid, 'ledger', e.id), patch, { merge: true }); Object.assign(e, patch); }
+                catch (err) { console.warn('[v62] 붙이기 저장 실패', err); W.busy = false; $('v62Save').disabled = false; state('저장하지 못했어요. 인터넷 연결을 확인해 주세요'); return; }
+            }
+            W.busy = false; close(); refresh();
+            showDemoToast(failed ? `✅ 저장했어요 · 영수증 ${failed}장은 올리지 못했어요` : '✅ 저장했어요');
+        }
+        $('v62Pick').onclick = () => {
+            if (demoGuard('체험판에서는 영수증을 붙일 수 없어요 (로그인 후 가능)')) return;
+            const reason = receiptUnavailableReason(); if (reason) { showDemoToast(reason); return; }
+            if (W.files.length + W.comp >= RECEIPT_MAX_FILES) { showDemoToast(`영수증은 한 번에 ${RECEIPT_MAX_FILES}장까지예요`); return; }
+            loadGisScript().catch(() => {}); fileInput().click();
+        };
+        $('v62LinkDel').onclick = () => { $('v62Link').value = ''; $('v62Label').value = ''; state('저장을 누르면 링크가 지워져요'); };
+        $('v62Save').onclick = save;
+        $('v62Link').oninput = () => state('');
+        document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('v62AttachModal').classList.contains('hidden')) { ev.stopImmediatePropagation(); close(); } }, true);
+        soloCal.hook({ receipt: id => openReceiptViewerForEntry(id), edit: open });
+        return { open, close };
     })();
     </script>
     <script>/* v61: 날짜 창 🤖 피클 자동입력 · ✍️ 직접 입력(그 날짜로) · 📔 다이어리 — 공용 soloCal.js 2D 어댑터 */
