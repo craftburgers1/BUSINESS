@@ -136,7 +136,7 @@
   function hot(p) { return (nLike(p) * 2 + nRe(p) * 3 + 1) / (1 + Math.max(0, Date.now() - p.at) / (7 * 86400000)); }
   function canSee(p) { return !p.priv || O.isAdmin || p.uid === me(); }
   function isNotice(p) { return p.cat === 'notice'; }
-  function opBadge(p) { return isNotice(p) ? '<span class="sb-tag op">' + OP_NAME + '</span>' : ''; }
+  function opBadge(p) { return isNotice(p) && p.author !== OP_NAME ? '<span class="sb-tag op">' + OP_NAME + '</span>' : ''; } // v62.2: 이름이 이미 '운영자'면 배지 생략(중복 방지)
   function findPost(id) { var a = S.posts || []; for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
   function filtered() {
     var pr = profile(), a = shown(S.posts), q = S.q.trim().toLowerCase();
