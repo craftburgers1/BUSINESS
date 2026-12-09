@@ -191,7 +191,7 @@
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
 <script>soloTheme.sprite()</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v61.6</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v61.7</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -963,7 +963,7 @@
                 </div>
                 <p id="displayIndustry" class="text-xs text-slate-500 max-sm:truncate">클릭하여 명칭/용도 변경</p>
                 <!-- v61.5: 앱 설명(소개 페이지). 같은 탭 → 뒤로가기로 앱 복귀. 줄 안 위치는 v49 CSS의 order:5(✦크레딧 다음) -->
-                <a id="v615Guide" href="index.html" onclick="event.stopPropagation()" title="앱 설명 — 가게콕핏 소개 페이지" aria-label="앱 설명 — 가게콕핏 소개 페이지">앱 설명</a>
+                <a id="v615Guide" href="index.html?guide=1" onclick="event.stopPropagation()" title="앱 설명 — 가게콕핏 소개 페이지" aria-label="앱 설명 — 가게콕핏 소개 페이지">앱 설명</a>
             </div>
         </div>
         <div class="flex items-center gap-2">
@@ -1177,7 +1177,8 @@
             <p class="text-[10px] text-slate-300">© 가게콕핏. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v61.6 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v61.7 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v61.7 — 홈 화면에 추가한 앱·Play 앱에서도 「앱 설명」이 소개 페이지로 열려요. 소개 페이지의 메뉴 적정가 표는 휴대폰에서 세로 카드로 보여요</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.6 — 지난달 고정비를 불러올 때 각 항목의 원래 날짜(일)를 유지(31일 등은 말일 보정). 메모 앞 '(지난달 복사)'가 겹쳐 붙지 않게.</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.5 — 피클이 식자재 매입 단가가 오르면 알려 주고, 메뉴별 원가·마진과 적정 판매가를 제안해요(AI 지침 v47). 홈 상단에 「앱 설명」 버튼</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.4 — 3D에서 뒤로가기를 누르면 맨 위 창부터 하나씩 닫혀요(시트·가구 창·AI 비서·꾸미기·스티커·달력 서랍 모두). 다 닫힌 3D 가게에서만 이전 페이지로 나가요</p>
@@ -5282,7 +5283,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v61.6'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v61.7'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
