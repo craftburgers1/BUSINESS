@@ -213,6 +213,7 @@ body.decor #tags,body.decor #xh,body.decor #bar,body.decor #face,body.decor #bub
 .tourbig{font-size:54px;text-align:center;line-height:1.2;margin:4px 0 6px}.tourt{font-size:17px;font-weight:800;text-align:center;margin:0 0 6px;color:var(--ink)}.tourp{font-size:13.5px;line-height:1.6;text-align:center;color:var(--muted);margin:0;word-break:keep-all}
 button.twod{border:0;cursor:pointer;margin-left:6px}
 #hud .lt a.twod{margin-left:auto}
+#hud .lt a.twod.v615g{margin-left:6px;font-size:11px;padding:0 9px} /* v61.5: 앱 설명(소개 페이지) */
 body.standalone #instBtn{display:none}
 .instcard{background:#fffaf3;border-radius:14px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 4px rgba(110,70,40,.06)}.instcard p{margin:4px 0 0;font-size:12px;color:var(--muted);word-break:keep-all}.instcard p.ib{font-size:14px;font-weight:800;color:var(--ink)}.instcard a.primary{display:block;text-align:center;text-decoration:none;line-height:44px;margin-top:8px}
 .auth{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:6px;min-width:0}
@@ -522,7 +523,7 @@ body[data-theme="paper"] .row .cpq{background:var(--butter);color:var(--brass-in
 <div id="stage" aria-label="1인칭 3D 매장 카운터"></div>
 
 <header id="hud">
-  <div class="lt"><div class="mark" title="가게콕핏"><i></i><b id="storeName"></b><small>가게콕핏</small><em class="tier" id="tier"></em><span class="msub solo-sub" data-i18n-skip>스마트 가계부</span></div><a class="twod" href="2d.html" title="2D 가계부로 가기" aria-label="2D 가계부로 가기">📊<em> 2D</em></a><button type="button" class="twod" id="instBtn" title="홈 화면에 앱 추가" aria-label="홈 화면에 앱 추가">📲</button></div>
+  <div class="lt"><div class="mark" title="가게콕핏"><i></i><b id="storeName"></b><small>가게콕핏</small><em class="tier" id="tier"></em><span class="msub solo-sub" data-i18n-skip>스마트 가계부</span></div><a class="twod" href="2d.html" title="2D 가계부로 가기" aria-label="2D 가계부로 가기">📊<em> 2D</em></a><a class="twod v615g" href="index.html" title="앱 설명 — 가게콕핏 소개 페이지" aria-label="앱 설명 — 가게콕핏 소개 페이지">앱 설명</a><button type="button" class="twod" id="instBtn" title="홈 화면에 앱 추가" aria-label="홈 화면에 앱 추가">📲</button></div>
   <div class="auth" id="auth" aria-live="polite"></div>
 </header>
 <div id="curtain" aria-hidden="true"><div class="cv"><span id="cvIcon">🍔</span><b id="cvText"></b></div></div>
@@ -5039,7 +5040,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v61.4';
+const APP_VERSION = 'v61.5';
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
