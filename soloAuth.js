@@ -2,6 +2,8 @@
  * 페이지 이동 방식(signInWithRedirect)으로 바꿔 연다. 돌아오면 resume() 이 getRedirectResult 로 마무리한다.
  * 로그인 뒤 처리는 각 페이지의 onAuthStateChanged 가 그대로 맡는다(여기서 따로 하지 않음 → 중복 처리 없음).
  * fb = { signInWithPopup, signInWithRedirect, getRedirectResult } (firebase-auth 모듈 함수) */
+// v62.1: 운영자(관리자) 계정 목록 — 2D·3D 게시판 관리자 화면·배지가 함께 읽는다. 화면 표시용이고 실제 권한은 Firestore 규칙이 판단한다
+window.SOLO_ADMIN_EMAILS = ['solojayoungup@gmail.com', 'craftburgers@gmail.com'];
 (function () {
   'use strict';
   var FLAG = 'soloAuthRedirect', TWA = 'soloTwa', busy = {};
@@ -40,5 +42,6 @@
     ss(FLAG, null);
     return fb.getRedirectResult(auth).catch(function (e) { var m = message(e); if (m && onErr) onErr(m, e); return null; });
   }
-  window.soloAuth = { login: login, resume: resume, message: message, isTwa: isTwa };
+  function isAdmin(email) { var e = String(email || '').trim().toLowerCase(); return !!e && (window.SOLO_ADMIN_EMAILS || []).indexOf(e) >= 0; }
+  window.soloAuth = { login: login, resume: resume, message: message, isTwa: isTwa, isAdmin: isAdmin };
 })();
