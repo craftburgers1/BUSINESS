@@ -140,6 +140,7 @@ body.panel-open #hint{opacity:0}
 .row .l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .d{font-size:12px;color:var(--muted);white-space:nowrap}
 .row b{font-weight:700;white-space:nowrap}
+.rcinfo .row .l{flex:none}.rcinfo .row b{min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:right}/* v62.0.1: 영수증 보기 긴 메모 줄바꿈 */
 .row.new{animation:rowin .9s ease}
 @keyframes rowin{from{background:rgba(255,230,163,.8)}to{background:transparent}}
 .row.total b{font-size:16px;font-weight:800}
@@ -3664,7 +3665,7 @@ function renderRcView() {
   const en = it.en, url = rcBlobCache[it.r.fileId];
   smBody.innerHTML = `<div class="rcview">${url || it.r.thumb ? `<img id="rcImg" src="${esc(url || it.r.thumb)}" alt="영수증">` : '<span>🧾</span>'}</div>
     ${url ? '' : `<button type="button" class="ghost" data-act="rc-orig" style="margin:0 0 10px">🔍 원본 크게 보기 (구글 드라이브)</button>`}
-    <div class="rows">${[['날짜', en.date], ['구분', en.type === 'sales' ? '수입' : en.type === 'fixed' ? '고정비' : '변동비'], ['항목', en.category], ['금액', won(Number(en.amount) || 0)], ['메모', en.memo || '-']].map(([a, b]) => `<div class="row"><div class="l"><span class="d">${a}</span></div><b>${esc(b)}</b></div>`).join('')}</div>
+    <div class="rows rcinfo">${[['날짜', en.date], ['구분', en.type === 'sales' ? '수입' : en.type === 'fixed' ? '고정비' : '변동비'], ['항목', en.category], ['금액', won(Number(en.amount) || 0)], ['메모', en.memo || '-']].map(([a, b]) => `<div class="row"><div class="l"><span class="d">${a}</span></div><b>${esc(b)}</b></div>`).join('')}</div>
     <div class="factions" style="margin-top:12px"><button type="button" class="cancel" data-act="rc-back">← 영수증함</button>${items.length > 1 ? '<button type="button" class="cancel" data-rcs="-1">◀</button><button type="button" class="cancel" data-rcs="1">▶</button>' : ''}</div>`;
   if (!url && it.r.fileId) driveImageUrl(it.r.fileId, false).then(() => { if (smOpen === 'rcview') renderSm(); }).catch(() => {}); // 이미 동의했으면 조용히 원본
 }
@@ -5050,7 +5051,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v62.0';
+const APP_VERSION = 'v62.0.1';
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
