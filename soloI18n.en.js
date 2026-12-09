@@ -2380,6 +2380,11 @@
 "체험판 · 이 기기에만 저장했어요(계정엔 저장 안 됨)":"Trial · saved on this device only (not to your account)",
 "규칙 게시 필요 — 이 기기에만 저장돼요":"Rules need publishing — saved on this device only",
 "규칙 게시 필요 — 이 기기에만 저장했어요":"Rules need publishing — saved on this device only",
-"불러오지 못했어요 — 이 기기 것만 보여요":"Couldn't load — showing this device's copy only"};
+"불러오지 못했어요 — 이 기기 것만 보여요":"Couldn't load — showing this device's copy only",
+"앱 설명":"App guide",
+"앱 설명 — 가게콕핏 소개 페이지":"App guide — StoreCockpit intro page",
+"피클은 매입 단가가 오르면 알려 주고, POS·배달앱 메뉴 가격과 식자재 원가를 보고 메뉴별 적정가격도 제안해 줘요.":"Pickle tells you when purchase prices go up, and suggests a fair price for each menu item by looking at POS and delivery-app prices and ingredient costs.",
+"식자재 단가 모니터링 · 메뉴 적정가":"Ingredient price watch · Fair menu prices",
+"— 매입 단가가 오르면 알림, 메뉴별 원가·마진과 적정 판매가 제안":"— Alerts when purchase prices rise; cost, margin and a fair selling price for each menu item"};
 (window.soloI18nDemo = window.soloI18nDemo || {}).en = {"가게콕핏 PRO 체험 매장":"StoreCockpit PRO Demo Diner","홀 매출":"Dine-in sales","배민 매출":"DoorDash sales","쿠팡이츠 매출":"Uber Eats sales","주말 홀 매출":"Weekend dine-in","배민 주문":"DoorDash orders","쿠팡이츠 주문":"Uber Eats orders","배달앱 수수료":"Delivery app fees","배달앱 광고 충전":"Delivery app ads top-up","배민·쿠팡이츠 중개·결제 수수료 약 {0}% ({1}일분)":"DoorDash/Uber Eats commission ~{0}% (day {1})","배민·쿠팡이츠 중개·결제 수수료 약 {0}% ({1}~{2}일분)":"DoorDash/Uber Eats commission ~{0}% (days {1}–{2})","가게 부담 배달비 {0}건×{1}원 ({2}일분)":"Delivery fees paid by shop, {0} orders (day {2})","가게 부담 배달비 {0}건×{1}원 ({2}~{3}일분)":"Delivery fees paid by shop, {0} orders (days {2}–{3})","{0}월 알바 급여 {1}명 (주휴 포함)":"Part-time payroll for {M0}, {1} staff","{0}월 매장 월세":"Shop rent ({M0})","{0}월 상가 관리비":"Building maintenance fee ({M0})","인터넷·포스 회선":"Internet & POS line","화재·영업배상 보험":"Fire & liability insurance","식자재 도매 (패티·번)":"Wholesale (patties & buns)","야채 도매 (양상추·토마토)":"Produce (lettuce & tomatoes)","정육 (다짐육)":"Butcher (ground beef)","치즈·소스 일괄 구매":"Cheese & sauces (bulk)","떡볶이":"Pizza slice","심부름":"Helping out at home","이번 달 용돈":"This month's allowance","공책·펜":"Notebook & pens","버스":"Bus","민지":"Mia","준호":"Jake","수아":"Sophie","하린":"Hannah","자전거 사기":"Buy a bike"};
 if (window.soloI18n && window.soloI18n._dictReady) window.soloI18n._dictReady("en");
