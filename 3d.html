@@ -523,7 +523,7 @@ body[data-theme="paper"] .row .cpq{background:var(--butter);color:var(--brass-in
 <div id="stage" aria-label="1인칭 3D 매장 카운터"></div>
 
 <header id="hud">
-  <div class="lt"><div class="mark" title="가게콕핏"><i></i><b id="storeName"></b><small>가게콕핏</small><em class="tier" id="tier"></em><span class="msub solo-sub" data-i18n-skip>스마트 가계부</span></div><a class="twod" href="2d.html" title="2D 가계부로 가기" aria-label="2D 가계부로 가기">📊<em> 2D</em></a><a class="twod v615g" href="index.html" title="앱 설명 — 가게콕핏 소개 페이지" aria-label="앱 설명 — 가게콕핏 소개 페이지">앱 설명</a><button type="button" class="twod" id="instBtn" title="홈 화면에 앱 추가" aria-label="홈 화면에 앱 추가">📲</button></div>
+  <div class="lt"><div class="mark" title="가게콕핏"><i></i><b id="storeName"></b><small>가게콕핏</small><em class="tier" id="tier"></em><span class="msub solo-sub" data-i18n-skip>스마트 가계부</span></div><a class="twod" href="2d.html" title="2D 가계부로 가기" aria-label="2D 가계부로 가기">📊<em> 2D</em></a><a class="twod v615g" href="index.html?guide=1" title="앱 설명 — 가게콕핏 소개 페이지" aria-label="앱 설명 — 가게콕핏 소개 페이지">앱 설명</a><button type="button" class="twod" id="instBtn" title="홈 화면에 앱 추가" aria-label="홈 화면에 앱 추가">📲</button></div>
   <div class="auth" id="auth" aria-live="polite"></div>
 </header>
 <div id="curtain" aria-hidden="true"><div class="cv"><span id="cvIcon">🍔</span><b id="cvText"></b></div></div>
@@ -5048,7 +5048,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v61.6';
+const APP_VERSION = 'v61.7';
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
