@@ -284,10 +284,10 @@
   // ---------- 언어 고르기 UI (2D·3D 공용, 스크립트가 직접 붙인다) ----------
   var CSS = 'html:not([lang="ko"]) [data-ko-only]{display:none!important}' +
     '.sl-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(148,163,184,.16);width:100%;box-sizing:border-box}' +
-    '.sl-seg button{flex:1 1 0;min-width:0;min-height:34px;padding:4px 6px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:12px;font-weight:700;color:#475569;cursor:pointer;white-space:nowrap}' +
+    '.sl-seg button{flex:1 1 0;min-width:0;min-height:34px;padding:4px 6px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#475569;cursor:pointer;white-space:nowrap}' +
     '.sl-seg button[aria-pressed="true"]{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,.12)}' +
-    '.sl-box{display:grid;gap:6px;text-align:left;margin:0}.sl-box p{margin:0;font-size:11px;font-weight:700;color:#64748b}' +
-    '.sl-btn{display:inline-flex;align-items:center;gap:2px;flex-shrink:0;white-space:nowrap;cursor:pointer;font-size:11px;font-weight:800;line-height:1;padding:7px 8px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155}' +
+    '.sl-box{display:grid;gap:6px;text-align:left;margin:0}.sl-box p{margin:0;font-size:13px;font-weight:700;color:#64748b}' +
+    '.sl-btn{display:inline-flex;align-items:center;gap:2px;flex-shrink:0;white-space:nowrap;cursor:pointer;font-size:13px;font-weight:800;line-height:1;padding:7px 8px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155}' +
     '.sl-pop{position:fixed;z-index:2147483000;width:min(260px,calc(100vw - 24px));background:#fff;color:#0f172a;border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,.22);padding:12px;display:grid;gap:10px;font-family:inherit}' +
     '.sl-pop[hidden]{display:none}' +
     // 휴대폰 ko 화면은 머리글 줄이 그대로이도록 지구본을 숨긴다(첫 화면·내정보·꾸미기 창에서 고름). en/ja 는 2D 오른쪽 위에 작게
@@ -315,7 +315,7 @@
     var b = el('div', { class: 'sl-box', 'data-i18n-ui': '1' });
     b.appendChild(el('p', { 'data-sl': 'lt' }));
     b.appendChild(segLang(autoCur));
-    if (withCur) { b.appendChild(el('p', { 'data-sl': 'ct' })); b.appendChild(segCur()); b.appendChild(el('p', { 'data-sl': 'cn', style: 'font-weight:500;font-size:10px;color:#94a3b8' })); }
+    if (withCur) { b.appendChild(el('p', { 'data-sl': 'ct' })); b.appendChild(segCur()); b.appendChild(el('p', { 'data-sl': 'cn', style: 'font-weight:500;font-size:13px;color:#94a3b8' })); }
     return b;
   }
   function syncUi() {
@@ -364,7 +364,7 @@
     document.querySelectorAll('.solo-legal').forEach(function (lg) {
       var nt = lg.previousElementSibling && lg.previousElementSibling.hasAttribute('data-sl-legal') ? lg.previousElementSibling : null;
       if (lang === 'ko') { if (nt) nt.remove(); return; }
-      if (!nt) { nt = el('p', { 'data-i18n-ui': '1', 'data-sl-legal': '1', style: 'margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fff7e0;color:#8a6200;font-size:11px;font-weight:700;line-height:1.5' }); lg.parentNode.insertBefore(nt, lg); }
+      if (!nt) { nt = el('p', { 'data-i18n-ui': '1', 'data-sl-legal': '1', style: 'margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fff7e0;color:#8a6200;font-size:13px;font-weight:700;line-height:1.5' }); lg.parentNode.insertBefore(nt, lg); }
       nt.textContent = UI.legal[lang];
     });
     syncUi();
