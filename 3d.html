@@ -3428,6 +3428,14 @@ async function saveCatList(t, list) {
   }
   const d = demoCats(); d[MODE] = Object.assign({}, d[MODE] || {}, { [t]: list }); try { localStorage.setItem(CATS_KEY, JSON.stringify(d)); } catch (e) {} return true;
 }
+// v61.6: 지난달 고정비 복사 — 원래 날짜의 일(day)을 이번 달에 그대로(그 달에 없는 날은 말일로). 일을 못 읽으면 1일
+function fixedCopyDate(srcDate, ym) {
+  const [y, m] = ym.split('-').map(Number), last = new Date(y, m, 0).getDate();
+  const d = parseInt(String(srcDate || '').split('-')[2], 10);
+  return `${ym}-${String(Math.min(d >= 1 ? d : 1, last)).padStart(2, '0')}`;
+}
+// 원본 메모 앞의 '(지난달 복사)'를 떼고 한 번만 붙인다
+function fixedCopyMemo(memo) { const m = String(memo || '').replace(/^(\s*\(지난달 복사\)\s*)+/, ''); return m ? `(지난달 복사) ${m}` : '(지난달 복사)'; }
 async function copyPrevFixed(btn) {
   if (!isLive()) { toast('🧪 체험 고정비는 매달 자동으로 들어가요 (로그인하면 2D처럼 지난달 고정비를 복사해요)'); return; }
   const k = kst(), pm = k.m === 1 ? 12 : k.m - 1, py = k.m === 1 ? k.y - 1 : k.y, pym = `${py}-${String(pm).padStart(2, '0')}`;
@@ -3437,7 +3445,7 @@ async function copyPrevFixed(btn) {
   copyArm = 0;
   if (!REAL.db || !fbAuth || !fbAuth.currentUser || fbAuth.currentUser.uid !== REAL.uid) { toast('로그인 상태를 확인할 수 없어 저장하지 않았어요', true); return; }
   btn.disabled = true; btn.textContent = '복사 중…'; let n = 0;
-  try { for (const it of prev) { const id = newLedgerId(); await FSm.setDoc(FSm.doc(REAL.db, 'users', REAL.uid, 'ledger', id), Object.assign({ id, type: 'fixed', date: k.ym + '-01', category: it.category, amount: Number(it.amount) || 0, memo: it.memo ? `(지난달 복사) ${it.memo}` : '(지난달 복사)' }, it.scope ? { scope: it.scope } : {})); n++; walEarn(id); } }
+  try { for (const it of prev) { const id = newLedgerId(); await FSm.setDoc(FSm.doc(REAL.db, 'users', REAL.uid, 'ledger', id), Object.assign({ id, type: 'fixed', date: fixedCopyDate(it.date, k.ym), category: it.category, amount: Number(it.amount) || 0, memo: fixedCopyMemo(it.memo) }, it.scope ? { scope: it.scope } : {})); n++; walEarn(id); } }
   catch (e) { toast(`복사 중 오류 — ${n}건만 복사됐어요`, true); renderSm(); return; }
   toast(`지난달(${pm}월) 고정지출 ${n}건이 이번 달(${k.m}월)로 들어갔어요`); liveRefresh(); renderSm();
 }
@@ -5040,7 +5048,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v61.5';
+const APP_VERSION = 'v61.6';
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
