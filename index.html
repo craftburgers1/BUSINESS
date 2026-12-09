@@ -5,7 +5,12 @@
 <meta charset="utf-8">
 <script>
   // 홈 화면 앱으로 열었거나 주소에 ?·# 가 붙어 오면(피클·로그인·바로가기) 소개 페이지를 건너뛰고 가계부로 바로 간다.
-  if (location.search || location.hash || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) {
+  // v61.6: 앱 안 「앱 설명」(?guide=1)으로 왔으면 소개 페이지를 그대로 보여 준다. 주소에서 guide 만 지우고, 새로고침해도 유지되게 이 탭에 기억해 둔다.
+  var kokQ = new URLSearchParams(location.search), kokGuide = kokQ.has('guide');
+  try { if (kokGuide) sessionStorage.setItem('kokGuide', '1'); else kokGuide = sessionStorage.getItem('kokGuide') === '1'; } catch (e) {}
+  if (kokQ.has('guide')) { kokQ.delete('guide'); var kokS = kokQ.toString(); history.replaceState(null, '', location.pathname + (kokS ? '?' + kokS : '') + location.hash); }
+  var kokStay = kokGuide && !location.search && !location.hash; // 다른 ?·# 가 함께 오면(피클·로그인) 예전처럼 가계부로
+  if (!kokStay && (location.search || location.hash || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone)) {
     location.replace('2d.html' + location.search + location.hash);
   }
 </script>
@@ -233,6 +238,12 @@
   .pr-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .pr-scroll table { min-width:560px; }
   #pricing .ilines div { flex-wrap:wrap; }
+  .pr-cards { display:none; list-style:none; margin:14px 0 0; padding:0; }
+  .pr-cards li { display:grid; gap:4px; padding:14px 0; border-top:1px solid var(--rule); font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .pr-cards .pr-name { font-weight:500; font-size:15px; color:var(--ink); }
+  .pr-cards strong { margin-top:4px; font-weight:600; color:var(--ink); }
+  /* v61.6: 폰에서는 '제안'이 옆으로 밀려 안 보이니 표 대신 세로 카드 */
+  @media (max-width:640px) { .pr-scroll { display:none; } .pr-cards { display:block; } }
 
   /* 내보내기 */
   .export-grid { margin-top:56px; display:grid; grid-template-columns:1fr 1fr; gap:24px; }
@@ -643,6 +654,9 @@
             </tbody>
           </table>
         </div>
+        <ul class="pr-cards">
+          <li><b class="pr-name">콕핏 버거</b><span>지금 8,500원 · 원가율 31%</span><span>홀 마진 5,900원 · 배달 마진 4,100원</span><strong>제안 홀 8,500원 유지 · 배달 9,500원</strong></li>
+        </ul>
         <p class="tnote">가격은 제안만 해요. POS·배달앱 메뉴 가격은 사장님이 직접 바꾸세요.</p>
       </div>
       <p class="rnote reveal"><b>계산은 피클이 해요.</b>사장님은 레시피만 한 번 알려 주면 돼요. 따로 채울 입력 폼은 없어요.</p>

@@ -3,7 +3,7 @@
 // · 화면 라이브러리(CDN의 버전 고정 파일)도 같은 방식 — 없으면 오프라인에서 화면이 안 그려진다.
 // · Firestore·로그인·구글 API·광고 등 그 밖의 요청은 손대지 않는다(항상 네트워크, 절대 캐시 안 함).
 // 배포할 때 VERSION 을 올리면 새 워커가 셸을 다시 받고 옛 캐시는 지운다.
-const VERSION = 'v61.6'; // v61.6: 지난달 고정비 복사 시 원래 날짜(일) 유지 · 이전 v61.5: v61.5: AI 지침 v47 — 식자재 단가 모니터링·메뉴 적정가격 솔루션, 홈 「앱 설명」 버튼(소개 페이지), 소개 페이지 #pricing
+const VERSION = 'v61.7'; // v61.7: 설치형에서도 「앱 설명」이 열리게(index.html?guide=1), 소개 페이지 #pricing 표 → 폰에서 세로 카드 · 이전 v61.6: 지난달 고정비 복사 시 원래 날짜(일) 유지 · 이전 v61.5: v61.5: AI 지침 v47 — 식자재 단가 모니터링·메뉴 적정가격 솔루션, 홈 「앱 설명」 버튼(소개 페이지), 소개 페이지 #pricing
 const SHELL = 'gagecockpit-shell-' + VERSION, LIB = 'gagecockpit-lib-' + VERSION;
 const PRECACHE = ['./', 'index.html', '2d.html', '3d.html', 'privacy.html', 'account-delete.html', 'manifest.json',
   'soloAuth.js', 'soloBoard.js', 'soloBook.js', 'soloHolidays.js', 'soloI18n.js', 'soloI18n.en.js', 'soloI18n.ja.js',
