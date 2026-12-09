@@ -1227,7 +1227,7 @@
     <!-- Application Script -->
     <script>
         const COUPANG_TRACKING_CODE = "AF4185384";
-        const ADMIN_EMAIL = 'solojayoungup@gmail.com'; // 화면 표시용. 실제 권한은 Firestore 규칙이 판단합니다.
+        const isAdminEmail = e => !!(window.soloAuth && soloAuth.isAdmin(e)); // v62.1: 관리자 목록은 soloAuth.js 의 SOLO_ADMIN_EMAILS 하나. 화면 표시용 — 실제 권한은 Firestore 규칙이 판단합니다.
         const PICKLE_INVITE_URL = 'https://pickle.com'; // v6: 피클 초대 링크. 빈 문자열('')이면 1단계 버튼 대신 안내 문구가 나옵니다.
         const PICKLE_STORE_URL_ANDROID = 'https://play.google.com/store/apps/details?id=com.pickle.client'; // v9: 안드로이드(Play 스토어)
         const PICKLE_STORE_URL_IOS = 'https://apps.apple.com/kr/app/id6795790129'; // v9: 아이폰·아이패드(App Store). PC·기타는 PICKLE_INVITE_URL
@@ -1297,7 +1297,7 @@
             // v42: 새 사장님 커뮤니티 화면(soloBoard.js — 분류·댓글·공감·사진). 파일을 못 불렀으면 아래 예전 게시판 그대로.
             if (window.soloBoard && window.firebaseDb) {
                 const fs = { collection: window.collection, doc: window.doc, setDoc: window.setDoc, getDoc: window.getDoc, getDocs: window.getDocs, deleteDoc: window.__soloRawDeleteDoc || window.deleteDoc, query: window.query, where: window.where };
-                const adm = !!(currentUser && currentUser.email && currentUser.email === ADMIN_EMAIL);
+                const adm = !!(currentUser && isAdminEmail(currentUser.email));
                 if (soloBoard.open({ db: window.firebaseDb, fs: fs, user: currentUser ? { uid: currentUser.uid, email: currentUser.email } : null, isAdmin: adm })) return;
             }
             document.getElementById('boardModal').classList.remove('hidden');
@@ -1321,7 +1321,7 @@
 
         function loginAdminMode() {
             if (isAdmin) { isAdmin = false; document.getElementById('adminBadge').classList.add('hidden'); renderBoardList(); return; }
-            if (currentUser && currentUser.email && currentUser.email === ADMIN_EMAIL) {
+            if (currentUser && isAdminEmail(currentUser.email)) {
                 isAdmin = true;
                 document.getElementById('adminBadge').classList.remove('hidden');
                 loadBoardPosts();
@@ -5303,7 +5303,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v62.0.1'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v62.1'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
