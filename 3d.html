@@ -3149,6 +3149,7 @@ function renderEntry() {
       <div class="field"><label for="fAmt2">금액(원)</label><input id="fAmt2" class="num" inputmode="numeric" autocomplete="off" placeholder="${EN.type === 'sales' ? '예: 412,000' : '예: 38,000'}" maxlength="13">
         <div class="qk"><button type="button" data-eadd="10000">+1만</button><button type="button" data-eadd="50000">+5만</button><button type="button" data-eadd="100000">+10만</button><button type="button" data-eadd="1000000">+100만</button></div></div>
       <div class="field"><label for="enMemo">메모</label><input id="enMemo" autocomplete="off" maxlength="40" placeholder="${EN.type === 'sales' ? '예: 토요일 매출' : '예: 마트 장보기'}" style="font-size:16px"></div>
+      ${EN.type !== 'sales' && live ? `<div class="field"><label for="enLink">구매 링크 (선택 · 인터넷에서 산 것)</label><input id="enLink" type="text" inputmode="url" autocomplete="off" maxlength="2000" placeholder="예: 쿠팡·네이버 주문내역 주소" style="font-size:16px"></div>` : ''}
       ${EN.type !== 'sales' && !home ? `<div class="field"><label>구분</label><div class="seg">${[['store', '🏪 가게'], ['personal', '👛 개인']].map(([v, l]) => `<button type="button" data-esc="${v}" class="${v === EN.scope ? 'on' : ''}">${l}</button>`).join('')}</div></div>` : ''}
       <div class="factions"><button type="button" class="cancel" data-act="entry-back">← 뒤로</button><button type="button" class="save" data-act="entry-save">${live ? LIVE_SAVE : DEMO_SAVE}</button></div>
       <p class="hintp">${live ? '☁ 2D 가계부와 같은 장부에 저장돼요. 가계부 앱에도 바로 보여요.' : '🧪 체험 모드라 이 기기에만 저장돼요. 로그인하면 2D 가계부와 같은 장부에 저장돼요.'}</p></div>`;
@@ -3169,7 +3170,8 @@ async function saveEntry(btn) {
   if (isLive()) {
     // 가드: 로그인한 본인 장부에만, 실데이터 모드에서만 (체험 모드는 Firestore 쓰기 0건)
     if (!REAL.db || !fbAuth || !fbAuth.currentUser || fbAuth.currentUser.uid !== REAL.uid) { toast('로그인 상태를 확인할 수 없어 저장하지 않았어요', true); return; }
-    const id = newLedgerId(), rec = Object.assign({ id, type, date, category, amount, memo }, scope ? { scope } : {}, BY.v === 'pickle' ? { by: 'pickle' } : {});
+    const lk = smBody.querySelector('#enLink'), link = lk && type !== 'sales' ? soloCal.safeLink(lk.value) : ''; // v62: 구매 링크 → link (http/https 만)
+    const id = newLedgerId(), rec = Object.assign({ id, type, date, category, amount, memo }, scope ? { scope } : {}, BY.v === 'pickle' ? { by: 'pickle' } : {}, link ? { link } : {});
     btn.disabled = true; btn.textContent = '저장 중…';
     try { await FSm.setDoc(FSm.doc(REAL.db, 'users', REAL.uid, 'ledger', id), rec); }
     catch (e) { btn.disabled = false; btn.textContent = LIVE_SAVE; toast('저장하지 못했어요 — 숫자는 바꾸지 않았어요. 다시 시도해 주세요', true); return; } walEarn(id);
@@ -3234,7 +3236,7 @@ loadStoreName = function (F, uid) {
 };
 // 모든 내역을 2D와 같은 모양(type·date·category·amount·memo·scope)으로
 function allEntries() {
-  if (isLive()) return REAL.docs.map(d => ({ id: String(d.id), type: d.type, date: String(d.date || ''), category: d.category || '', amount: Number(d.amount) || 0, memo: d.memo || '', scope: d.scope || null, by: d.by || null, live: true }));
+  if (isLive()) return REAL.docs.map(d => ({ id: String(d.id), type: d.type, date: String(d.date || ''), category: d.category || '', amount: Number(d.amount) || 0, memo: d.memo || '', scope: d.scope || null, by: d.by || null, receipts: Array.isArray(d.receipts) ? d.receipts : null, link: d.link || '', linkLabel: d.linkLabel || '', live: true }));
   const k = kst(), E = [], home = MODE === 'home';
   DATA.sales.forEach(x => E.push({ id: x.id, type: 'sales', date: x.date, category: x.channel, amount: x.amount, memo: x.time || '', src: 'sales' }));
   DATA.ingredients.forEach(x => E.push({ id: x.id, type: 'variable', date: x.date, category: MC().varW, amount: x.amount, memo: x.name, src: 'ingredients' }));
@@ -3642,9 +3644,9 @@ smEl.addEventListener('click', e => { const b = e.target.closest('button'); if (
   if (b.dataset.rcx) { rcPending = rcPending.filter(p => p.id !== b.dataset.rcx); rcRender(); } });
 
 /* ---- 🧾 영수증함 + 보기 ---- */
-const RCB = { ym: null, cat: '', type: '', view: null, idx: 0 };
+const RCB = { ym: null, cat: '', type: '', view: null, idx: 0, eid: '' }; // v62: eid = 날짜 창 썸네일로 연 그 내역의 영수증만
 function rcItems() { const ym = RCB.ym, inM = REAL.docs.filter(x => Array.isArray(x.receipts) && x.receipts.length && String(x.date || '').slice(0, 7) === ym);
-  const cats = [...new Set(inM.map(x => x.category))].sort(), rows = inM.filter(x => (!RCB.cat || x.category === RCB.cat) && (!RCB.type || (RCB.type === 'sales' ? x.type === 'sales' : x.type !== 'sales'))).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const cats = [...new Set(inM.map(x => x.category))].sort(), rows = inM.filter(x => (!RCB.eid || String(x.id) === RCB.eid) && (!RCB.cat || x.category === RCB.cat) && (!RCB.type || (RCB.type === 'sales' ? x.type === 'sales' : x.type !== 'sales'))).sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const items = []; rows.forEach(en => en.receipts.forEach((r, i) => items.push({ en, r, i }))); return { items, cats, count: inM.reduce((s, x) => s + x.receipts.length, 0) }; }
 function renderRcBox() {
   smTitle.textContent = '🧾 영수증함';
@@ -3740,13 +3742,13 @@ const _renderSm_rc = renderSm;
 renderSm = function () { if (smOpen === 'rcbox') return renderRcBox(); if (smOpen === 'rcview') return renderRcView(); if (smOpen === 'ht') return renderHt(); _renderSm_rc(); };
 smEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (smOpen === 'clerk' && b.dataset.clerk === 'rc') { const t = kst(); RCB.ym = t.ym; RCB.cat = ''; RCB.type = ''; smOpen = 'rcbox'; renderSm(); return; }
+  if (smOpen === 'clerk' && b.dataset.clerk === 'rc') { const t = kst(); RCB.ym = t.ym; RCB.cat = ''; RCB.type = ''; RCB.eid = ''; smOpen = 'rcbox'; renderSm(); return; }
   if (smOpen === 'clerk' && b.dataset.clerk === 'ht') { smOpen = 'ht'; renderSm(); return; }
   if (smOpen === 'rcbox') { if (b.dataset.act === 'bbs-login') { closeSm(); login(); return; }
     if (b.dataset.rcm) { let [y, m] = RCB.ym.split('-').map(Number); m += +b.dataset.rcm; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } RCB.ym = `${y}-${String(m).padStart(2, '0')}`; RCB.cat = ''; renderSm(); return; }
     if (b.dataset.rct !== undefined) { RCB.type = b.dataset.rct; renderSm(); return; } if (b.dataset.rcc !== undefined) { RCB.cat = b.dataset.rcc; renderSm(); return; }
     if (b.dataset.rcv) { RCB.idx = +b.dataset.rcv; smOpen = 'rcview'; renderSm(); return; } }
-  if (smOpen === 'rcview') { if (b.dataset.act === 'rc-back') { smOpen = 'rcbox'; renderSm(); return; }
+  if (smOpen === 'rcview') { if (b.dataset.act === 'rc-back') { RCB.eid = ''; smOpen = 'rcbox'; renderSm(); return; }
     if (b.dataset.rcs) { const n = rcItems().items.length; RCB.idx = (RCB.idx + +b.dataset.rcs + n) % n; renderSm(); return; }
     if (b.dataset.act === 'rc-orig') { const it = rcItems().items[RCB.idx]; if (it && it.r.fileId) { b.textContent = '불러오는 중…'; driveImageUrl(it.r.fileId, true).then(() => renderSm()).catch(() => { b.textContent = '🔍 원본 크게 보기 (구글 드라이브)'; toast('원본을 불러오지 못했어요 (드라이브 권한을 허용해 주세요)', true); }); } } }
   if (smOpen === 'ht') { if (b.dataset.act === 'ht-pick') htInput().click(); if (b.dataset.act === 'ht-save') htSave();
@@ -5048,7 +5050,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v61.7';
+const APP_VERSION = 'v62.0';
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
@@ -5100,7 +5102,7 @@ const cal3 = soloCal.create({
     setTimeout(() => {
       if (t) { EN.type = t; openSm('entry'); return; }
       if (k === 'list' || k === 'chart') { CAL.view = k; CAL.delArm = null; openSm('cal'); return; }
-      if (k === 'receipt') { const n = kst(); RCB.ym = n.ym; RCB.cat = ''; RCB.type = ''; openSm('rcbox'); return; }
+      if (k === 'receipt') { const n = kst(); RCB.ym = n.ym; RCB.cat = ''; RCB.type = ''; RCB.eid = ''; openSm('rcbox'); return; }
       if (k === 'pickle') { openAi(); return; }
       if (k === 'ledger') { interact('ledger'); return; }
       if (k === 'hometax') { openSm('ht'); return; }
@@ -5198,6 +5200,10 @@ window.openDayDetailModal = function (ds) {
   soloCal.day(ds); // v61: 📔 다이어리 · 🤖 피클 자동입력 · ✍️ 직접 입력은 공용 날짜 창(soloCal.js) 버튼
   m.classList.remove('hidden');
 };
+// v62: 날짜 창 🧾 썸네일 → 3D 영수증 보기(그 내역의 영수증만 넘겨 보기). 붙이기(⋯)는 2D 에서만
+soloCal.hook({ receipt(id) { const d = REAL.docs.find(x => String(x.id) === id); if (!isLive() || !d || !Array.isArray(d.receipts) || !d.receipts.length) return;
+  RCB.ym = String(d.date || '').slice(0, 7); RCB.cat = ''; RCB.type = ''; RCB.eid = id; RCB.idx = 0; smEl.style.zIndex = '60'; openSm('rcview'); } }); // 날짜 창(#soloTw z 59) 위로
+{ const _closeSm_v62 = closeSm; closeSm = function () { smEl.style.zIndex = ''; return _closeSm_v62.apply(this, arguments); }; }
 soloCal.dayAttach({ // v61: 2D 와 같은 날짜 창 버튼을 3D 화면으로
   user: () => (isLive() && fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid === REAL.uid ? { uid: REAL.uid } : null), demo: () => !isLive(),
   fb: () => (isLive() && REAL.db && FSm ? { db: REAL.db, doc: FSm.doc, getDoc: FSm.getDoc, setDoc: FSm.setDoc, deleteDoc: FSm.deleteDoc, collection: FSm.collection, query: FSm.query, where: FSm.where, getDocs: FSm.getDocs } : null),
