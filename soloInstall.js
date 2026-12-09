@@ -28,7 +28,7 @@
     box.id = 'soloInstallTip'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', t.title); box.setAttribute('data-i18n-skip', '');
     box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483001;max-width:440px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:#fff;color:#0f172a;box-shadow:0 12px 36px rgba(15,23,42,.25);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",Pretendard,sans-serif;word-break:keep-all';
     box.innerHTML = '<img src="icons/icon-192.png" alt="" width="40" height="40" style="border-radius:10px;flex:none">' +
-      '<div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px"></b><i style="display:block;font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:.1em;color:#94a3b8;margin:1px 0 2px"></i><span style="color:#64748b;font-size:12px"></span></div>' +
+      '<div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px"></b><i style="display:block;font-style:normal;font-size:13px;font-weight:600;letter-spacing:.1em;color:#94a3b8;margin:1px 0 2px"></i><span style="color:#64748b;font-size:13px"></span></div>' +
       (kind === 'android' ? '<button type="button" data-act="install" style="flex:none;border:0;border-radius:10px;padding:9px 12px;background:#2f6fed;color:#fff;font:inherit;font-weight:700;cursor:pointer"></button>' : '') +
       '<button type="button" data-act="close" style="flex:none;border:0;background:none;color:#94a3b8;font-size:20px;line-height:1;padding:6px;cursor:pointer">✕</button>';
     box.querySelector('b').textContent = t.title;

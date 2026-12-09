@@ -109,13 +109,13 @@
   function css() {
     if (document.getElementById('soloPickleStyle')) return;
     var s = document.createElement('style'); s.id = 'soloPickleStyle';
-    s.textContent = '.spk{display:block}.spk-q{font-size:12px;font-weight:700;color:#333D4B;margin:10px 0 6px}.spk-q:first-child{margin-top:0}.spk-q small{font-weight:500;color:#8B95A1}' +
+    s.textContent = '.spk{display:block}.spk-q{font-size:13px;font-weight:700;color:#333D4B;margin:10px 0 6px}.spk-q:first-child{margin-top:0}.spk-q small{font-weight:500;color:#8B95A1}' +
       '.spk-row{display:flex;flex-wrap:wrap;gap:6px}' +
-      '.spk-c{appearance:none;border:1px solid #E5E8EB;background:#fff;color:#4E5968;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;line-height:1.2;cursor:pointer;font-family:inherit;min-height:32px}' +
+      '.spk-c{appearance:none;border:1px solid #E5E8EB;background:#fff;color:#4E5968;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;font-family:inherit;min-height:32px}' +
       '.spk-c[aria-pressed="true"]{background:#3182F6;border-color:#3182F6;color:#fff}' +
       '.spk-sel,.spk-in{width:100%;border:1px solid #E5E8EB;border-radius:12px;background:#fff;color:#191F28;padding:9px 10px;font-size:16px;font-family:inherit;box-sizing:border-box}' +
-      '.spk-in{margin-top:6px}.spk-fee{margin-top:8px;font-size:11.5px;font-weight:700;color:#1B64DA;background:#EBF3FE;border-radius:10px;padding:7px 10px;line-height:1.5;word-break:keep-all}' +
-      '.spk-fee:empty{display:none}.spk-note{margin-top:8px;font-size:11px;color:#8B95A1;line-height:1.5;word-break:keep-all}';
+      '.spk-in{margin-top:6px}.spk-fee{margin-top:8px;font-size:13px;font-weight:700;color:#1B64DA;background:#EBF3FE;border-radius:10px;padding:7px 10px;line-height:1.5;word-break:keep-all}' +
+      '.spk-fee:empty{display:none}.spk-note{margin-top:8px;font-size:13px;color:#8B95A1;line-height:1.5;word-break:keep-all}';
     document.head.appendChild(s);
   }
   // el 안에 폼을 그린다. opt: { mode, onChange }
