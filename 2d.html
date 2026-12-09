@@ -5290,7 +5290,7 @@
             // ---- 화면 전환(V30 의 open·goHome 이 부른다). 지원하지 않는 브라우저·'동작 줄이기' 설정·브라우저가 이미 넘김 효과를 보여 준 뒤로가기는 바로 바꾼다 ----
             window.v44Slide = function (dir, run, ev) {
                 let can = false; try { can = typeof document.startViewTransition === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches && !(ev && ev.hasUAVisualTransition) && !document.hidden; } catch (e) {}
-                if (!can) return run();
+                if (!can || window.v623NoSlide) return run(); // v62.3: 날짜 창 ✍️ 직접 입력은 효과 없이 바로(누른 그 순간에 입력칸을 잡아야 아이폰 키보드가 뜬다)
                 const root = document.documentElement; let done = false; const once = () => { if (!done) { done = true; run(); } };
                 root.dataset.v44Dir = dir;
                 try { const t = document.startViewTransition(once); let live = true; // 빠르게 연달아 누르면 앞 전환은 건너뛴다(화면은 정상적으로 바뀜)
@@ -5408,14 +5408,9 @@
             dash.querySelector('#v44Add').addEventListener('click', openSheet);
             // v50: 옆으로 넘기기 — 첫 화면에서 손가락을 왼쪽으로 밀면 오른쪽의 「전체 메뉴」가 나오고, 전체 메뉴에서 오른쪽으로 밀면 첫 화면으로 돌아온다.
             // 화면 양끝 24px 에서 시작한 동작은 휴대폰의 '뒤로' 동작과 겹치므로 받지 않는다. 옆으로 굴러가는 칸(버튼 줄 등) 위에서도 받지 않는다.
-            (function () { let sx = 0, sy = 0, st = 0, okStart = false;
-                const hScroll = t => { for (let n = t; n && n !== main && n.nodeType === 1; n = n.parentElement) { if (/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName)) return true; const c = getComputedStyle(n); if (/(auto|scroll)/.test(c.overflowX) && n.scrollWidth > n.clientWidth + 1) return true; } return false; };
-                main.addEventListener('touchstart', e => { const t = e.touches[0]; okStart = e.touches.length === 1 && t.clientX > 24 && t.clientX < window.innerWidth - 24 && !hScroll(e.target); sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
-                main.addEventListener('touchend', e => { if (!okStart) return; okStart = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-                    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - st > 700) return;
-                    const v = main.dataset.v30View, go = v === 'home' && dx < 0 ? dash.querySelector('#v44More') : (v === 'menu' || v === 'cal') && dx > 0 ? document.querySelector('#v30Bar [data-v30-go="home"]') : null;
-                    if (go) go.click(); }, { passive: true });
-            })();
+            // v62.3: touchstart·touchmove·touchend·touchcancel 4가지로 다시 씀(soloCal.swipe) — 손가락을 따라오고, iOS 가 스크롤로 판단해 보내는 touchcancel 은 취소. #v59Cal 끌어내리기 서랍이 열려 있으면 넘기지 않음
+            soloCal.swipe(main, dir => { const v = main.dataset.v30View, b = v === 'home' && dir < 0 ? dash.querySelector('#v44More') : (v === 'menu' || v === 'cal') && dir > 0 ? document.querySelector('#v30Bar [data-v30-go="home"]') : null;
+                return b ? () => b.click() : null; }, () => !!document.querySelector('#v59Cal.v59open,#v59Cal.v59drag'));
             // v48: 머리글 맨 윗줄(앱 이름 + 설정)
             (function () { const hd = document.querySelector('header.ios-header'); if (!hd || document.getElementById('v48Brand')) return;
                 const tile = hd.querySelector('.w-9.h-9'); if (tile) tile.setAttribute('data-v48', 'tile');
@@ -5695,8 +5690,10 @@
             direct(d) {
                 closeDayDetailModal(); pend = d || '';
                 const b = document.querySelector('main button[data-v30-tab="variable"]') || document.querySelector('main button[data-v30-tab]');
-                if (b) b.click(); else if (typeof switchTab === 'function') switchTab('variable');
-                setTimeout(() => { putDate(); const i = document.getElementById('inputDate'); if (i) { i.focus(); try { i.scrollIntoView({ block: 'center' }); } catch (e) {} } }, 420); // 화면 넘김(slide) 뒤
+                window.v623NoSlide = true; try { if (b) b.click(); else if (typeof switchTab === 'function') switchTab('variable'); } finally { window.v623NoSlide = false; }
+                // v62.3: 기다리지 않고 지금(누른 손가락 동작 안에서) 날짜를 넣고 금액 칸을 잡는다 — iOS 는 setTimeout 뒤의 focus() 를 무시한다
+                const i = document.getElementById('inputDate'); if (i && pend) i.value = pend;
+                const a = document.getElementById('inputAmount') || i; if (a) { try { a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'center' }); } catch (e) {} }
             }
         });
         const sw = switchTab; switchTab = function () { const r = sw.apply(this, arguments); try { putDate(); } catch (e) {} return r; };

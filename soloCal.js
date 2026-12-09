@@ -15,28 +15,28 @@
   }
   const css = document.createElement('style'); css.id = 'v59Style';
   css.textContent = '.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}' +
-    '.calendar-grid>div.v61has{position:relative}.v61pen{position:absolute;left:4px;top:16px;font-style:normal;font-size:12px;line-height:1;color:#C2410C;font-weight:800;pointer-events:none}' + /* v61.1: 다이어리 있는 날 ✎ — 날짜 숫자 아래 왼쪽, 진한 주황 */
+    '.calendar-grid>div.v61has{position:relative}.v61pen{position:absolute;left:4px;top:16px;font-style:normal;font-size:13px;line-height:1;color:#C2410C;font-weight:800;pointer-events:none}' + /* v61.1: 다이어리 있는 날 ✎ — 날짜 숫자 아래 왼쪽, 진한 주황 */
     '#v61Diary>summary{list-style:none}#v61Diary>summary::-webkit-details-marker{display:none}#v61Diary>summary::after{content:" ▾";color:#94a3b8}#v61Diary[open]>summary::after{content:" ▴"}' + /* 2D 기본 칸 배치(2d.html 과 같은 값) */
     /* v38: 달력 제목·월 합계 */ ('.v38m{margin-top:18px}.v38m:first-child{margin-top:0}.v38h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 2px 8px}' +
-    '.v38h b{font-size:16px;font-weight:800;color:#191F28;letter-spacing:-.02em}.v38h span{font-size:11px;font-weight:700;white-space:nowrap}.v38h .p{color:#059669}.v38h .n{color:#E11D48}.v38tip{font-size:11px;color:#8B95A1;text-align:center;padding:0 0 8px}') +
+    '.v38h b{font-size:16px;font-weight:800;color:#191F28;letter-spacing:-.02em}.v38h span{font-size:13px;font-weight:700;white-space:nowrap}.v38h .p{color:#059669}.v38h .n{color:#E11D48}.v38tip{font-size:13px;color:#8B95A1;text-align:center;padding:0 0 8px}') +
     /* v59: 풀화면 달력 + 서랍 */ (
     'main[data-v30-view="cal"]>[data-v30-part="always"]:not(#v30Bar){display:none!important}' + // 위쪽 기간 고르기 줄은 달력 안의 연·월로 대신
-    '#v59Cal{position:relative;display:flex;flex-direction:column;gap:8px;min-height:240px;overflow:hidden;border-radius:22px;background:#fff;border:1px solid #E5E8EB;padding:8px 10px 10px;box-sizing:border-box}' +
+    '#v59Cal{touch-action:pan-y pinch-zoom;position:relative;display:flex;flex-direction:column;gap:8px;min-height:240px;overflow:hidden;border-radius:22px;background:#fff;border:1px solid #E5E8EB;padding:8px 10px 10px;box-sizing:border-box}' +
     '#v59Cal .v59hd{display:flex;align-items:center;gap:6px;min-width:0;flex:none}' +
     '#v59Cal .v59hd select{font:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:7px 8px;min-height:40px;background:#fff;border:1px solid #E5E8EB;color:#191F28}' +
     '#v59Cal .v59nav{flex:none;width:36px;height:40px;border-radius:999px;border:1px solid #E5E8EB;background:#fff;color:#4E5968;font-size:18px;line-height:1;cursor:pointer}' +
-    '#v59Cal .v59sum{flex:1;min-width:0;text-align:right;font-size:11.5px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden}#v59Cal .v59sum span{display:block;overflow:hidden;text-overflow:ellipsis}#v59Cal .v59sum .p{color:#059669}#v59Cal .v59sum .n{color:#E11D48}' +
-    '#v59Handle{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid #E5E8EB;background:#F7F8FA;color:#4E5968;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '#v59Cal .v59sum{flex:1;min-width:0;text-align:right;font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden}#v59Cal .v59sum span{display:block;overflow:hidden;text-overflow:ellipsis}#v59Cal .v59sum .p{color:#059669}#v59Cal .v59sum .n{color:#E11D48}' +
+    '#v59Handle{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid #E5E8EB;background:#F7F8FA;color:#4E5968;font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#v59Handle i{font-style:normal;display:inline-block;transition:transform .3s ' + EASE + '}#v59Handle[aria-expanded="true"] i{transform:rotate(180deg)}' +
     // 달력이 남는 높이를 다 쓴다: 요일 줄은 그대로, 날짜 6주는 같은 높이로 늘어난다
     '#v59Body{flex:1;min-height:0;display:flex;flex-direction:column}#v59Body .v38tip,#v59Body .v38h{display:none}' +
     '#v59Body .v38m{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}#v59Body .v38m>.space-y-3{flex:1;min-height:0;display:flex;flex-direction:column}#v59Body .v38m>.space-y-3>*+*{margin-top:4px!important}' +
     '#v59Body .calendar-grid:last-child{flex:1;min-height:0;grid-template-rows:repeat(var(--v59wk,5),minmax(0,1fr));gap:3px}' +
     '#v59Body .calendar-grid:last-child>div{height:auto!important;min-height:0;overflow:hidden}#v59Body .calendar-grid:last-child>div[onclick]{padding:3px 4px}' +
-    '#v59Body .calendar-grid:last-child>div[onclick]>span:first-child,#v59Body .calendar-grid:last-child>div[onclick]>div:first-child>span:first-child{font-size:12px}' +
-    '#v59Body .calendar-grid:last-child p{font-size:10px!important;letter-spacing:-.04em;line-height:1.25}' +
+    '#v59Body .calendar-grid:last-child>div[onclick]>span:first-child,#v59Body .calendar-grid:last-child>div[onclick]>div:first-child>span:first-child{font-size:13px}' +
+    '#v59Body .calendar-grid:last-child p{font-size:11.5px!important;letter-spacing:-.04em;line-height:1.25}' +
     '#v59Body .calendar-grid>div.v59today{outline:2px solid #3182F6!important;outline-offset:-2px}' +
-    '@media (min-width:640px){#v59Body .calendar-grid:last-child>div[onclick]>span:first-child{font-size:14px}#v59Body .calendar-grid:last-child p{font-size:12.5px!important}}' +
+    '@media (min-width:640px){#v59Body .calendar-grid:last-child>div[onclick]>span:first-child{font-size:14px}#v59Body .calendar-grid:last-child p{font-size:13px!important}}' +
     // 서랍: 위에서 내려온다. 뒤는 달력이 비치게 살짝 어둡게
     '#v59Dim{position:fixed;inset:0;background:rgba(30,28,24,.32);opacity:0;pointer-events:none;transition:opacity .3s ' + EASE + ';z-index:70}#v59Cal.v59open #v59Dim{opacity:1;pointer-events:auto}' +
     '#v59Drawer{position:fixed;left:0;right:0;top:0;margin:0 auto;width:100%;max-width:896px;max-height:92vh;max-height:92svh;display:flex;flex-direction:column;background:#fff;border-radius:0 0 22px 22px;box-shadow:0 18px 40px -18px rgba(15,23,42,.45);transform:translateY(-102%);transition:transform .3s ' + EASE + ';z-index:71;visibility:hidden;padding-top:env(safe-area-inset-top)}' +
@@ -45,12 +45,12 @@
     // v59.1: 넘칠 때는 아래가 흐려져 '더 있음'이 보이게(카드가 뚝 잘려 보이지 않게)
     '#v59Drawer .v59dw.v59more{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}' +
     '#v59Drawer .v59q{display:grid;gap:8px}#v59Drawer .v59g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#v59Drawer .v59s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}' +
-    '#v59Drawer button{min-width:0}#v59Drawer .v59q button{min-height:48px!important;border-radius:999px!important;padding:0 8px!important;font-size:12.5px!important;display:flex;align-items:center;justify-content:center;gap:4px}#v59Drawer .v59q button span{display:inline!important;font-size:16px!important;margin:0!important}' +
+    '#v59Drawer button{min-width:0}#v59Drawer .v59q button{min-height:48px!important;border-radius:999px!important;padding:0 8px!important;font-size:13px!important;display:flex;align-items:center;justify-content:center;gap:4px}#v59Drawer .v59q button span{display:inline!important;font-size:16px!important;margin:0!important}' +
     // 기능 카드: 아이콘 왼쪽 + 제목/설명 두 줄(작게)
     '#v59Drawer .v59g button{display:grid!important;grid-template-columns:30px minmax(0,1fr);column-gap:8px;row-gap:0;align-items:center;min-height:54px!important;padding:7px 10px!important;border-radius:18px!important}' +
-    '#v59Drawer .v59g button>span:first-child{grid-row:1/3;font-size:20px!important;text-align:center}#v59Drawer .v59g button>span:nth-child(2){font-size:13.5px!important;line-height:1.25}#v59Drawer .v59g button>span:nth-child(3){font-size:11px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v59Drawer .v59g button>span:nth-child(3):empty{display:none}' +
+    '#v59Drawer .v59g button>span:first-child{grid-row:1/3;font-size:20px!important;text-align:center}#v59Drawer .v59g button>span:nth-child(2){font-size:13.5px!important;line-height:1.25}#v59Drawer .v59g button>span:nth-child(3){font-size:13px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v59Drawer .v59g button>span:nth-child(3):empty{display:none}' +
     '#v59Drawer .v59s button{min-height:44px!important;border-radius:999px!important}' +
-    '#v59Close{flex:none;align-self:center;margin:0 0 6px;min-height:34px;padding:0 16px;border:0;background:transparent;color:#6B7684;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}' +
+    '#v59Close{flex:none;align-self:center;margin:0 0 6px;min-height:34px;padding:0 16px;border:0;background:transparent;color:#6B7684;font:inherit;font-size:13px;font-weight:800;cursor:pointer}' +
     '#v59Close::before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:#D1D6DB;margin:0 auto 6px}' +
     '@media (min-width:640px){#v59Drawer .v59g{grid-template-columns:repeat(3,minmax(0,1fr))}#v59Drawer{border-radius:0 0 24px 24px}}' +
     '@media (prefers-reduced-motion:reduce){#v59Drawer,#v59Dim,#v59Handle i{transition:none}}' +
@@ -72,7 +72,42 @@
     'body[data-theme="paper"] #v59Drawer .v59g button>span:nth-child(3){color:var(--muted-ink)!important}body[data-theme="paper"] #v59Drawer .v59g button>span:first-child,body[data-theme="paper"] #v59Drawer .v59g button i{color:var(--brass-ink)!important}' +
     'body[data-theme="paper"] #v59Drawer .v59s button{color:var(--muted-ink)!important}' +
     'body[data-theme="paper"] #v59Cal .v59sum .p{color:#5d7a52}body[data-theme="paper"] #v59Cal .v59sum .n{color:#b5603a}');
+  // v62.3: 📱 폰에서 날짜 창 = 아래에서 올라오는 시트. 키보드가 올라오면(visualViewport) 시트 바닥을 키보드 위로 올려 저장·닫기가 늘 보이게
+  css.textContent += '#dayDetailList{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#dayDetailModal #dayDetailList{font-size:15px}' +
+    '#dayDetailModal #dayDetailTitle{font-size:15px}#dayDetailModal button{min-height:44px;font-size:14px}#dayDetailModal #v61Diary>summary{min-height:44px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}' +
+    '#dayDetailModal>.ios-card{max-height:85vh;max-height:min(85dvh,calc(var(--vvh,100dvh) - 24px))}' +
+    '@media (max-width:639.98px){#dayDetailModal{align-items:flex-end!important;padding:0!important;bottom:var(--vvb,0px)!important}' +
+    'html:not(#v623) body #dayDetailModal>.ios-card{max-width:none!important;border-radius:22px 22px 0 0!important;max-height:86vh;max-height:min(86dvh,calc(var(--vvh,100dvh) - 12px))!important;' +
+    'padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}';
   (document.head || document.documentElement).appendChild(css);
+  if (window.visualViewport) { // --vvh: 지금 보이는 높이 · --vvb: 키보드 등에 가려진 아래쪽 높이(확대 중에는 건드리지 않음)
+    const vv = window.visualViewport, root = document.documentElement;
+    const fit = () => { if (vv.scale > 1.01) return; root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.style.setProperty('--vvb', Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px'); };
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+  }
+
+  // v62.3: 옆으로 넘기기(2D 첫 화면 ↔ 전체 메뉴 · 3D 달력 닫기). go(dir) → 그 방향으로 넘길 때 할 일(없으면 null). dir: -1 = 왼쪽으로 밀기, +1 = 오른쪽으로 밀기
+  // 첫 10px 로 가로/세로를 가른다 → 가로일 때만 화면이 손가락을 1/3 따라오고, 40px 또는 0.3px/ms(튕기기) 이상이면 넘긴다. 세로 성분이 가로의 0.6배를 넘거나 touchcancel 이면 취소.
+  // 화면 양끝 24px(아이폰 '뒤로' 동작) · 입력칸 · 옆으로 굴러가는 칸에서 시작한 동작은 받지 않는다.
+  function swipe(el, go, skip) {
+    let s = null;
+    const hScroll = t => { for (let n = t; n && n !== el && n.nodeType === 1; n = n.parentElement) { if (/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName)) return true; const c = getComputedStyle(n); if (/(auto|scroll)/.test(c.overflowX) && n.scrollWidth > n.clientWidth + 1) return true; } return false; };
+    const put = (x, anim) => { el.style.transition = anim ? 'transform .22s ' + EASE : 'none'; el.style.transform = x ? 'translateX(' + x.toFixed(1) + 'px)' : ''; if (!x && anim) setTimeout(() => { if (!s) el.style.transition = ''; }, 240); };
+    el.addEventListener('touchstart', e => { const t = e.touches[0]; s = null;
+      if (e.touches.length !== 1 || t.clientX <= 24 || t.clientX >= window.innerWidth - 24 || hScroll(e.target) || (skip && skip(e))) return;
+      s = { x: t.clientX, y: t.clientY, t: Date.now(), mode: '', dir: 0, dx: 0, dy: 0 }; }, { passive: true });
+    el.addEventListener('touchmove', e => { if (!s) return; if (e.touches.length !== 1) { cancel(); return; } const t = e.touches[0]; s.dx = t.clientX - s.x; s.dy = t.clientY - s.y;
+      if (!s.mode) { if (Math.abs(s.dx) < 10 && Math.abs(s.dy) < 10) return;
+        if (Math.abs(s.dx) <= Math.abs(s.dy) || !go(s.dx < 0 ? -1 : 1)) { s = null; return; } // 세로 = 스크롤에 맡김 · 갈 곳 없는 방향은 무시
+        s.mode = 'h'; s.dir = s.dx < 0 ? -1 : 1; }
+      if (e.cancelable) e.preventDefault(); // 가로로 정해진 뒤에는 화면이 위아래로 흔들리지 않게
+      put(Math.max(0, s.dx * s.dir) * s.dir / 3); }, { passive: false });
+    const cancel = () => { if (s && s.mode) put(0, true); s = null; };
+    el.addEventListener('touchend', e => { if (!s || !s.mode) { s = null; return; } const t = e.changedTouches[0], dx = (t.clientX - s.x) * s.dir, dy = Math.abs(t.clientY - s.y), v = dx / Math.max(1, Date.now() - s.t), dir = s.dir;
+      s = null; const ok = dx > 0 && (dx >= 40 || (v >= 0.3 && dx >= 16)) && dy <= dx * 0.6, run = ok && go(dir);
+      if (run) { put(0); run(); } else put(0, true); }, { passive: true });
+    el.addEventListener('touchcancel', cancel, { passive: true }); // iOS 는 스크롤로 판단하면 touchend 대신 이것을 보낸다 → 넘기지 않고 제자리로
+  }
 
   // ---- 전체 메뉴·서랍 버튼(2D v30 에서 옮김). [키, 아이콘, 이름, 설명] ----
   const MENU = {
@@ -284,9 +319,9 @@
     // 높이: 화면에서 위쪽(머리글 등) 아래 남는 만큼(svh = 주소창이 펴진 높이 → 주소창이 접혀도 바뀌지 않아 떨리지 않음). 폭이 바뀌거나 이 화면을 열 때만 잰다
     let sizedW = 0;
     // v59.1: px 로 정확히 맞춘다(카드 아래 모서리까지 화면 안). 글꼴이 늦게 들어와 머리글 높이가 바뀌어도 다시 맞춘다
-    const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.appendChild(probe);
+    const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none;box-sizing:content-box;padding-bottom:env(safe-area-inset-bottom,0px)'; document.body.appendChild(probe);
     function size() { if (!isCal()) return; sizedW = window.innerWidth; const top = Math.round(sec.getBoundingClientRect().top + window.scrollY);
-      const vh = Math.min(probe.offsetHeight || window.innerHeight, window.innerHeight + 200); sec.style.height = Math.max(240, vh - top - 12) + 'px'; }
+      const sab = parseFloat(getComputedStyle(probe).paddingBottom) || 0, vh = Math.min((probe.offsetHeight - sab) || window.innerHeight, window.innerHeight + 200); sec.style.height = Math.max(240, vh - top - 12 - sab) + 'px'; }
     try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => size()); } catch (e) {}
     try { const ro = new ResizeObserver(() => { if (isCal()) size(); }); (o.watch || []).forEach(q => { const el = document.querySelector(q); if (el) ro.observe(el); }); } catch (e) {}
     window.addEventListener('resize', () => { if (isCal() && window.innerWidth !== sizedW) size(); });
@@ -412,5 +447,5 @@
   function dayAttach(a) { DA = Object.assign(DA, a || {}); }
   function diaryReset() { Object.keys(MON).forEach(k => delete MON[k]); BLOCKED = false; diaryMarks(document); } // 로그인·로그아웃 뒤
 
-  window.soloCal = { MENU, gridHtml, month, monthSum, dayRowsHtml, hook, safeLink, openReceipt: id => HOOK.receipt && HOOK.receipt(String(id)), editEntry: id => HOOK.edit && HOOK.edit(String(id)), mountDay, ensureDay, create, drawerHtml, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
+  window.soloCal = { swipe, MENU, gridHtml, month, monthSum, dayRowsHtml, hook, safeLink, openReceipt: id => HOOK.receipt && HOOK.receipt(String(id)), editEntry: id => HOOK.edit && HOOK.edit(String(id)), mountDay, ensureDay, create, drawerHtml, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
 })();

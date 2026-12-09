@@ -5173,6 +5173,7 @@ function closeCal() { if (calLayer.hidden) return; cal3.setDrawer(false); window
 calLayer.querySelector('[data-v60="back"]').addEventListener('click', () => closeCal());
 window.addEventListener('keydown', e => { if (!isCalOpen() && !dayOpen()) return;
   if (e.key !== 'Escape') { if (!(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) e.stopImmediatePropagation(); return; } // 달력이 떠 있는 동안 방향키로 3D 카메라가 돌지 않게
+soloCal.swipe(calLayer, dir => (dir > 0 && !dayOpen() ? () => closeCal() : null), () => cal3.isOpen()); // v62.3: 달력에서 오른쪽으로 밀면 3D 가게로(2D 전체 메뉴 → 첫 화면과 같은 방향)
   if (document.querySelector('.stk-sheet:not([hidden])')) return; // 스티커 창이 먼저 닫힌다(soloStickers)
   const deco = document.getElementById('decoModal'); if (deco && !deco.classList.contains('hidden')) { e.stopImmediatePropagation(); soloTheme.closeDeco(); return; } // v61.4: 꾸미기 창만 닫는다(아래 서랍까지 함께 닫히지 않게)
   e.stopImmediatePropagation();
@@ -5209,7 +5210,8 @@ soloCal.dayAttach({ // v61: 2D 와 같은 날짜 창 버튼을 3D 화면으로
   user: () => (isLive() && fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid === REAL.uid ? { uid: REAL.uid } : null), demo: () => !isLive(),
   fb: () => (isLive() && REAL.db && FSm ? { db: REAL.db, doc: FSm.doc, getDoc: FSm.getDoc, setDoc: FSm.setDoc, deleteDoc: FSm.deleteDoc, collection: FSm.collection, query: FSm.query, where: FSm.where, getDocs: FSm.getDocs } : null),
   pickle() { closeCal(); setTimeout(openAi, 60); },                       // 🤖 AI 비서(피클)
-  direct(d) { closeCal(); setTimeout(() => { EN.date = d || ''; openSm('entry'); EN.date = d || ''; const i = smBody.querySelector('#enDate'); if (i) { if (d) i.value = d; i.focus(); } }, 60); }
+  direct(d) { closeCal(); EN.date = d || ''; openSm('entry'); EN.date = d || ''; const i = smBody.querySelector('#enDate'); if (i && d) i.value = d; // v62.3: 누른 그 순간에(iOS 는 setTimeout 뒤 focus 를 무시)
+    const a = smBody.querySelector('#fAmt2') || i; if (a) try { a.focus({ preventScroll: true }); } catch (e) {} }
 });
 ['input', 'change'].forEach(t => smEl.addEventListener(t, e => { if (e.target && e.target.id === 'enDate' && smOpen === 'entry') EN.date = e.target.value; }));
 { const _closeSm_v61 = closeSm; closeSm = function () { EN.date = ''; return _closeSm_v61.apply(this, arguments); }; } // 그 날짜는 입력 화면에 있는 동안만
