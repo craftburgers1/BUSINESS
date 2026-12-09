@@ -191,7 +191,7 @@
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
 <script>soloTheme.sprite()</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
-<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v61.5</small></div>
+<div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small>v61.6</small></div>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
@@ -1177,7 +1177,8 @@
             <p class="text-[10px] text-slate-300">© 가게콕핏. All rights reserved.</p>
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
-                <summary class="cursor-pointer inline-block">v61.5 · 버전 기록</summary>
+                <summary class="cursor-pointer inline-block">v61.6 · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v61.6 — 지난달 고정비를 불러올 때 각 항목의 원래 날짜(일)를 유지(31일 등은 말일 보정). 메모 앞 '(지난달 복사)'가 겹쳐 붙지 않게.</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.5 — 피클이 식자재 매입 단가가 오르면 알려 주고, 메뉴별 원가·마진과 적정 판매가를 제안해요(AI 지침 v47). 홈 상단에 「앱 설명」 버튼</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.4 — 3D에서 뒤로가기를 누르면 맨 위 창부터 하나씩 닫혀요(시트·가구 창·AI 비서·꾸미기·스티커·달력 서랍 모두). 다 닫힌 3D 가게에서만 이전 페이지로 나가요</p>
                 <p class="mt-1 leading-relaxed break-keep">v61.3.1 — 3D 벽걸이 달력을 손가락으로 눌렀을 때 날짜 창이 따라 열리지 않도록 한 번 더 단단히 막았어요</p>
@@ -1822,6 +1823,17 @@
             }
         }
 
+        // v61.6: 지난달 고정비 복사 — 원래 날짜의 일(day)을 이번 달에 그대로(그 달에 없는 날은 말일로). 일을 못 읽으면 1일
+        function fixedCopyDate(srcDate, ym) {
+            const [y, m] = ym.split('-').map(Number), last = new Date(y, m, 0).getDate();
+            const d = parseInt(String(srcDate || '').split('-')[2], 10);
+            return `${ym}-${String(Math.min(d >= 1 ? d : 1, last)).padStart(2, '0')}`;
+        }
+        // 원본 메모 앞의 '(지난달 복사)'를 떼고 한 번만 붙인다(복사를 거듭해도 쌓이지 않게)
+        function fixedCopyMemo(memo) {
+            const m = String(memo || '').replace(/^(\s*\(지난달 복사\)\s*)+/, '');
+            return m ? `(지난달 복사) ${m}` : '(지난달 복사)';
+        }
         async function checkAndCopyPrevFixedExpenses() {
             const currentYearStr = document.getElementById('yearSelect').value;
             const currentMonthStr = document.getElementById('monthSelect').value;
@@ -1862,24 +1874,24 @@
             });
 
             if (currentFixedEntries.length > 0) {
-                if (!confirm(`이번달(${curM}월)에 이미 ${currentFixedEntries.length}건의 고정비가 있습니다.\n지난달(${prevM}월) 고정비 ${prevFixedEntries.length}건을 추가로 가져올까요?`)) {
+                if (!confirm(`이번달(${curM}월)에 이미 ${currentFixedEntries.length}건의 고정비가 있습니다.\n지난달(${prevM}월) 고정비 ${prevFixedEntries.length}건을 추가로 가져올까요?\n지난달 각 항목의 날짜(일)를 그대로 이번 달로 옮겨 넣습니다.`)) {
                     return;
                 }
             } else {
-                if (!confirm(`지난달(${prevM}월) 고정비 내역이 ${prevFixedEntries.length}건 존재합니다.\n이번달(${curM}월)에도 그대로 자동 입력할까요?`)) {
+                if (!confirm(`지난달(${prevM}월) 고정비 내역이 ${prevFixedEntries.length}건 존재합니다.\n이번달(${curM}월)에도 그대로 자동 입력할까요?\n지난달 각 항목의 날짜(일)를 그대로 이번 달로 옮겨 넣습니다.`)) {
                     return;
                 }
             }
 
-            const targetDate = `${currentYearStr}-${currentMonthStr}-01`;
             for (const item of prevFixedEntries) {
+                const targetDate = fixedCopyDate(item.date, `${currentYearStr}-${currentMonthStr}`);
                 const newEntry = {
                     id: Date.now().toString() + Math.random().toString(36).substring(2, 5),
                     type: 'fixed',
                     date: targetDate,
                     category: item.category,
                     amount: item.amount,
-                    memo: item.memo ? `(지난달 복사) ${item.memo}` : '(지난달 복사)',
+                    memo: fixedCopyMemo(item.memo),
                     ...(item.scope ? { scope: item.scope } : {}) // v17: 원래 항목의 scope 그대로
                 };
 
@@ -2560,8 +2572,8 @@
             const pY = String(prevY), pM = String(prevM).padStart(2, '0');
             const prev = dbData.filter(item => item.type === 'fixed' && item.date && item.date.split('-')[0] === pY && item.date.split('-')[1] === pM);
             if (prev.length === 0) { showDemoToast(`지난달(${prevM}월) 고정비 샘플이 없어요 · ${DEMO_TOAST_MSG}`); return; }
-            if (!confirm(`지난달(${prevM}월) 고정비 ${prev.length}건을 이번달(${curM}월)로 가져올까요? (체험판: 저장되지 않음)`)) return;
-            prev.forEach((item, i) => dbData.push({ id: 'demo-copy-' + Date.now() + '-' + i, type: 'fixed', date: `${yStr}-${mStr}-01`, category: item.category, amount: item.amount, memo: item.memo ? `(지난달 복사) ${item.memo}` : '(지난달 복사)', ...(item.scope ? { scope: item.scope } : {}) }));
+            if (!confirm(`지난달(${prevM}월) 고정비 ${prev.length}건을 이번달(${curM}월)로 가져올까요?\n지난달 각 항목의 날짜(일)를 그대로 이번 달로 옮겨 넣습니다. (체험판: 저장되지 않음)`)) return;
+            prev.forEach((item, i) => dbData.push({ id: 'demo-copy-' + Date.now() + '-' + i, type: 'fixed', date: fixedCopyDate(item.date, `${yStr}-${mStr}`), category: item.category, amount: item.amount, memo: fixedCopyMemo(item.memo), ...(item.scope ? { scope: item.scope } : {}) }));
             renderDashboard();
             showDemoToast();
         };
@@ -5270,7 +5282,7 @@
             };
 
             // ---- 계기판 ----
-            const APP_VERSION = 'v61.5'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
+            const APP_VERSION = 'v61.6'; // 화면에 보이는 앱 버전(첫 화면 아래 · 설정 창). 바닥글 버전 기록·여는 화면과 함께 올린다
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
             dash.innerHTML =
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
