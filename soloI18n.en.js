@@ -2389,6 +2389,24 @@
 "산 내용 바로가기":"View what I bought","🛒 산 내용 바로가기":"🛒 View what I bought","↗ 산 내용 바로가기":"↗ View what I bought","구매 링크 (선택 · 인터넷에서 산 것)":"Purchase link (optional · online orders)","예: 쿠팡·네이버 주문내역 주소":"e.g. your online order page URL","영수증·구매 링크 붙이기":"Attach receipt / purchase link","🧾 영수증·구매 링크 붙이기":"🧾 Attach receipt / purchase link","📷 사진 골라 붙이기":"📷 Pick a photo to attach","🗂️ 이 달 영수증에서 고르기":"🗂️ Pick from this month's receipts","🛒 구매 링크 (인터넷 주문·상품 페이지)":"🛒 Purchase link (online order / product page)","링크 지우기":"Remove link","아직 붙인 영수증이 없어요":"No receipts attached yet","이 달에 고를 영수증이 없어요":"No receipts to pick this month",
 "공지":"Notice",
 "운영자":"Admin",
-"공지 {0}건":"Notices ({0})"};
+"공지 {0}건":"Notices ({0})",
+"🤖 AI 비서(피클) — 최초 {0}회 연결 후, 이후 {1}초 자동 입력":"🤖 AI assistant (Pickle) — connect once first, then {1}-second auto entry",
+"참고용 간이 장부입니다 (세무 신고용 아님)":"Simplified ledger for reference only (not for tax filing)",
+"📅 연간 전체":"📅 Full year",
+"예정":"Planned",
+"전월 복사":"Copied from last month",
+"합계 제외(채널과 중복)":"Excluded from total (duplicates channels)",
+"🧾 오늘 매출 확인 ›":"🧾 Today's sales ›",
+"🧾 오늘 매출 확인":"🧾 Today's sales",
+"📈 과거 데이터 부족으로 월말 예상 어려움":"📈 Not enough past data for a month-end forecast",
+"오늘 이후 날짜라 위 숫자(오늘까지 실제)에서 뺐어요":"Dated after today, so left out of the figures above (actual through today)",
+"미입력":"Not entered",
+"수정·삭제":"Edit · Delete",
+"이 내역 수정":"Edit this entry",
+"수정 취소":"Cancel edit",
+"✏️ 수정 내용 저장":"✏️ Save changes",
+"✏️ 내역 수정 중 · 저장하면 이 내역이 바뀌어요":"✏️ Editing an entry · saving will update it",
+"✏️ 내역 수정":"✏️ Edit entry",
+"비품/소모품":"Supplies/equipment"};
 (window.soloI18nDemo = window.soloI18nDemo || {}).en = {"가게콕핏 PRO 체험 매장":"StoreCockpit PRO Demo Diner","홀 매출":"Dine-in sales","배민 매출":"DoorDash sales","쿠팡이츠 매출":"Uber Eats sales","주말 홀 매출":"Weekend dine-in","배민 주문":"DoorDash orders","쿠팡이츠 주문":"Uber Eats orders","배달앱 수수료":"Delivery app fees","배달앱 광고 충전":"Delivery app ads top-up","배민·쿠팡이츠 중개·결제 수수료 약 {0}% ({1}일분)":"DoorDash/Uber Eats commission ~{0}% (day {1})","배민·쿠팡이츠 중개·결제 수수료 약 {0}% ({1}~{2}일분)":"DoorDash/Uber Eats commission ~{0}% (days {1}–{2})","가게 부담 배달비 {0}건×{1}원 ({2}일분)":"Delivery fees paid by shop, {0} orders (day {2})","가게 부담 배달비 {0}건×{1}원 ({2}~{3}일분)":"Delivery fees paid by shop, {0} orders (days {2}–{3})","{0}월 알바 급여 {1}명 (주휴 포함)":"Part-time payroll for {M0}, {1} staff","{0}월 매장 월세":"Shop rent ({M0})","{0}월 상가 관리비":"Building maintenance fee ({M0})","인터넷·포스 회선":"Internet & POS line","화재·영업배상 보험":"Fire & liability insurance","식자재 도매 (패티·번)":"Wholesale (patties & buns)","야채 도매 (양상추·토마토)":"Produce (lettuce & tomatoes)","정육 (다짐육)":"Butcher (ground beef)","치즈·소스 일괄 구매":"Cheese & sauces (bulk)","떡볶이":"Pizza slice","심부름":"Helping out at home","이번 달 용돈":"This month's allowance","공책·펜":"Notebook & pens","버스":"Bus","민지":"Mia","준호":"Jake","수아":"Sophie","하린":"Hannah","자전거 사기":"Buy a bike"};
 if (window.soloI18n && window.soloI18n._dictReady) window.soloI18n._dictReady("en");

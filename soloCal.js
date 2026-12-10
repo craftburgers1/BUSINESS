@@ -15,6 +15,7 @@
   }
   const css = document.createElement('style'); css.id = 'v59Style';
   css.textContent = '.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}' +
+    '.v625cellplan>p:not(:first-child){opacity:.45}.v625fut{opacity:.62}.v625fut .v625b{opacity:1}' + /* v62.5: 예정(오늘 이후) 흐리게 */
     '.calendar-grid>div.v61has{position:relative}.v61pen{position:absolute;left:4px;top:16px;font-style:normal;font-size:13px;line-height:1;color:#C2410C;font-weight:800;pointer-events:none}' + /* v61.1: 다이어리 있는 날 ✎ — 날짜 숫자 아래 왼쪽, 진한 주황 */
     '#v61Diary>summary{list-style:none}#v61Diary>summary::-webkit-details-marker{display:none}#v61Diary>summary::after{content:" ▾";color:#94a3b8}#v61Diary[open]>summary::after{content:" ▴"}' + /* 2D 기본 칸 배치(2d.html 과 같은 값) */
     /* v38: 달력 제목·월 합계 */ ('.v38m{margin-top:18px}.v38m:first-child{margin-top:0}.v38h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 2px 8px}' +
@@ -121,6 +122,24 @@
     SMALL: 'min-h-[52px] rounded-2xl bg-white border border-slate-200 text-slate-700 text-xs font-bold px-1 break-keep'
   };
 
+  // ---- v62.5: 오늘(한국시간) 이후 = 「예정」 · 같은 날 채널 매출이 있으면 '일일 총매출'은 합계에서 뺀다(이중 계산 방지) ----
+  function todayStr() { let y, m, d; try { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date()), g = t => +p.find(x => x.type === t).value; y = g('year'); m = g('month'); d = g('day'); }
+    catch (e) { const n = new Date(); y = n.getFullYear(); m = n.getMonth() + 1; d = n.getDate(); }
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+  const isFuture = x => !!x && String(x.date || '') > todayStr();
+  // 규칙: 같은 날짜에 채널별 매출(홀·배민·쿠팡이츠·요기요·땡겨요 등)이 하나라도 있으면 그날 '일일 총매출'은 합계에 넣지 않는다(채널 합계만 반영)
+  const isTotalSale = x => !!x && x.type === 'sales' && /총\s*매출/.test(String(x.category || ''));
+  const isChannelSale = x => !!x && x.type === 'sales' && !isTotalSale(x) && /홀|매장|배민|배달|쿠팡|요기요|땡겨요|포장/.test(String(x.category || ''));
+  function shadowTotals(entries) { const ch = new Set(), out = new Set(); (entries || []).forEach(x => { if (isChannelSale(x)) ch.add(String(x.date)); });
+    (entries || []).forEach(x => { if (isTotalSale(x) && ch.has(String(x.date))) out.add(String(x.id)); }); return out; }
+  const isCopied = x => !!x && (!!x.copiedFromMonth || /^\s*[(（]\s*지난\s*달\s*복사/.test(String(x.memo || '')));
+  const memoOf = x => window.soloSearch && soloSearch.cleanMemo ? soloSearch.cleanMemo(x && x.memo) : String((x && x.memo) || '');
+  const BADGE = 'inline-block px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap align-middle';
+  function badges(x, shadow) { // 날짜 상세·2D 내역 목록이 같이 쓴다
+    return (isFuture(x) ? '<span class="v625b v625plan ' + BADGE + ' bg-amber-100 text-amber-800 border border-amber-300" title="오늘 이후 날짜 — 오늘까지 실적에서 빠지고 예정으로 따로 셉니다">예정</span>' : '') +
+      (isCopied(x) ? '<span class="v625b ' + BADGE + ' bg-slate-100 text-slate-500 border border-slate-200" title="지난달 고정비에서 복사한 내역">전월 복사</span>' : '') +
+      (shadow && shadow.has(String(x.id)) ? '<span class="v625b ' + BADGE + ' bg-slate-100 text-slate-500 border border-slate-200" title="같은 날 채널별 매출이 있어 합계에는 채널 매출만 반영해요">합계 제외(채널과 중복)</span>' : ''); }
+
   function gridHtml(Y, M, entries) {
     let yearOptionsHtml = '';
     for (let y = 2020; y <= 2040; y++) {
@@ -135,9 +154,9 @@
     const firstDayIndex = new Date(Y, M - 1, 1).getDay();
     const lastDate = new Date(Y, M, 0).getDate();
 
-    const dayMap = {};
+    const dayMap = {}, shadow = shadowTotals(entries), today = todayStr();
     (entries || []).forEach(item => {
-        if (!item.date) return;
+        if (!item.date || shadow.has(String(item.id))) return;
         const p = item.date.split('-');
         if (parseInt(p[0]) === Y && parseInt(p[1]) === M) {
             const day = parseInt(p[2]);
@@ -186,13 +205,14 @@
         else if (dayOfWeek === 6) textColor = 'text-blue-500 font-bold';
 
         const hasData = dayData && (dayData.sales > 0 || dayData.expense > 0);
+        const ds = `${Y}-${M.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}`, plan = hasData && ds > today; // v62.5: 오늘 이후 칸 = 예정(흐리게)
 
         html += `
             <div onclick="openDayDetailModal('${Y}-${M.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}')" 
                  class="h-16 p-1 border border-slate-100 rounded-lg hover:bg-blue-50/60 cursor-pointer transition flex flex-col justify-between ${hasData ? 'bg-white shadow-2xs' : 'bg-slate-50/30'}">
                 <span class="text-[10px] ${textColor} block truncate min-w-0"${holidayName ? ` title="${holidayName}"` : ''}>${d}${holidayName ? `<span class="ml-0.5 text-[8px] font-semibold tracking-tight">${holidayShort}</span>` : ''}</span>
-                <div class="space-y-0.5 text-right">
-                    ${dayData && dayData.sales > 0 ? `<p class="text-[9px] font-bold text-emerald-600 truncate">+${(dayData.sales/10000).toFixed(0)}만</p>` : ''}
+                <div class="space-y-0.5 text-right${plan ? ' v625cellplan' : ''}"${plan ? ' title="예정 — 아직 오지 않은 날짜"' : ''}>
+                    ${plan ? '<p class="text-[8px] font-bold text-amber-700 leading-none">예정</p>' : ''}${dayData && dayData.sales > 0 ? `<p class="text-[9px] font-bold text-emerald-600 truncate">+${(dayData.sales/10000).toFixed(0)}만</p>` : ''}
                     ${dayData && dayData.expense > 0 ? `<p class="text-[9px] font-bold text-rose-500 truncate">-${(dayData.expense/10000).toFixed(0)}만</p>` : ''}
                 </div>
             </div>
@@ -204,7 +224,7 @@
   }
 
   // 풀화면 달력 한 장: v38 제목(연·월 + 월 합계) + 칸 + 날짜 스티커(v18 자리 · v52/v58 그림)
-  function monthSum(entries, y, m) { let a = 0, b = 0; (Array.isArray(entries) ? entries : []).forEach(x => { if (!x || !x.date) return; const p = x.date.split('-'); if (+p[0] !== y || +p[1] !== m) return; if (x.type === 'sales') a += Number(x.amount) || 0; else b += Number(x.amount) || 0; }); return { a, b }; }
+  function monthSum(entries, y, m) { let a = 0, b = 0; const sh = shadowTotals(entries); (Array.isArray(entries) ? entries : []).forEach(x => { if (!x || !x.date) return; const p = x.date.split('-'); if (+p[0] !== y || +p[1] !== m || sh.has(String(x.id))) return; if (x.type === 'sales') a += Number(x.amount) || 0; else b += Number(x.amount) || 0; }); return { a, b }; }
   const man = n => n >= 10000 ? Math.round(n / 10000).toLocaleString() + '만' : (Math.round(n) || 0).toLocaleString() + '원';
   function stickerDecorate(container, map) { // 2D v18DecorateCalendar 와 같은 자리
     if (!container || !map || !Object.keys(map).length) return;
@@ -255,21 +275,23 @@
   }
   function dayRowsHtml(dayEntries) {
     let html = '<div class="space-y-1.5">';
+    const shadow = shadowTotals(dayEntries);
     dayEntries.forEach(item => {
-        const isSales = item.type === 'sales', idj = escapeHtml(JSON.stringify(String(item.id)));
+        const isSales = item.type === 'sales', idj = escapeHtml(JSON.stringify(String(item.id))), memo = memoOf(item), fut = isFuture(item);
         html += `
-            <div class="flex justify-between items-center p-2.5 rounded-xl ${isSales ? 'bg-emerald-50 text-emerald-900 border border-emerald-100' : 'bg-rose-50 text-rose-900 border border-rose-100'}">
+            <div class="flex justify-between items-center p-2.5 rounded-xl${fut ? ' v625fut' : ''} ${isSales ? 'bg-emerald-50 text-emerald-900 border border-emerald-100' : 'bg-rose-50 text-rose-900 border border-rose-100'}">
                 ${receiptCell(item, idj)}<div class="flex-1 pr-2 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isSales ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isSales ? '수입' : '지출'}</span>
-                        <span class="font-bold text-slate-800">${escapeHtml(item.category)}</span>
+                    <div class="flex flex-wrap items-center gap-1">
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap ${isSales ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isSales ? '수입' : '지출'}</span>
+                        <span class="font-bold text-slate-800 break-keep">${escapeHtml(item.category)}</span>${badges(item, shadow)}
                     </div>
-                    ${item.memo ? `<p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(item.memo)}</p>` : ''}${linkPill(item)}
+                    ${memo ? `<p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(memo)}</p>` : ''}${linkPill(item)}
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <span class="font-bold text-xs ${isSales ? 'text-emerald-600' : 'text-rose-600'}">
                         ${isSales ? '+' : '-'}${escapeHtml(item.amount.toLocaleString())}원
-                    </span>${HOOK.edit ? `
+                    </span>${HOOK.modify ? `
+                    <button type="button" onclick="soloCal.modifyEntry(${idj})" class="v625mod text-slate-400 hover:text-blue-600 px-0.5 py-1 text-sm leading-none" title="이 내역 수정" aria-label="이 내역 수정">✏️</button>` : ''}${HOOK.edit ? `
                     <button type="button" onclick="soloCal.editEntry(${idj})" class="v62edit text-slate-400 hover:text-blue-600 px-0.5 py-1 text-base font-bold leading-none" title="영수증·구매 링크 붙이기" aria-label="영수증·구매 링크 붙이기">⋯</button>` : ''}
                     <button onclick="deleteEntry(${idj})" class="text-slate-400 hover:text-rose-600 p-1 transition" title="삭제">
                         <i class="fa-solid fa-trash-can text-sm"></i>
@@ -447,5 +469,6 @@
   function dayAttach(a) { DA = Object.assign(DA, a || {}); }
   function diaryReset() { Object.keys(MON).forEach(k => delete MON[k]); BLOCKED = false; diaryMarks(document); } // 로그인·로그아웃 뒤
 
-  window.soloCal = { swipe, MENU, gridHtml, month, monthSum, dayRowsHtml, hook, safeLink, openReceipt: id => HOOK.receipt && HOOK.receipt(String(id)), editEntry: id => HOOK.edit && HOOK.edit(String(id)), mountDay, ensureDay, create, drawerHtml, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
+  window.soloCal = { swipe, MENU, gridHtml, month, monthSum, dayRowsHtml, hook, safeLink, openReceipt: id => HOOK.receipt && HOOK.receipt(String(id)), editEntry: id => HOOK.edit && HOOK.edit(String(id)), modifyEntry: id => HOOK.modify && HOOK.modify(String(id)),
+    todayStr, isFuture, isTotalSale, isChannelSale, shadowTotals, isCopied, badges, mountDay, ensureDay, create, drawerHtml, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
 })();
