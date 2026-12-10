@@ -443,8 +443,8 @@ body.sm-open #xh,body.sm-open #tags{opacity:0}
 .rcchip{position:relative;display:inline-block;margin:6px 6px 0 0}.rcchip img{width:44px;height:44px;object-fit:cover;border-radius:8px;display:block}
 .rcchip button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#4a3b30;color:#fff;font-size:13px}
 .rcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.rcgrid>button{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#f4ece1;display:flex;align-items:center;justify-content:center;font-size:24px}
-.rcgrid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rcgrid>button{position:relative;aspect-ratio:1;border-radius:12px!important;overflow:hidden;background:#f4ece1;display:flex;align-items:center;justify-content:center;font-size:24px}
+.rcgrid img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fbf7f1}
 .rcgrid em{position:absolute;left:0;right:0;bottom:0;background:rgba(40,30,20,.6);color:#fff;font-style:normal;font-size:13px;font-weight:700;padding:2px 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rcview{display:flex;justify-content:center;margin:0 0 10px;background:#f4ece1;border-radius:14px;min-height:160px;align-items:center;font-size:40px}
 .rcview img{max-width:100%;max-height:55vh;border-radius:12px}
@@ -547,7 +547,7 @@ body[data-theme="paper"] .row .cpq{background:var(--butter);color:var(--brass-in
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="ai" class="aimodal" hidden role="dialog" aria-modal="true" aria-labelledby="aiTitle">
   <div class="aibg" data-close></div>
-  <div class="aisheet"><div class="aigrab"></div><div class="aihead"><h2 id="aiTitle">🤖 AI 비서(피클)로 10초 자동 입력</h2><button class="aix" type="button" data-close aria-label="닫기">✕</button></div><div class="aibody" id="aiBody"></div></div>
+  <div class="aisheet"><div class="aigrab"></div><div class="aihead"><h2 id="aiTitle">🤖 AI 비서(피클) — 최초 1회 연결 후, 이후 10초 자동 입력</h2><button class="aix" type="button" data-close aria-label="닫기">✕</button></div><div class="aibody" id="aiBody"></div></div>
 </div>
 
 <div id="sm" class="aimodal" hidden role="dialog" aria-modal="true" aria-labelledby="smTitle">
@@ -794,7 +794,7 @@ const ACCOUNT_RULES = [
   ['임차료', ['월세','임대','임차','렌트']],
   ['인건비', ['인건비','급여','알바','직원','시급','4대보험','퇴직','아르바이트']],
   ['지급수수료', ['수수료','배달','배민','쿠팡이츠','요기요','땡겨요','정산','pg','카드']],
-  ['소모품비', ['포장','용기','소모품','비닐','봉투','위생','장갑','세제','키친타올','화장지']],
+  ['소모품비', ['포장','용기','소모품','비품','비닐','봉투','위생','장갑','세제','키친타올','화장지']],
   ['광고선전비', ['광고','홍보','마케팅','전단','현수막','배너','sns']],
   ['통신비', ['통신','인터넷','핸드폰','휴대폰','전화','kt','skt','lgu','알뜰폰','sk텔레콤','lg유플러스','lgu+','전화요금']],
   ['수도광열비', ['관리비','수도','가스','전기','냉난방','상하수도']],
@@ -1728,7 +1728,7 @@ function renderLivePanel() {
       ${amtField('예: 1,200,000')}</div>
       <div class="factions"><button class="cancel" data-act="cancel">취소</button><button class="save" data-act="save-fix">${LIVE_SAVE}</button></div></div>`;
   } else if (activeKey === 'ledger') {
-    pTag.textContent = `${e1} ${n1} · ☁ 내 장부`; pTitle.textContent = `📒 ${mo.k.m}월 복식장부`;
+    pTag.textContent = `${e1} ${n1} · ☁ 내 장부 · 참고용 간이 장부입니다 (세무 신고용 아님)`; pTitle.textContent = `📒 ${mo.k.m}월 복식장부`;
     const E = journalLive(ledgerAll), tb = trialLive(E);
     h += `<div class="mode" role="tablist"><button data-mode="biz" class="${ledgerAll ? '' : 'on'}" role="tab" aria-selected="${!ledgerAll}">🏪 사업 전용</button><button data-mode="all" class="${ledgerAll ? 'on' : ''}" role="tab" aria-selected="${ledgerAll}">👛 전체</button></div>`;
     h += cards3(['매출', mo.s], ['가게 지출', mo.exp], ['순익', mo.net]);
@@ -1834,7 +1834,7 @@ function renderPanel() {
     h += all.map(x => `<div class="row${x.id === lastNewId ? ' new' : ''}"><div class="l"><span class="d num">${md(x.date)}</span><span>${esc(x.label)}</span></div><b class="num" style="color:${x.kind === '+' ? 'var(--pos)' : 'var(--ink)'}">${x.kind}${won(x.amount)}</b></div>`).join('') || '<div class="empty">아직 내역이 없어요.</div>';
     h += `</div><p class="hintp">수입·생활비는 💻 가계부 노트, 식비는 🧊 냉장고, 고정 지출은 🗄️ 서랍장에서 넣으면 여기 바로 반영돼요.</p>`;
   } else if (activeKey === 'ledger') {
-    pTag.textContent = `${e1} ${n1}`; pTitle.textContent = `📒 ${mo.k.m}월 복식장부`;
+    pTag.textContent = `${e1} ${n1} · 참고용 간이 장부입니다 (세무 신고용 아님)`; pTitle.textContent = `📒 ${mo.k.m}월 복식장부`;
     const E = journal(ledgerAll), tb = trialBalance(E, ledgerAll);
     h += `<div class="mode" role="tablist"><button data-mode="biz" class="${ledgerAll ? '' : 'on'}" role="tab" aria-selected="${!ledgerAll}">🏪 사업 전용</button><button data-mode="all" class="${ledgerAll ? 'on' : ''}" role="tab" aria-selected="${ledgerAll}">👛 전체</button></div>`;
     h += cards3([c.inc, mo.s], ['비용', mo.exp], ['순익', mo.net]);
@@ -3254,7 +3254,7 @@ loadStoreName = function (F, uid) {
 };
 // 모든 내역을 2D와 같은 모양(type·date·category·amount·memo·scope)으로
 function allEntries() {
-  if (isLive()) return REAL.docs.map(d => ({ id: String(d.id), type: d.type, date: String(d.date || ''), category: d.category || '', amount: Number(d.amount) || 0, memo: d.memo || '', scope: d.scope || null, by: d.by || null, receipts: Array.isArray(d.receipts) ? d.receipts : null, link: d.link || '', linkLabel: d.linkLabel || '', live: true }));
+  if (isLive()) return REAL.docs.map(d => ({ id: String(d.id), type: d.type, date: String(d.date || ''), category: d.category || '', amount: Number(d.amount) || 0, memo: d.memo || '', scope: d.scope || null, by: d.by || null, receipts: Array.isArray(d.receipts) ? d.receipts : null, link: d.link || '', linkLabel: d.linkLabel || '', copiedFromMonth: d.copiedFromMonth || '', live: true }));
   const k = kst(), E = [], home = MODE === 'home';
   DATA.sales.forEach(x => E.push({ id: x.id, type: 'sales', date: x.date, category: x.channel, amount: x.amount, memo: x.time || '', src: 'sales' }));
   DATA.ingredients.forEach(x => E.push({ id: x.id, type: 'variable', date: x.date, category: MC().varW, amount: x.amount, memo: x.name, src: 'ingredients' }));
@@ -3315,7 +3315,7 @@ function renderDay() {
   let h = `<div class="sec"><span>🏷️ 그날 기분 스티커</span></div><div class="stk">${V18_STICKERS.map(s => `<button type="button" data-stk="${s}" class="${s === cur ? 'on' : ''}" aria-pressed="${s === cur}" aria-label="스티커 ${s}">${s}</button>`).join('')}<button type="button" data-stk="" class="x">✖ 지우기</button></div>`;
   h += `<div class="sec" style="margin-top:12px"><span>수입·지출 내역</span></div><div class="rows">`;
   h += E.map(x => { const s = x.type === 'sales', canDel = isLive() || (x.src && x.src !== 'fixed');
-    return `<div class="row"><div class="l"><span class="chip" style="background:${s ? '#e5f6ef;color:#2c8a6e' : '#ffe9e1;color:#c85a43'}">${s ? '수입' : x.type === 'fixed' ? '고정비' : '지출'}</span><span><b>${esc(x.category)}</b>${x.memo ? ` <span class="d">${esc(x.memo)}</span>` : ''}${x.by === 'pickle' ? ' <span class="chip" style="background:#e8f0ff;color:#2f5fd0">🤖 피클</span>' : ''}${x.scope === 'personal' ? ' <span class="d">👛개인</span>' : ''}</span></div>
+    return `<div class="row"><div class="l"><span class="chip" style="background:${s ? '#e5f6ef;color:#2c8a6e' : '#ffe9e1;color:#c85a43'}">${s ? '수입' : x.type === 'fixed' ? '고정비' : '지출'}</span><span><b>${esc(x.category)}</b>${soloSearch.cleanMemo(x.memo) ? ` <span class="d">${esc(soloSearch.cleanMemo(x.memo))}</span>` : ''}${soloCal.isFuture(x) ? ' <span class="chip" style="background:#fff1d6;color:#9a6a12" title="오늘 이후 날짜 — 예정">예정</span>' : ''}${soloCal.isCopied(x) ? ' <span class="d">· 전월 복사</span>' : ''}${x.by === 'pickle' ? ' <span class="chip" style="background:#e8f0ff;color:#2f5fd0">🤖 피클</span>' : ''}${x.scope === 'personal' ? ' <span class="d">👛개인</span>' : ''}</span></div>
       <div style="display:flex;align-items:center;gap:6px"><b class="num" style="color:${s ? 'var(--pos)' : 'var(--neg)'}">${s ? '+' : '-'}${won(x.amount)}</b>${canDel ? `<button type="button" class="del${CAL.delArm === x.id ? ' arm' : ''}" data-del="${esc(x.id)}" aria-label="삭제">${CAL.delArm === x.id ? '삭제?' : '🗑'}</button>` : ''}</div></div>`; }).join('') || '<div class="empty">등록된 수입/지출 내역이 없어요.</div>';
   h += `</div><div class="factions" style="margin-top:12px"><button type="button" class="cancel" data-act="day-back">← 달력</button><button type="button" class="save" data-act="day-add">✍️ 이 날짜에 입력</button></div>`;
   smBody.innerHTML = h;
@@ -3380,13 +3380,13 @@ function calListRes() {
       <div class="d">지난달(${pmN}월) <span class="num">${won(b)}</span>${a || b ? ` <b style="color:${d > 0 ? 'var(--neg)' : 'var(--pos)'}">${d === 0 ? '같음' : (d > 0 ? '▲' : '▼') + won(Math.abs(d))}</b>` : ''} · 올해 누적 <span class="num">${won(useIn ? yr.inn : yr.out)}</span>${!useIn && CAL.filter === 'all' && cur.inn > 0 ? ` · 수입 ${won(cur.inn)}도 함께 찾음` : ''}</div>${!useIn && CAL.s === 'all' && cur.pers > 0 ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><div style="background:#fff;border-radius:10px;padding:8px"><div class="d">🏪 가게에서 쓴 돈</div><b class="num">${won(cur.out - cur.pers)}</b></div><div style="background:#fff;border-radius:10px;padding:8px"><div class="d">👤 개인이 쓴 돈</div><b class="num">${won(cur.pers)}</b></div></div>` : ''}</div>`;
   }
   h += '<div class="rows">' + (E.map(x => { const s = x.type === 'sales', canDel = isLive() || (x.src && x.src !== 'fixed');
-    return `<div class="row" data-eid="${esc(x.id)}"><div class="l"><span class="d num">${md(x.date)}</span><span><b>${esc(x.category)}</b>${x.memo ? ` <span class="d">${esc(x.memo)}</span>` : ''}${x.by === 'pickle' ? ' <span class="chip" style="background:#e8f0ff;color:#2f5fd0">🤖 피클</span>' : ''}${isPers(x) ? ' <span class="d">👛개인</span>' : ''}</span></div>
+    return `<div class="row" data-eid="${esc(x.id)}"><div class="l"><span class="d num">${md(x.date)}</span><span><b>${esc(x.category)}</b>${soloSearch.cleanMemo(x.memo) ? ` <span class="d">${esc(soloSearch.cleanMemo(x.memo))}</span>` : ''}${soloCal.isFuture(x) ? ' <span class="chip" style="background:#fff1d6;color:#9a6a12" title="오늘 이후 날짜 — 예정">예정</span>' : ''}${soloCal.isCopied(x) ? ' <span class="d">· 전월 복사</span>' : ''}${x.by === 'pickle' ? ' <span class="chip" style="background:#e8f0ff;color:#2f5fd0">🤖 피클</span>' : ''}${isPers(x) ? ' <span class="d">👛개인</span>' : ''}</span></div>
       <div style="display:flex;align-items:center;gap:6px"><b class="num" style="color:${s ? 'var(--pos)' : 'var(--neg)'}">${s ? '+' : '-'}${won(x.amount)}</b>${canDel ? `<button type="button" class="del${CAL.delArm === x.id ? ' arm' : ''}" data-del="${esc(x.id)}" aria-label="삭제">${CAL.delArm === x.id ? '삭제?' : '🗑'}</button>` : ''}</div></div>`; }).join('') || `<div class="empty">${on ? '찾는 내역이 없어요.' : '이 달 내역이 없어요.'}</div>`);
   h += `</div><p class="hintp">${E.length}건${on ? ` / 이 달 전체 ${monthEntries().length}건` : ''} · 🗑을 두 번 누르면 삭제돼요${isLive() ? ' (2D 가계부에서도 지워져요)' : ''}.</p>`;
   return h;
 }
 function calChips() { // 이 달 지출에서 자주 나온 가게(메모 첫 단어)·항목
-  const c = {}; monthEntries().forEach(x => { if (x.type === 'sales') return; [String(x.memo || '').replace(/^\(지난달 복사\)\s*/, '').trim().split(/\s+/)[0], x.category].forEach(k => { k = String(k || '').trim(); if (k && k.length <= 14) c[k] = (c[k] || 0) + 1; }); });
+  const c = {}; monthEntries().forEach(x => { if (x.type === 'sales') return; [soloSearch.chipWord(x.memo), x.category].forEach(k => { k = String(k || '').trim(); if (k && k.length <= 14) c[k] = (c[k] || 0) + 1; }); });
   const cur = cqNorm(CAL.q); return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 6).map(k => `<button type="button" data-cq="${esc(k)}" class="${cur && cqNorm(k) === cur ? 'on' : ''}">${esc(k)}</button>`).join('');
 }
 function renderCalList() {
@@ -3402,14 +3402,20 @@ smEl.addEventListener('input', e => { if (!e.target || e.target.id !== 'calQ' ||
 smEl.addEventListener('keydown', e => { if (e.target && e.target.id === 'calQ' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); renderSm(); } });
 function renderCalChart() {
   // 2D와 같은 집계: 개인 소비는 제외, 지출을 항목(category)별로
-  const E = monthEntries(), cat = {}; let sales = 0, exp = 0;
-  E.forEach(x => { if (x.type === 'sales') sales += x.amount; else if (!isPers(x)) { exp += x.amount; cat[x.category] = (cat[x.category] || 0) + x.amount; } });
+  // v62.5: 오늘까지 실제만(오늘 이후 「예정」·같은 날 채널과 겹친 일일 총매출 제외) + 카테고리 건수·전월 대비
+  const actual = L => { const sh = soloCal.shadowTotals(L); return L.filter(x => !soloCal.isFuture(x) && !sh.has(String(x.id))); };
+  const E = actual(monthEntries()), cat = {}, cnt = {}; let sales = 0, exp = 0;
+  E.forEach(x => { if (x.type === 'sales') sales += x.amount; else if (!isPers(x)) { exp += x.amount; cat[x.category] = (cat[x.category] || 0) + x.amount; cnt[x.category] = (cnt[x.category] || 0) + 1; } });
+  const pym = `${CAL.m === 1 ? CAL.y - 1 : CAL.y}-${String(CAL.m === 1 ? 12 : CAL.m - 1).padStart(2, '0')}`, prev = {};
+  actual(allEntries().filter(x => String(x.date || '').startsWith(pym))).forEach(x => { if (x.type !== 'sales' && !isPers(x)) prev[x.category] = (prev[x.category] || 0) + x.amount; });
+  const hasPrev = Object.keys(prev).length > 0, plan = monthEntries().filter(x => soloCal.isFuture(x) && x.type !== 'sales').length;
   const rows = Object.entries(cat).sort((a, b) => b[1] - a[1]), COL = ['#2563eb', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
   let acc = 0; const cone = rows.map(([, v], i) => { const a = acc / exp * 100, b = (acc += v) / exp * 100; return `${COL[i % 8]} ${a.toFixed(2)}% ${b.toFixed(2)}%`; }).join(',');
   smTitle.textContent = `📊 ${CAL.y}년 ${CAL.m}월 지출 항목별 분석`;
   let h = calTabs() + calBar() + cards3(['매출', sales], ['지출', exp], ['순익', sales - exp]);
   h += rows.length ? `<div class="donut" style="background:conic-gradient(${cone})"><span><b class="num">${won(exp)}</b><em>${sales > 0 ? `순익률 ${((sales - exp) / sales * 100).toFixed(1)}%` : ''}</em></span></div><div class="rows">` +
-    rows.map(([n, v], i) => `<div class="cat"><div class="ct"><span><i class="dot" style="background:${COL[i % 8]}"></i>${esc(n)}</span><b class="num">${won(v)} <small>${pct(v, exp)}%</small></b></div><div class="bar"><i style="width:${Math.max(2, pct(v, exp))}%;background:${COL[i % 8]}"></i></div></div>`).join('') + '</div>'
+    `<p class="hintp" style="margin:0 0 6px">카테고리별 합계 · ${won(exp)} · ${Object.values(cnt).reduce((a, b) => a + b, 0)}건${plan ? ` · 예정 ${plan}건 제외` : ''}${hasPrev ? ' · 전월 대비' : ''}</p>` +
+    rows.map(([n, v], i) => { const d = hasPrev ? v - (prev[n] || 0) : null; return `<div class="cat"><div class="ct"><span><i class="dot" style="background:${COL[i % 8]}"></i>${esc(n)} <small>${cnt[n]}건</small></span><b class="num">${won(v)} <small>${pct(v, exp)}%</small></b></div>${d === null ? '' : `<div class="d" style="font-size:12px">전월 ${won(prev[n] || 0)} · <b style="color:${d > 0 ? 'var(--neg)' : 'var(--pos)'}">${d === 0 ? '같음' : (d > 0 ? '▲' : '▼') + won(Math.abs(d))}</b></div>`}<div class="bar"><i style="width:${Math.max(2, pct(v, exp))}%;background:${COL[i % 8]}"></i></div></div>`; }).join('') + '</div>'
     : '<div class="empty">이 달 지출 내역이 없어요.</div>';
   h += `<p class="hintp">2D 가계부의 '월간 지출 항목별 분석'과 같은 계산이에요(개인 소비 제외).</p>`;
   smBody.innerHTML = h;
@@ -3455,17 +3461,18 @@ function fixedCopyDate(srcDate, ym) {
   return `${ym}-${String(Math.min(d >= 1 ? d : 1, last)).padStart(2, '0')}`;
 }
 // 원본 메모 앞의 '(지난달 복사)'를 떼고 한 번만 붙인다
-function fixedCopyMemo(memo) { const m = String(memo || '').replace(/^(\s*\(지난달 복사\)\s*)+/, ''); return m ? `(지난달 복사) ${m}` : '(지난달 복사)'; }
+// v62.5: 메모는 원래 그대로(옛 접두는 뗌) · 복사 출처는 copiedFromMonth 필드
+function fixedCopyMemo(memo) { return soloSearch.cleanMemo(memo); }
 async function copyPrevFixed(btn) {
   if (!isLive()) { toast('🧪 체험 고정비는 매달 자동으로 들어가요 (로그인하면 2D처럼 지난달 고정비를 복사해요)'); return; }
   const k = kst(), pm = k.m === 1 ? 12 : k.m - 1, py = k.m === 1 ? k.y - 1 : k.y, pym = `${py}-${String(pm).padStart(2, '0')}`;
   const prev = REAL.docs.filter(x => x.type === 'fixed' && String(x.date || '').startsWith(pym)), cur = REAL.docs.filter(x => x.type === 'fixed' && String(x.date || '').startsWith(k.ym));
   if (!prev.length) { toast(`지난달(${pm}월)에 등록된 고정비 내역이 없어요`, true); return; }
-  if (performance.now() - copyArm > 4000) { copyArm = performance.now(); btn.textContent = cur.length ? `이번 달에 이미 ${cur.length}건 있어요 · 한 번 더 누르면 ${prev.length}건 추가` : `한 번 더 누르면 지난달 ${prev.length}건 복사`; return; }
+  if (performance.now() - copyArm > 4000) { copyArm = performance.now(); btn.textContent = (cur.length ? `이번 달에 이미 ${cur.length}건 있어요 · 한 번 더 누르면 ${prev.length}건 추가` : `한 번 더 누르면 지난달 ${prev.length}건 복사`) + ' (' + prev.slice(0, 3).map(x => x.category + (soloSearch.cleanMemo(x.memo) ? ' ' + soloSearch.cleanMemo(x.memo) : '')).join(', ') + (prev.length > 3 ? ' 외' : '') + ')'; return; }
   copyArm = 0;
   if (!REAL.db || !fbAuth || !fbAuth.currentUser || fbAuth.currentUser.uid !== REAL.uid) { toast('로그인 상태를 확인할 수 없어 저장하지 않았어요', true); return; }
   btn.disabled = true; btn.textContent = '복사 중…'; let n = 0;
-  try { for (const it of prev) { const id = newLedgerId(); await FSm.setDoc(FSm.doc(REAL.db, 'users', REAL.uid, 'ledger', id), Object.assign({ id, type: 'fixed', date: fixedCopyDate(it.date, k.ym), category: it.category, amount: Number(it.amount) || 0, memo: fixedCopyMemo(it.memo) }, it.scope ? { scope: it.scope } : {})); n++; walEarn(id); } }
+  try { for (const it of prev) { const id = newLedgerId(); await FSm.setDoc(FSm.doc(REAL.db, 'users', REAL.uid, 'ledger', id), Object.assign({ id, type: 'fixed', date: fixedCopyDate(it.date, k.ym), category: it.category, amount: Number(it.amount) || 0, memo: fixedCopyMemo(it.memo), copiedFromMonth: pym }, it.scope ? { scope: it.scope } : {})); n++; walEarn(id); } }
   catch (e) { toast(`복사 중 오류 — ${n}건만 복사됐어요`, true); renderSm(); return; }
   toast(`지난달(${pm}월) 고정지출 ${n}건이 이번 달(${k.m}월)로 들어갔어요`); liveRefresh(); renderSm();
 }
@@ -5068,7 +5075,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v62.4';
+const APP_VERSION = 'v62.5'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
@@ -5252,10 +5259,41 @@ function v60Refresh() {
 function v60Rows() { const res = smBody.querySelector('#calRes'); if (!res) return; const E = allEntries();
   res.querySelectorAll('.row[data-eid]').forEach(row => { if (row.querySelector('.stk-tag')) return; const x = E.find(v => String(v.id) === row.dataset.eid); if (!x) return;
     const l = row.querySelector('.l'); if (l) l.insertBefore(soloStickers.tagFor(x), l.firstChild);
-    if (x.type !== 'sales') { const r = row.lastElementChild, b = document.createElement('button'); b.type = 'button'; b.className = 'cpq'; b.dataset.cp = soloSearch.itemKeyword(x.src === 'fixed' ? { category: x.category } : x); // 체험 고정비 메모 '매달 고정'은 품목이 아님
+    if (isLive()) { const r = row.lastElementChild, m = document.createElement('button'); m.type = 'button'; m.className = 'v625m'; m.dataset.mod = x.id; m.textContent = '✏️'; m.title = '이 내역 수정'; m.setAttribute('aria-label', '이 내역 수정'); m.style.cssText = 'border:0;background:transparent;font-size:15px;padding:0 4px'; if (r) r.insertBefore(m, r.firstChild); } // v62.5
+    if (x.type !== 'sales' && soloSearch.isShopping(x.src === 'fixed' ? { type: x.type, category: x.category } : x)) { const r = row.lastElementChild, b = document.createElement('button'); b.type = 'button'; b.className = 'cpq'; b.dataset.cp = soloSearch.itemKeyword(x.src === 'fixed' ? { category: x.category } : x); // 체험 고정비 메모 '매달 고정'은 품목이 아님
       b.textContent = '🛒 검색'; b.setAttribute('aria-label', '쿠팡 최저가 검색: ' + b.dataset.cp); b.title = b.dataset.cp; if (r) r.insertBefore(b, r.firstChild); } }); }
 smEl.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button.cpq'); if (!b || smOpen !== 'cal') return; e.stopPropagation(); cpSearch(b.dataset.cp); }, true);
 smEl.addEventListener('input', e => { if (e.target && e.target.id === 'calQ') v60Rows(); });
+smEl.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button.v625m'); if (!b || smOpen !== 'cal') return; e.stopPropagation(); edit3(b.dataset.mod); }, true);
+// ---- v62.5: ✏️ 내역 수정(내 장부만) — 직접 입력 창을 그 내역 값으로 채워 열고, 저장하면 ledger 문서에 merge ----
+const ED3 = { id: '' };
+function edit3(id) {
+  if (!isLive()) { toast('🧪 체험 데이터는 수정할 수 없어요 · 로그인하면 내 장부 내역을 고칠 수 있어요'); return; }
+  const d = REAL.docs.find(x => String(x.id) === String(id)); if (!d) return;
+  closeCal(); EN.type = d.type === 'sales' ? 'sales' : d.type === 'fixed' ? 'fixed' : 'variable'; EN.cat = d.category || ''; EN.scope = d.scope === 'personal' ? 'personal' : 'store';
+  ED3.id = String(d.id); openSm('entry'); EN.date = String(d.date || ''); renderSm();
+}
+{ const _re = renderEntry; renderEntry = function () { const keep = EN.cat, r = _re.apply(this, arguments); if (!ED3.id) return r;
+  const d = REAL.docs.find(x => String(x.id) === ED3.id); if (!d) { ED3.id = ''; return r; }
+  EN.cat = keep; const seg = smBody.querySelector('[data-ecat]') && smBody.querySelector('[data-ecat]').parentNode;
+  if (seg && ![...seg.querySelectorAll('[data-ecat]')].some(x => x.dataset.ecat === keep)) seg.insertAdjacentHTML('afterbegin', `<button type="button" data-ecat="${esc(keep)}">${esc(keep)}</button>`);
+  smBody.querySelectorAll('[data-ecat]').forEach(x => x.classList.toggle('on', x.dataset.ecat === keep));
+  const q = s => smBody.querySelector(s); q('#enDate').value = String(d.date || ''); q('#fAmt2').value = (Number(d.amount) || 0).toLocaleString('ko-KR'); q('#enMemo').value = soloSearch.cleanMemo(d.memo); if (q('#enLink')) q('#enLink').value = d.link || '';
+  smTitle.textContent = '✏️ 내역 수정'; const sv = q('[data-act="entry-save"]'); if (sv) sv.textContent = '✏️ 수정 내용 저장'; return r; }; }
+{ const _closeSm_v625 = closeSm; closeSm = function () { ED3.id = ''; return _closeSm_v625.apply(this, arguments); }; }
+smEl.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('button'); if (!b || smOpen !== 'entry' || !ED3.id) return;
+  if (b.dataset.et) { ED3.id = ''; return; } // 구분을 바꾸면 수정 취소(새 입력)
+  if (b.dataset.act !== 'entry-save' || b.disabled) return; e.stopImmediatePropagation();
+  const amount = Number(digits(smBody.querySelector('#fAmt2').value)), date = smBody.querySelector('#enDate').value, memo = (smBody.querySelector('#enMemo').value || '').trim().slice(0, 40);
+  if (!amount || amount > 100000000 || !date) { smBody.querySelector('#fAmt2').focus(); return; }
+  if (!REAL.db || !fbAuth || !fbAuth.currentUser || fbAuth.currentUser.uid !== REAL.uid) { toast('로그인 상태를 확인할 수 없어 저장하지 않았어요', true); return; }
+  const patch = { date, category: EN.cat, amount, memo }, lk = smBody.querySelector('#enLink');
+  if (EN.type !== 'sales') { if (MODE !== 'home') patch.scope = EN.scope; if (lk) { const raw = lk.value.trim(), link = raw ? soloCal.safeLink(raw) : ''; if (raw && !link) { toast('링크는 인터넷 주소(https://…)만 넣을 수 있어요', true); return; } patch.link = link; } }
+  b.disabled = true; b.textContent = '저장 중…';
+  try { await FSm.setDoc(FSm.doc(REAL.db, 'users', REAL.uid, 'ledger', ED3.id), patch, { merge: true }); }
+  catch (err) { b.disabled = false; b.textContent = '✏️ 수정 내용 저장'; toast('저장하지 못했어요 — 다시 시도해 주세요', true); return; }
+  ED3.id = ''; toast('✏️ 수정했어요 (2D 가계부에도 바로 반영)'); liveRefresh(); closeSm(); }, true);
+soloCal.hook({ modify: id => edit3(id) });
 
 // ---- 🎨 화면 꾸미기(테마·글꼴) · ✦ 스티커 샵: 내정보 시트에서도. 3D 「🛋️ 가게 꾸미기」(코인 소품)와는 따로 ----
 { const _renderMe_v60 = renderMe; renderMe = function () { _renderMe_v60.apply(this, arguments);
