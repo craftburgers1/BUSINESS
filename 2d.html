@@ -203,7 +203,7 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.5'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.6'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
@@ -1279,6 +1279,7 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.6 — 2D·3D 첫 화면 숫자를 같은 기준(오늘까지 실제 + 예정 따로)으로 · 월말 예상 지출에 직전 2개월 일평균 변동비 반영 · 이번 달은 「지난달 같은 기간 대비」로 비교 · 지출 분석에 대분류 합계(식자재·소모품/임대·관리·공과/수수료·세금/인건비/배달·광고/기타)</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.5 — 첫 화면 숫자는 오늘까지 실제 실적만(오늘 이후 날짜는 「예정」으로 따로) · 월말 예상은 직전 2개월 기록이 있을 때만 · 내역 ✏️ 수정 · 지출 분석 카테고리 합계 · 오늘 매출 확인 · 같은 날 총매출과 채널 매출 이중 계산 방지 · 「(지난달 복사)」 표시 정리 · 최저가 검색은 물품 지출에만</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.4 — AI 지침 v50: 처음 보는 AI(뮤즈·챗GPT·클로드)도 사장님을 리드해 로그인·기입까지 진행하도록 다시 썼어요. AI 지침 전문을 통째로 복사하는 버튼 추가</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.3.1 — 첫 화면·여는 화면·전체 메뉴 아래의 앱 버전이 서로 다르게 보이던 것을 하나로 맞췄어요</p>
@@ -1375,6 +1376,12 @@
         //        같은 날 채널별 매출이 있으면 '일일 총매출'은 합계에서 뺀다(soloCal.shadowTotals — 채널 합계만 반영)
         const v625Future = x => !!x && String(x.date || '') > getTodayStr();
         function v625Actual(list) { const sh = window.soloCal && soloCal.shadowTotals ? soloCal.shadowTotals(list) : new Set(); return (list || []).filter(x => x && !v625Future(x) && !sh.has(String(x.id))); }
+        // v62.6: 이번 달을 볼 때 '전월 대비'는 지난달 같은 날짜 구간(1일~오늘의 일)끼리. 지난 달·연간은 전체 월끼리
+        function v626PrevList(y, m) { // y:'2026', m:'12' → 비교할 지난달 목록과 이름표
+            const t = getTodayStr(), py = m === '01' ? String(+y - 1) : y, pm = m === '01' ? '12' : String(+m - 1).padStart(2, '0'), same = t.slice(0, 7) === y + '-' + m, cut = +t.slice(8, 10);
+            const list = (dbData || []).filter(x => x && x.date && x.date.slice(0, 7) === py + '-' + pm && (!same || +x.date.slice(8, 10) <= cut));
+            return { list, same, label: same ? '지난달 같은 기간 대비' : '전월 대비', short: same ? '지난달 같은 기간(1~' + cut + '일)' : '전월' };
+        }
         const v625Memo = m => window.soloSearch && soloSearch.cleanMemo ? soloSearch.cleanMemo(m) : String(m || '');
 
         // v22: 약관·처리방침은 공용 파일 soloLegal.js 에서 가져옴(3D와 같은 문서)
@@ -5491,7 +5498,8 @@
                 const y = String(($('yearSelect') || {}).value || ''), m = String(($('monthSelect') || {}).value || 'ALL'), all = m === 'ALL', k = getKstParts(), pocket = v24IsPocket();
                 const cur = sum(v625Actual(getFilteredData())); // v62.5: 오늘까지 실제 실적
                 const py = all ? String(Number(y) - 1) : (m === '01' ? String(Number(y) - 1) : y), pm = all ? '' : (m === '01' ? '12' : String(Number(m) - 1).padStart(2, '0'));
-                const prev = sum(v625Actual((dbData || []).filter(x => x && x.date && x.date.slice(0, 4) === py && (all || x.date.slice(5, 7) === pm))));
+                const pv = all ? null : v626PrevList(y, m); // v62.6: 이번 달이면 지난달 같은 기간
+                const prev = sum(v625Actual(pv ? pv.list : (dbData || []).filter(x => x && x.date && x.date.slice(0, 4) === py)));
                 put(K('period'), !y ? '' : all ? y + '년' : (Number(y) === k.year && Number(m) === k.month ? '이번 달' : (Number(y) === k.year ? '' : y + '년 ') + Number(m) + '월'));
                 put(K('l1'), pocket ? '들어온 돈' : '총매출'); put(K('n1'), won(cur.sales));
                 put(K('chips'), cur.sales > 0 ? chips(cur.ch) : '<span class="v44s">아직 기록이 없어요 · 아래 ＋ 입력하기로 시작해요</span>', true);
@@ -5501,7 +5509,7 @@
                 else {
                     put(K('l2'), '이익률'); put(K('n2'), cur.margin + '%');
                     const d = cur.sales > 0 && prev.sales > 0 ? Number((Number(cur.margin) - Number(prev.margin)).toFixed(1)) : null;
-                    put(K('s2a'), d === null ? '' : '<b class="' + (d > 0 ? 'v44up' : d < 0 ? 'v44dn' : '') + '">' + (d > 0 ? '▲' : d < 0 ? '▼' : '–') + Math.abs(d).toFixed(1) + '%p</b> <span>' + (all ? '전년 대비' : '전월 대비') + '</span>', true);
+                    put(K('s2a'), d === null ? '' : '<b class="' + (d > 0 ? 'v44up' : d < 0 ? 'v44dn' : '') + '">' + (d > 0 ? '▲' : d < 0 ? '▼' : '–') + Math.abs(d).toFixed(1) + '%p</b> <span>' + (all ? '전년 대비' : pv.label) + '</span>', true);
                     put(K('s2b'), '<span>순이익</span> <b>' + won(cur.net) + '</b>', true);
                 }
                 put(K('l3'), pocket ? '나간 돈' : '지출'); put(K('n3'), won(cur.store));
@@ -5519,13 +5527,19 @@
                 const t = getTodayStr(), ty = +t.slice(0, 4), tm = +t.slice(5, 7), td = +t.slice(8, 10);
                 if (!pocket && !all && +y === ty && +m === tm) {
                     const ymOf = back => { let yy = ty, mm = tm - back; if (mm < 1) { mm += 12; yy -= 1; } return { k: yy + '-' + String(mm).padStart(2, '0'), d: new Date(yy, mm, 0).getDate() }; };
-                    const p1 = ymOf(1), p2 = ymOf(2), sOf = ym => sum(v625Actual((dbData || []).filter(x => x && String(x.date || '').slice(0, 7) === ym.k))).sales;
+                    const p1 = ymOf(1), p2 = ymOf(2), inYm = ym => v625Actual((dbData || []).filter(x => x && String(x.date || '').slice(0, 7) === ym.k)), sOf = ym => sum(inYm(ym)).sales;
+                    // 변동비 = 매출·개인 소비·고정비(고정비로 넣은 내역, 설정의 고정비 항목, 임대·수수료·세금·가맹·통신·보험·인건비 같은 분류)를 뺀 나머지 지출
+                    const fixCats = new Set(((storeConfig && storeConfig.fixed) || []).map(String));
+                    const FIXED_RE = /임대|월세|임차|관리비|공과|수수료|세금|세무|회계|부가세|가맹|로열티|통신|인터넷|보험|인건비|급여|월급|이자|렌탈/;
+                    const isVar = x => x.type !== 'sales' && x.type !== 'fixed' && x.scope !== 'personal' && !fixCats.has(String(x.category)) && !FIXED_RE.test(String(x.category || ''));
+                    const vOf = ym => inYm(ym).filter(isVar).reduce((a, x) => a + (Number(x.amount) || 0), 0);
                     const s1 = sOf(p1), s2 = sOf(p2);
                     if (!(s1 > 0 && s2 > 0)) parts.push('<p class="v625fc">📈 과거 데이터 부족으로 월말 예상 어려움<small>직전 2개월(' + +p2.k.slice(5) + '월·' + +p1.k.slice(5) + '월) 매출 기록이 모두 있어야 계산해요</small></p>');
                     else {
-                        const avg = (s1 + s2) / (p1.d + p2.d), rem = Math.max(0, new Date(ty, tm, 0).getDate() - td), eS = cur.sales + avg * rem, eE = cur.store + pE, eM = eS > 0 ? ((eS - eE) / eS * 100).toFixed(1) : '0.0';
+                        const avg = (s1 + s2) / (p1.d + p2.d), vAvg = (vOf(p1) + vOf(p2)) / (p1.d + p2.d), rem = Math.max(0, new Date(ty, tm, 0).getDate() - td);
+                        const eS = cur.sales + avg * rem, eE = cur.store + pE + vAvg * rem, eM = eS > 0 ? ((eS - eE) / eS * 100).toFixed(1) : '0.0';
                         parts.push('<p class="v625fc">📈 월말 예상 매출 <b>' + full(eS) + '</b> · 지출 <b>' + full(eE) + '</b> · 이익률 <b>' + eM + '%</b>' +
-                            '<small>근거: 남은 ' + rem + '일 매출 = 직전 2개월 일평균 ' + full(avg) + ' × ' + rem + '일(+ 오늘까지 매출) · 예상 지출 = 오늘까지 지출 + 예정 지출 · 예상 이익률 = (예상 매출 − 예상 지출) ÷ 예상 매출</small></p>');
+                            '<small>근거: 예상 매출 = 오늘까지 매출 + 직전 2개월 일평균 매출 ' + full(avg) + ' × 남은 ' + rem + '일 · 예상 지출 = 오늘까지 지출 ' + full(cur.store) + ' + 예정 지출 ' + full(pE) + ' + 직전 2개월 일평균 변동비 ' + full(vAvg) + ' × ' + rem + '일 · 예상 이익률 = (예상 매출 − 예상 지출) ÷ 예상 매출</small></p>');
                     }
                 }
                 if (!pocket) parts.push('<button type="button" onclick="v625OpenToday()">🧾 오늘 매출 확인 ›</button>');
@@ -5886,6 +5900,12 @@
             '#v625Cats .r i{width:10px;height:10px;border-radius:3px}#v625Cats .r span{min-width:0;color:#333D4B;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}#v625Cats .r span em{font-style:normal;font-weight:600;color:#8B95A1;margin-left:4px}' +
             '#v625Cats .r b{text-align:right;color:#191F28;white-space:nowrap}#v625Cats .r b small{color:#6B7684;font-weight:700;margin-left:4px}#v625Cats .r .d{grid-column:2/-1;font-size:12px;color:#8B95A1}#v625Cats .r .d .up{color:#E11D48}#v625Cats .r .d .dn{color:#2563EB}' +
             '#v625Cats .bar{grid-column:2/-1;height:6px;border-radius:9px;background:#F2F4F6;overflow:hidden;margin-top:3px}#v625Cats .bar u{display:block;height:100%;border-radius:9px}' +
+            /* v62.6: 대분류 롤업(도넛 위) · 카테고리 상세 접기 */
+            '#v626Roll{margin:4px 0 12px;display:grid;gap:9px;padding:12px;border-radius:16px;background:#F7F8FA}#v626Roll:empty{display:none}#v626Roll .h{font-size:13px;color:#4E5968;font-weight:800}' +
+            '#v626Roll .r{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;font-size:14px}#v626Roll .r span{min-width:0;font-weight:800;color:#191F28;word-break:keep-all}#v626Roll .r span em{font-style:normal;font-weight:600;font-size:12px;color:#8B95A1;margin-left:6px}' +
+            '#v626Roll .r b{white-space:nowrap;color:#191F28}#v626Roll .r b small{color:#6B7684;font-weight:700;margin-left:4px}#v626Roll .bar{grid-column:1/-1;height:6px;border-radius:9px;background:#E5E8EB;overflow:hidden;margin-top:3px}#v626Roll .bar u{display:block;height:100%;border-radius:9px;background:#3182F6}' +
+            'body[data-theme="paper"] #v626Roll{background:var(--paper)}body[data-theme="paper"] #v626Roll .bar u{background:var(--brass)}' +
+            '#v625Cats details>summary{cursor:pointer;list-style:none;min-height:36px;display:flex;align-items:center}#v625Cats details>summary::-webkit-details-marker{display:none}#v625Cats details>summary::after{content:"▾";margin-left:6px}#v625Cats details[open]>summary::after{content:"▴"}#v625Cats .lst{display:grid;gap:8px;margin-top:6px}' +
             /* 수정 중 띠 */
             '#v625EditBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:10px 12px;border-radius:14px;background:#FFF7E6;border:1px solid #F5C77E;color:#7A4B00;font-size:13px;font-weight:700;word-break:keep-all}#v625EditBar button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #E5C07B;background:#fff;color:#7A4B00;font-weight:800}' +
             /* 오늘 매출 확인 */
@@ -5899,17 +5919,23 @@
             const cv = $('expenseChart'); if (!cv) return; const holder = cv.parentElement; let box = $('v625Cats');
             if (!box) { box = document.createElement('div'); box.id = 'v625Cats'; holder.parentNode.insertBefore(box, holder.nextSibling); }
             const y = $('yearSelect').value, m = $('monthSelect').value, list = getFilteredData(), cur = catStats(list);
-            const keys = Object.keys(cur).sort((a, b) => cur[b].a - cur[a].a); if (!keys.length) { box.innerHTML = ''; return; }
-            let prev = null; if (m !== 'ALL') { const py = m === '01' ? String(+y - 1) : y, pm = m === '01' ? '12' : String(+m - 1).padStart(2, '0'); prev = catStats((dbData || []).filter(x => x && x.date && x.date.slice(0, 7) === py + '-' + pm)); if (!Object.keys(prev).length) prev = null; }
+            const keys = Object.keys(cur).sort((a, b) => cur[b].a - cur[a].a); if (!keys.length) { box.innerHTML = ''; const t0 = $('v626Roll'); if (t0) t0.innerHTML = ''; return; }
+            let prev = null, pv = null; if (m !== 'ALL') { pv = v626PrevList(y, m); prev = catStats(pv.list); if (!Object.keys(prev).length) prev = null; } // v62.6: 이번 달이면 지난달 같은 기간(1일~오늘)
             const tot = keys.reduce((s, k) => s + cur[k].a, 0), cnt = keys.reduce((s, k) => s + cur[k].n, 0);
             const ds = expenseChartObj && expenseChartObj.data && expenseChartObj.data.datasets[0], labels = (expenseChartObj && expenseChartObj.data.labels) || [], cols = ds ? ds.backgroundColor : [];
             const col = k => { const i = labels.indexOf(k); return i >= 0 && cols.length ? cols[i % cols.length] : '#94a3b8'; };
             const plan = list.filter(x => v625Future(x) && x.type !== 'sales' && !isPers(x)).length;
-            box.innerHTML = '<p class="h">카테고리별 합계 · ' + won(tot) + ' · ' + cnt + '건' + (plan ? ' · 예정 ' + plan + '건 제외' : '') + (prev ? ' · 전월 대비' : '') + '</p>' + keys.map(k => {
-                const c = cur[k], p = tot ? Math.round(c.a / tot * 1000) / 10 : 0, pv = prev ? (prev[k] ? prev[k].a : 0) : null, d = pv === null ? null : c.a - pv;
+            // v62.6: 대분류 롤업(도넛 위) — 같은 내역(cur)을 soloCal.groupOf로 묶으므로 대분류 합 = 전체 합계
+            const R = soloCal.rollup(Object.keys(cur).map(k => ({ category: k, amount: cur[k].a, n: cur[k].n })));
+            let top = $('v626Roll'); if (!top) { top = document.createElement('div'); top.id = 'v626Roll'; holder.parentNode.insertBefore(top, holder); }
+            top.innerHTML = '<p class="h">대분류 합계 · ' + won(tot) + ' · ' + cnt + '건' + (plan ? ' · 예정 ' + plan + '건 제외' : '') + '</p>' + R.map(g => { const p = tot ? Math.round(g.a / tot * 1000) / 10 : 0;
+                return '<div class="r"><span>' + v24Esc(g.name) + '<em>' + g.n + '건</em></span><b>' + won(g.a) + '<small>' + p + '%</small></b><div class="bar"><u style="width:' + Math.max(2, p) + '%"></u></div></div>'; }).join('');
+            const old = box.querySelector('details'), open = old ? old.open : true;
+            box.innerHTML = '<details' + (open ? ' open' : '') + '><summary class="h">카테고리 상세 ' + keys.length + '개 · ' + won(tot) + ' · ' + cnt + '건' + (prev ? ' · ' + pv.label : '') + '</summary><div class="lst">' + keys.map(k => {
+                const c = cur[k], p = tot ? Math.round(c.a / tot * 1000) / 10 : 0, pA = prev ? (prev[k] ? prev[k].a : 0) : null, d = pA === null ? null : c.a - pA;
                 return '<div class="r"><i style="background:' + v24Esc(col(k)) + '"></i><span>' + v24Esc(k) + '<em>' + c.n + '건</em></span><b>' + won(c.a) + '<small>' + p + '%</small></b>' +
-                    (d === null ? '' : '<div class="d">전월 ' + won(pv) + ' · <span class="' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '">' + (d === 0 ? '같음' : (d > 0 ? '▲' : '▼') + won(Math.abs(d))) + '</span></div>') +
-                    '<div class="bar"><u style="width:' + Math.max(2, p) + '%;background:' + v24Esc(col(k)) + '"></u></div></div>'; }).join('');
+                    (d === null ? '' : '<div class="d">' + (pv.same ? '지난달 같은 기간 ' : '전월 ') + won(pA) + ' · <span class="' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '">' + (d === 0 ? '같음' : (d > 0 ? '▲' : '▼') + won(Math.abs(d))) + '</span></div>') +
+                    '<div class="bar"><u style="width:' + Math.max(2, p) + '%;background:' + v24Esc(col(k)) + '"></u></div></div>'; }).join('') + '</div></details>';
         }
         const pc = renderChart; renderChart = function (map) {
             const sorted = {}; Object.keys(map || {}).sort((a, b) => map[b] - map[a]).forEach(k => { sorted[k] = map[k]; }); // 큰 것부터(그래프·목록 색 같은 순서)
