@@ -3,11 +3,11 @@
 // · 화면 라이브러리(CDN의 버전 고정 파일)도 같은 방식 — 없으면 오프라인에서 화면이 안 그려진다.
 // · Firestore·로그인·구글 API·광고 등 그 밖의 요청은 손대지 않는다(항상 네트워크, 절대 캐시 안 함).
 // 배포할 때 VERSION 을 올리면 새 워커가 셸을 다시 받고 옛 캐시는 지운다.
-const VERSION = 'v62.8'; // v62.8: 안드로이드 앱 로그인 무한 반복 수정(앱은 페이지 이동 로그인만·시작 시 항상 결과 마무리·인증 확정 전 '로그인 확인 중…')·로그인 안 된 앱은 소개 화면부터 · 이전 v62.7: 홈 「어제 매출 확인」·게시판 네이버 카페형(고정 분류 탭·📌 공지 고정·한 줄 목록·검색/정렬·조회수·사진 격자·답글) · 이전 v62.6: 2D·3D 같은 기준·월말 예상 변동비·지난달 같은 기간 대비·지출 대분류 합계 · 이전 v62.5: 오늘까지 실적/예정 분리·월말 예상·내역 수정·지출 분석 카테고리 합계·오늘 매출 확인·(지난달 복사) 표시 정리 · 이전 v62.4: AI 지침 v50
+const VERSION = 'v62.9'; // v62.9: 첫 방문 코치마크 튜토리얼(soloTour.js · 설정 「튜토리얼 다시 보기」 · 3D 안내 카드) · 이전 v62.8: 안드로이드 앱 로그인 무한 반복 수정(앱은 페이지 이동 로그인만·시작 시 항상 결과 마무리·인증 확정 전 '로그인 확인 중…')·로그인 안 된 앱은 소개 화면부터 · 이전 v62.7: 홈 「어제 매출 확인」·게시판 네이버 카페형(고정 분류 탭·📌 공지 고정·한 줄 목록·검색/정렬·조회수·사진 격자·답글) · 이전 v62.6: 2D·3D 같은 기준·월말 예상 변동비·지난달 같은 기간 대비·지출 대분류 합계 · 이전 v62.5: 오늘까지 실적/예정 분리·월말 예상·내역 수정·지출 분석 카테고리 합계·오늘 매출 확인·(지난달 복사) 표시 정리 · 이전 v62.4: AI 지침 v50
 const SHELL = 'gagecockpit-shell-' + VERSION, LIB = 'gagecockpit-lib-' + VERSION;
 const PRECACHE = ['./', 'index.html', '2d.html', '3d.html', 'privacy.html', 'account-delete.html', 'manifest.json',
   'soloAuth.js', 'soloBoard.js', 'soloBook.js', 'soloHolidays.js', 'soloI18n.js', 'soloI18n.en.js', 'soloI18n.ja.js',
-  'soloInstall.js', 'soloLegal.js', 'soloPickle.js', 'soloStretch.js', 'soloStickers.js', 'soloTheme.js', 'soloCal.js', 'soloSearch.js',
+  'soloInstall.js', 'soloLegal.js', 'soloTour.js', 'soloPickle.js', 'soloStretch.js', 'soloStickers.js', 'soloTheme.js', 'soloCal.js', 'soloSearch.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
   'icons/favicon-32.png', 'icons/apple-touch-icon-180.png', 'icons/mark-64.png'].concat(
   // v58: 프리미엄 스티커(직접 그린 SVG, 40개 · 모두 3KB 이하) — 오프라인에서도 붙인 스티커가 보이게

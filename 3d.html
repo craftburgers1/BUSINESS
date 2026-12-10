@@ -2323,6 +2323,7 @@ function liveRefresh(first) {
   renderAuth(); syncFridgeItems(); refreshPos(); renderHud(true);
   if (activeKey && !formOpen) renderPanel();
   if (first && isLive()) toast(`☁ 내 장부를 불러왔어요 · ${kst().m}월 ${liveMonth().count}건`);
+  if (first && isLive()) setTimeout(tourCard3d, 2600); // v62.9: 처음 안내 카드(한 번)
 }
 let lastIdNum = 0;
 const newLedgerId = () => { lastIdNum = Math.max(Date.now(), lastIdNum + 1); return String(lastIdNum); };
@@ -3948,6 +3949,31 @@ smEl.addEventListener('click', e => { const b = e.target.closest('button'); if (
 const _renderMe_tour = renderMe; renderMe = function () { _renderMe_tour(); const f = smBody.querySelector('.factions'); if (f) f.insertAdjacentHTML('afterend', '<button type="button" class="ghost" data-act="tour-again" style="margin-top:8px">👋 처음 안내 다시 보기</button>'); };
 { let seen = false; try { seen = !!localStorage.getItem(TOUR_KEY); } catch (e) { seen = true; }
   if (!seen && !PK_FIRST) { const tryOpen = n => setTimeout(() => { if (!started || camTween || switching) { if (n < 40) tryOpen(n + 1); return; } if (!smOpen && !aiOpen && !activeKey) openTour(); }, n ? 400 : 2600); tryOpen(0); } }
+/* ---- v62.9: 2D 코치마크 튜토리얼의 3D 판 — 로그인한 내 장부가 처음 열리면 아래쪽 안내 카드 한 번. 같은 문구·페이퍼 톤.
+   「다시 보지 않기」는 2D 와 같은 표시(soloTourDoneV1), 확인·ESC 는 이번만 닫기(이 탭 동안). 체험 데이터·연습용(POCKET)에서는 띄우지 않음 ---- */
+function tourCard3d(n) {
+  n = n || 0; let done = true; try { done = localStorage.getItem('soloTourDoneV1') === '1' || sessionStorage.getItem('soloTourSkip') === '1'; } catch (e) {}
+  if (done || document.getElementById('tour3d') || !isLive()) return;
+  if (smOpen || aiOpen || activeKey) { if (n < 40) setTimeout(() => tourCard3d(n + 1), 1500); return; } // 다른 창이 닫힐 때까지 기다림
+  if (!document.getElementById('tour3dCss')) { const c = document.createElement('style'); c.id = 'tour3dCss';
+    c.textContent = '#tour3d{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;box-sizing:border-box;width:min(420px,calc(100vw - 24px));background:#F7F3EA;color:#3B2A20;border:1px solid rgba(59,42,32,.14);border-radius:20px;padding:16px 16px 12px;box-shadow:0 18px 40px rgba(33,24,18,.28);animation:t3In .3s ease both}' +
+      '#tour3d h4{margin:0 0 8px;font-size:15px;font-weight:800;color:#2B1D14}#tour3d ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}#tour3d li{display:grid;grid-template-columns:24px 1fr;gap:2px 6px;font-size:13px;line-height:1.5;word-break:keep-all}' +
+      '#tour3d li i{font-style:normal;grid-row:span 2}#tour3d li b{font-weight:800}#tour3d .t3f{display:flex;gap:8px;align-items:center;margin-top:12px}#tour3d .t3f span{flex:1}' +
+      '#tour3d button{font:inherit;font-size:13px;font-weight:700;border-radius:12px;padding:9px 14px;min-height:40px;cursor:pointer}#tour3d [data-t3=never]{background:none;border:0;color:#8A7461;text-decoration:underline;text-underline-offset:3px;padding:9px 2px}' +
+      '#tour3d [data-t3=close]{background:#3B2A20;border:1px solid #3B2A20;color:#F7F3EA}#tour3d button:focus-visible{outline:2px solid #B5835A;outline-offset:2px}' +
+      '@keyframes t3In{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){#tour3d{animation:none}}';
+    document.head.appendChild(c); }
+  const el = document.createElement('div'); el.id = 'tour3d'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'tour3dT');
+  el.innerHTML = '<h4 id="tour3dT">처음 안내</h4><ol>' +
+    '<li><i aria-hidden="true">🤖</i><b>AI 붙이기</b><span>세무담당 직원을 누르고 AI 자동입력에서 AI 지침을 복사해 피클에게 붙여넣을 수 있어요</span></li>' +
+    '<li><i aria-hidden="true">📅</i><b>달력</b><span>달력에서 날짜를 누르면 그날 매출·지출을 넣을 수 있어요</span></li>' +
+    '<li><i aria-hidden="true">🧾</i><b>어제 매출 확인</b><span>어제 얼마 벌었는지 세무담당 직원 브리핑에서 바로 확인해요</span></li></ol>' +
+    '<div class="t3f"><button type="button" data-t3="never">다시 보지 않기</button><span></span><button type="button" data-t3="close">확인</button></div>';
+  const shut = never => { try { if (never) localStorage.setItem('soloTourDoneV1', '1'); else sessionStorage.setItem('soloTourSkip', '1'); } catch (e) {} el.remove(); };
+  el.addEventListener('click', e => { const b = e.target.closest('[data-t3]'); if (b) shut(b.dataset.t3 === 'never'); });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); shut(false); } });
+  document.body.appendChild(el); el.querySelector('[data-t3=close]').focus({ preventScroll: true });
+}
 /* ---- ✍️ 입력한 사람 (🙋 주인장 / 🤖 피클): 2D v21과 같은 필드(by:'pickle'). 기본 주인장, 피클 전용 주소(?by=pickle)로 오면 자동 피클 ---- */
 const BY = { v: 'owner' };
 try { if (/[?&]by=pickle\b/.test(location.search)) sessionStorage.setItem('soloBy', 'pickle'); if (sessionStorage.getItem('soloBy') === 'pickle') BY.v = 'pickle'; } catch (e) {}
@@ -5088,7 +5114,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v62.8'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
+const APP_VERSION = 'v62.9'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
