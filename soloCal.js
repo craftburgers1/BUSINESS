@@ -87,27 +87,66 @@
     vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
   }
 
-  // v62.3: 옆으로 넘기기(2D 첫 화면 ↔ 전체 메뉴 · 3D 달력 닫기). go(dir) → 그 방향으로 넘길 때 할 일(없으면 null). dir: -1 = 왼쪽으로 밀기, +1 = 오른쪽으로 밀기
-  // 첫 10px 로 가로/세로를 가른다 → 가로일 때만 화면이 손가락을 1/3 따라오고, 40px 또는 0.3px/ms(튕기기) 이상이면 넘긴다. 세로 성분이 가로의 0.6배를 넘거나 touchcancel 이면 취소.
+  // v62.11: 옆으로 넘기기(2D 첫 화면 ↔ 전체 메뉴 · 3D 달력 닫기). go(dir) → 그 방향으로 넘길 때 할 일(없으면 null). dir: -1 = 왼쪽으로 밀기, +1 = 오른쪽으로 밀기
+  // 할 일이 Promise 를 돌려주면 화면이 실제로 바뀐 뒤 들어오는 화면을 민다(2D 뒤로가기는 popstate 라 한 박자 늦다).
+  // 첫 10px 로 가로/세로를 가른다(세로 = 네이티브 스크롤) → 가로면 화면이 손가락을 1:1 로 따라온다(갈 곳 없는 쪽은 0.35배 저항).
+  // 놓을 때 폭의 35% 또는 0.5px/ms(튕기기, 16px 이상)를 넘으면 그 자리에서 끝까지 미끄러지고(300ms), 못 넘기면 같은 곡선으로 제자리(240ms). touchcancel(iOS 스크롤 판정)도 제자리.
+  // opt.pages(2D): 나가는 화면을 복제한 층이 밀려 나가며 살짝 어두워지고, 실제 전환은 그 아래에서 끝난 뒤 들어오는 화면이 반대쪽에서 붙어 들어온다.
+  // opt 없음(3D): el 이 끝까지 밀려 나간 뒤 할 일을 한다. touchmove 에서는 transform 만(rAF 로 한 프레임 한 번).
   // 화면 양끝 24px(아이폰 '뒤로' 동작) · 입력칸 · 옆으로 굴러가는 칸에서 시작한 동작은 받지 않는다.
-  function swipe(el, go, skip) {
-    let s = null;
+  const SW_EASE = 'cubic-bezier(.22,.61,.36,1)';
+  css.textContent += 'html.v6211clip,html.v6211clip body{overflow-x:clip}'; // 끌려 나간 화면이 가로 스크롤을 만들지 않게(드래그 중에만)
+  function swipe(el, go, skip, opt) {
+    const pages = !!(opt && opt.pages), root = document.documentElement;
+    let s = null, busy = false, raf = 0;
     const hScroll = t => { for (let n = t; n && n !== el && n.nodeType === 1; n = n.parentElement) { if (/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName)) return true; const c = getComputedStyle(n); if (/(auto|scroll)/.test(c.overflowX) && n.scrollWidth > n.clientWidth + 1) return true; } return false; };
-    const put = (x, anim) => { el.style.transition = anim ? 'transform .22s ' + EASE : 'none'; el.style.transform = x ? 'translateX(' + x.toFixed(1) + 'px)' : ''; if (!x && anim) setTimeout(() => { if (!s) el.style.transition = ''; }, 240); };
+    const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+    const tx = x => 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+    const shown = st => st.dx * (st.can[st.dx < 0 ? -1 : 1] ? 1 : 0.35);
+    // Web Animations: 합성 단계에서만 돈다. fill:forwards 는 정리할 때 cancel() 로 푼다
+    const anim = (n, k0, k1, ms) => { if (!n.animate || still()) return null; return n.animate([k0, k1], { duration: ms, easing: SW_EASE, fill: 'forwards' }); };
+    const fin = a => a ? a.finished.catch(() => {}) : Promise.resolve();
+    const reset = () => { el.style.transform = el.style.opacity = el.style.willChange = ''; root.classList.remove('v6211clip'); };
+    function frame() { raf = 0; if (s && s.mode) el.style.transform = tx(shown(s)); }
+    function back(st) { if (raf) { cancelAnimationFrame(raf); raf = 0; } if (!st || !st.mode) return; busy = true;
+      const a = anim(el, { transform: tx(shown(st)) }, { transform: tx(0) }, 240); fin(a).then(() => { reset(); if (a) a.cancel(); busy = false; }); }
+    function commit(st, run) { const x = shown(st), dir = st.dx < 0 ? -1 : 1, W = st.W; busy = true;
+      if (!pages) { // 3D: 끝까지 밀어 낸 뒤 닫는다(닫히면 숨으므로 원위치는 보이지 않음)
+        const a = anim(el, { transform: tx(x) }, { transform: tx(dir * W) }, 300); el.style.transform = tx(dir * W);
+        fin(a).then(() => { try { run(); } catch (e) {} requestAnimationFrame(() => { reset(); if (a) a.cancel(); busy = false; }); }); return; }
+      // 2D: 지금 보이는 화면을 그대로 복제해 그 자리에 덮는다 → 실제 전환은 그 아래에서
+      el.style.transform = tx(x); const r = el.getBoundingClientRect(), copy = el.cloneNode(true), shade = document.createElement('div');
+      copy.removeAttribute('id'); copy.setAttribute('aria-hidden', 'true');
+      copy.style.cssText = 'position:fixed;left:' + (r.left - x) + 'px;top:' + r.top + 'px;width:' + r.width + 'px;margin:0;z-index:25;pointer-events:none;transform:' + tx(x) + ';will-change:transform';
+      const src = el.querySelectorAll('select,input,textarea'), dst = copy.querySelectorAll('select,input,textarea'); src.forEach((n, i) => { try { if (dst[i] && n.type !== 'file') dst[i].value = n.value; } catch (e) {} });
+      shade.style.cssText = 'position:absolute;inset:0;margin:0;background:rgba(30,28,24,.22);opacity:0;pointer-events:none'; copy.appendChild(shade); // 종이 톤 그늘(≈ brightness .78)
+      document.body.appendChild(copy); el.style.opacity = '0'; el.style.transform = '';
+      const aOut = anim(copy, { transform: tx(x) }, { transform: tx(dir * W) }, 300); anim(shade, { opacity: 0 }, { opacity: 1 }, 300);
+      let aIn = null;
+      // 실제 전환(달력 그리기 등)은 나가는 애니메이션이 합성 단계에서 시작된 뒤(ready · 늦어도 120ms)에 한다 → 그리는 동안 메인 스레드가 막혀도 나가는 화면은 계속 미끄러진다
+      const inbound = Promise.race([aOut ? aOut.ready.catch(() => {}) : null, new Promise(r => setTimeout(r, 120))]).then(() => new Promise(r => setTimeout(r, 0))).then(run).catch(() => {}).then(() => { // 화면이 바뀐 뒤: 나가는 화면 바로 옆(반대쪽)에서 붙어 들어온다
+        aIn = anim(el, { transform: tx(x - dir * W), opacity: 0 }, { transform: tx(0), opacity: 1 }, 300);
+        if (aIn && aOut && aOut.startTime != null) { try { aIn.startTime = aOut.startTime; } catch (e) {} } // 같은 시작 시각 → 늦게 바뀐 만큼 따라잡아 두 화면이 붙어 움직인다(막힌 동안 timeline 시계는 멈춰 있으므로 currentTime 이 아니라 startTime 으로)
+        el.style.opacity = ''; return fin(aIn); });
+      Promise.all([fin(aOut), inbound]).then(() => { copy.remove(); reset(); if (aIn) aIn.cancel(); busy = false; });
+    }
     el.addEventListener('touchstart', e => { const t = e.touches[0]; s = null;
-      if (e.touches.length !== 1 || t.clientX <= 24 || t.clientX >= window.innerWidth - 24 || hScroll(e.target) || (skip && skip(e))) return;
-      s = { x: t.clientX, y: t.clientY, t: Date.now(), mode: '', dir: 0, dx: 0, dy: 0 }; }, { passive: true });
-    el.addEventListener('touchmove', e => { if (!s) return; if (e.touches.length !== 1) { cancel(); return; } const t = e.touches[0]; s.dx = t.clientX - s.x; s.dy = t.clientY - s.y;
-      if (!s.mode) { if (Math.abs(s.dx) < 10 && Math.abs(s.dy) < 10) return;
-        if (Math.abs(s.dx) <= Math.abs(s.dy) || !go(s.dx < 0 ? -1 : 1)) { s = null; return; } // 세로 = 스크롤에 맡김 · 갈 곳 없는 방향은 무시
-        s.mode = 'h'; s.dir = s.dx < 0 ? -1 : 1; }
+      if (busy || e.touches.length !== 1 || t.clientX <= 24 || t.clientX >= window.innerWidth - 24 || hScroll(e.target) || (skip && skip(e))) return;
+      s = { x: t.clientX, y: t.clientY, mode: '', dx: 0, ox: 0, lx: t.clientX, lt: e.timeStamp, v: 0, W: window.innerWidth }; }, { passive: true });
+    el.addEventListener('touchmove', e => { if (!s) return; if (e.touches.length !== 1) { const st = s; s = null; back(st); return; }
+      const t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+      if (!s.mode) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        const can = { '-1': !!go(-1), '1': !!go(1) };
+        if (Math.abs(dx) <= Math.abs(dy) || !(can[-1] || can[1])) { s = null; return; } // 세로 = 스크롤에 맡김 · 넘길 곳이 없는 화면은 무시
+        s.mode = 'h'; s.can = can; s.ox = dx < 0 ? -10 : 10; el.style.willChange = 'transform'; root.classList.add('v6211clip'); } // ox: 가르는 데 쓴 10px 만큼 빼서 처음에 튀지 않게(그 뒤로는 1:1)
       if (e.cancelable) e.preventDefault(); // 가로로 정해진 뒤에는 화면이 위아래로 흔들리지 않게
-      put(Math.max(0, s.dx * s.dir) * s.dir / 3); }, { passive: false });
-    const cancel = () => { if (s && s.mode) put(0, true); s = null; };
-    el.addEventListener('touchend', e => { if (!s || !s.mode) { s = null; return; } const t = e.changedTouches[0], dx = (t.clientX - s.x) * s.dir, dy = Math.abs(t.clientY - s.y), v = dx / Math.max(1, Date.now() - s.t), dir = s.dir;
-      s = null; const ok = dx > 0 && (dx >= 40 || (v >= 0.3 && dx >= 16)) && dy <= dx * 0.6, run = ok && go(dir);
-      if (run) { put(0); run(); } else put(0, true); }, { passive: true });
-    el.addEventListener('touchcancel', cancel, { passive: true }); // iOS 는 스크롤로 판단하면 touchend 대신 이것을 보낸다 → 넘기지 않고 제자리로
+      const dt = e.timeStamp - s.lt; if (dt > 0) { s.v = 0.7 * (t.clientX - s.lx) / dt + 0.3 * s.v; s.lx = t.clientX; s.lt = e.timeStamp; }
+      s.dx = dx - s.ox; if (!raf) raf = requestAnimationFrame(frame); }, { passive: false });
+    el.addEventListener('touchend', e => { const st = s; s = null; if (!st || !st.mode) return; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      const dir = st.dx < 0 ? -1 : 1, a = Math.abs(st.dx), v = (e.timeStamp - st.lt > 100 ? 0 : st.v) * dir;
+      const run = st.can[dir] && v > -0.2 && (a >= st.W * 0.35 || (v >= 0.5 && a >= 16)) && go(dir); // 되돌리는 쪽으로 튕기면 넘기지 않는다
+      if (run) commit(st, run); else back(st); }, { passive: true });
+    el.addEventListener('touchcancel', () => { const st = s; s = null; back(st); }, { passive: true }); // iOS 는 스크롤로 판단하면 touchend 대신 이것을 보낸다 → 넘기지 않고 제자리로
   }
 
   // ---- 전체 메뉴·서랍 버튼(2D v30 에서 옮김). [키, 아이콘, 이름, 설명] ----
