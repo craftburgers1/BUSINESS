@@ -3,6 +3,17 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
+    <script>/* v62.8: 플레이스토어 앱(startUrl=2d.html)·홈 화면 앱으로 열었는데 이 기기에 로그인 표시가 없으면 소개 화면부터 보여 준다.
+       소개의 시작 버튼(?start=1, 이 탭 동안 기억)·?by=pickle·# 주소·로그인 진행 중이면 그대로 머문다. */
+(function () { try {
+  var q = new URLSearchParams(location.search), ss = sessionStorage, ls = localStorage;
+  if (/^android-app:\/\//.test(document.referrer || '')) ss.setItem('soloTwa', '1'); // 소개 화면을 거쳐도 TWA 판별 유지(soloAuth.js)
+  if (q.get('start') === '1') ss.setItem('soloStart', '1');
+  var app = ['standalone', 'fullscreen', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }) || navigator.standalone === true || ss.getItem('soloTwa') === '1';
+  var signed = ls.getItem('soloSignedIn') === '1' || !!ls.getItem('soloAuthRedirectAt:[DEFAULT]');
+  for (var i = 0; !signed && i < ls.length; i++) signed = /^firebase:authUser:.*:\[DEFAULT\]$/.test(ls.key(i) || ''); // 표시가 생기기 전 기존 로그인 사용자
+  if (app && !signed && ss.getItem('soloStart') !== '1' && !q.has('by') && !location.hash) location.replace('index.html?fromapp=1');
+} catch (e) {} })();</script>
     <!-- v45: 🤖 AI 에이전트 지침(화면에는 보이지 않음). 전문은 body 맨 위 #ai-agent-instructions, 같은 내용의 파일은 ai-agent.txt -->
     <link rel="alternate" type="text/plain" title="AI agent instructions" href="ai-agent.txt">
     <meta name="ai-agent-instructions" content="https://craftburgers1.github.io/BUSINESS/ai-agent.txt">
@@ -50,7 +61,7 @@
     <!-- Firebase SDK (v10 Modular) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getDocsFromCache, Timestamp, terminate, clearIndexedDbPersistence, collection, doc, setDoc, getDocs, deleteDoc, query, where, getDoc, runTransaction, onSnapshot, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -76,7 +87,13 @@
         window.googleProvider = provider;
         // v55: 팝업이 안 되는 곳(TWA·팝업 차단)은 페이지 이동 로그인 → 돌아오면 결과 마무리(로그인 뒤 처리는 onAuthStateChanged 가 그대로)
         window.soloFb = { signInWithPopup, signInWithRedirect, getRedirectResult };
-        if (window.soloAuth) window.soloAuth.resume(window.soloFb, auth, m => alert(m));
+        // v62.8: ① 저장 방식(이 기기에 계속 로그인)을 먼저 확정 → ② 페이지 이동 로그인 결과를 항상 한 번 마무리 → ③ 첫 인증 상태 확정.
+        // 이 약속이 끝난 뒤에 onAuthStateChanged 를 붙이고 로그인 창을 띄울지 정한다(그 전엔 '로그인 확인 중…')
+        window.soloAuthReady = (async () => {
+            try { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn('[v62.8] setPersistence', e); }
+            if (window.soloAuth) await window.soloAuth.resume(window.soloFb, auth, m => alert(m));
+            try { await auth.authStateReady(); } catch (e) {}
+        })();
         // v30.1: 장부를 저장할 때 서버 시각(updatedAt)을 붙이고, 지울 때 '지운 기록'(…_deleted)을 남김 → 다른 기기는 바뀐 것만 받아오면 됨(읽기 비용 절약)
         const V31_LEDGER = /^(users\/[^/]+\/(?:ledger|pocket_ledger))\/([^/]+)$/;
         const v31SetDoc = function (ref, data, opts) {
@@ -203,7 +220,7 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.7'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.8'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
@@ -555,7 +572,8 @@
 <script>try { document.getElementById('ai-agent-guide').textContent = document.getElementById('ai-agent-instructions').textContent.trim(); } catch (e) {}</script>
 
     <!-- Login Modal -->
-    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div id="soloAuthWait" role="status" aria-live="polite" class="fixed inset-0 z-40 flex items-center justify-center pointer-events-none"><span class="bg-white/95 border border-slate-200 shadow-lg rounded-full px-4 py-2 text-xs font-bold text-slate-600 flex items-center gap-2"><i class="fa-solid fa-circle-notch fa-spin text-blue-500" aria-hidden="true"></i>로그인 확인 중…</span></div>
+    <div id="loginModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
         <div class="ios-card bg-white w-full max-w-sm p-6 space-y-4 text-center shadow-2xl">
             <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto text-3xl">
                 📈
@@ -582,7 +600,7 @@
                 </p>
             </div>
 
-            <button onclick="handleGoogleLoginWithCheck()" class="w-full py-3 px-4 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition">
+            <button id="btnGoogleLogin" onclick="handleGoogleLoginWithCheck()" class="w-full py-3 px-4 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition">
                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4">
                 Google 계정으로 로그인
             </button>
@@ -1687,10 +1705,18 @@
         window.addEventListener('load', () => {
             initYearAndMonthOptions();
 
-            const checkAuth = setInterval(() => {
-                if (window.onAuthStateChanged) {
-                    clearInterval(checkAuth);
+            // v62.8: 인증이 확정될 때까지 로그인 창 대신 '로그인 확인 중…'. 로그인 기능을 못 불러왔으면(오프라인 등) 예전처럼 로그인 창
+            (function attach(n) {
+                if (!window.soloAuthReady || !window.onAuthStateChanged) {
+                    if (n < 50) return setTimeout(() => attach(n + 1), 100);
+                    soloAuthWait(false);
+                    if (!isDemoMode && !currentUser) document.getElementById('loginModal').classList.remove('hidden');
+                    return;
+                }
+                Promise.race([window.soloAuthReady, new Promise(r => setTimeout(r, 15000))]).then(() => {
                     window.onAuthStateChanged(window.firebaseAuth, async (user) => {
+                        soloAuthWait(false);
+                        if (window.soloAuth) window.soloAuth.mark(user); // 소개 화면·시작부가 읽는 가벼운 로그인 표시
                         if (user) {
                             currentUser = user;
                             if (isDemoMode) endDemoState(); // v14: 실제 로그인되면 체험판 종료 후 내 장부 불러오기
@@ -1701,9 +1727,16 @@
                             if (!isDemoMode) document.getElementById('loginModal').classList.remove('hidden'); // v14: 체험판이면 다시 띄우지 않음
                         }
                     });
-                }
-            }, 100);
+                });
+            })(0);
         });
+
+        // v62.8: '로그인 확인 중…' 표시 + 그동안 구글 로그인 버튼 비활성
+        function soloAuthWait(on, quiet) {
+            const w = document.getElementById('soloAuthWait'), b = document.getElementById('btnGoogleLogin');
+            if (w) w.classList.toggle('hidden', !on || !!quiet);
+            if (b) { b.disabled = !!on; b.setAttribute('aria-busy', on ? 'true' : 'false'); b.classList.toggle('opacity-60', !!on); }
+        }
 
         async function handleGoogleLoginWithCheck() {
             const isAgreed = document.getElementById('agreeTerms').checked;
@@ -1711,7 +1744,10 @@
                 alert('이용약관·개인정보 처리방침 동의에 체크해 주셔야 시작하실 수 있습니다.');
                 return;
             }
-            await window.soloAuth.login(window.soloFb, window.firebaseAuth, window.googleProvider, m => alert(m)); // v55: 팝업 → 안 되면 페이지 이동, 오류는 사용자용 문장만
+            // v55: 팝업 → 안 되면 페이지 이동(안드로이드 앱은 처음부터 페이지 이동), 오류는 사용자용 문장만. v62.8: 진행 중엔 버튼 잠금(페이지 이동이면 떠날 때까지)
+            soloAuthWait(true, true);
+            try { await window.soloAuth.login(window.soloFb, window.firebaseAuth, window.googleProvider, m => alert(m)); }
+            finally { soloAuthWait(false); }
         }
 
         async function handleLogout() {
@@ -2655,6 +2691,7 @@
 
         function startDemoMode() {
             installDemoFirestoreShield();
+            soloAuthWait(false);
             isDemoMode = true;
             currentUser = null;
             ['loginModal', 'wizardModal', 'privacyModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });

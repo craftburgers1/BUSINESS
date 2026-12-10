@@ -2270,7 +2270,7 @@ const staffConfig = {
   appId: "1:975736531:web:a0e140c464331bb2ea0e26"
 };
 const FBV = 'https://www.gstatic.com/firebasejs/10.7.1/';
-let FBA = null, FBAU = null, FSm = null, fbApp = null, fbAuth = null;
+let FBA = null, FBAU = null, FSm = null, fbApp = null, fbAuth = null, authReady = false;
 async function loadFB() { if (!FBA) { const r = await Promise.all([import(FBV + 'firebase-app.js'), import(FBV + 'firebase-auth.js')]); FBA = r[0]; FBAU = r[1]; } }
 async function loadFS() { if (!FSm) FSm = await import(FBV + 'firebase-firestore.js'); return FSm; }
 async function initFirebase() {
@@ -2279,9 +2279,11 @@ async function initFirebase() {
     fbApp = FBA.getApps().find(a => a.name === '[DEFAULT]') || FBA.initializeApp(firebaseConfig);
     fbAuth = FBAU.getAuth(fbApp);
     // 2D 가계부와 같은 주소·같은 프로젝트라 로그인 상태를 그대로 이어받음
-    FBAU.onAuthStateChanged(fbAuth, u => { if (u) startLive(u); else stopLive(); });
-    if (window.soloAuth) window.soloAuth.resume(FBAU, fbAuth, m => toast(m, true)); // 페이지 이동 로그인에서 돌아온 경우 마무리
-  } catch (e) { fbAuth = null; }
+    // v62.8: 2D 와 같은 순서 — 저장 방식 확정 → 페이지 이동 로그인 결과를 항상 한 번 마무리 → 그다음 상태 구독
+    try { await FBAU.setPersistence(fbAuth, FBAU.browserLocalPersistence); } catch (e) {}
+    if (window.soloAuth) await window.soloAuth.resume(FBAU, fbAuth, m => toast(m, true));
+    FBAU.onAuthStateChanged(fbAuth, u => { authReady = true; if (window.soloAuth) window.soloAuth.mark(u); if (u) startLive(u); else stopLive(); });
+  } catch (e) { fbAuth = null; authReady = true; renderAuth(); }
   if (FBA && FBAU && !ST.auth) initStaffAuth();
 }
 function login() {
@@ -2423,6 +2425,7 @@ function renderAuth() {
   if (REAL.on && REAL.status === 'ok') authEl.innerHTML = `<span class="badge live">☁ 내 장부 · ${k.y}년 ${k.m}월</span><button class="obtn" type="button" data-auth="out" title="로그아웃하고 체험 데이터로 돌아가요">↩ 체험 모드로</button>`;
   else if (REAL.on && REAL.status === 'loading') authEl.innerHTML = `<span class="badge live">☁ 내 장부 불러오는 중…</span><button class="obtn" type="button" data-auth="out">↩ 체험 모드로</button>`;
   else if (REAL.on && REAL.status === 'error') authEl.innerHTML = `<span class="badge err">☁ 장부 연결 실패 —</span><button class="gbtn" type="button" data-auth="retry">다시 시도</button>`;
+  else if (!authReady) authEl.innerHTML = `<span class="badge demo">🧪 <em>체험 데이터</em></span><button class="gbtn" type="button" disabled aria-busy="true">로그인 확인 중…</button>`; // v62.8: 인증 확정 전엔 로그인 버튼 잠금
   else authEl.innerHTML = `<span class="badge demo">🧪 <em>체험 데이터</em></span><button class="gbtn" type="button" data-auth="in"><i class="g"></i>Google 로그인으로 내 장부 연동</button>`;
   setHudVar();
 }
@@ -5085,7 +5088,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v62.7'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
+const APP_VERSION = 'v62.8'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
