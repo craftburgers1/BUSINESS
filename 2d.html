@@ -221,7 +221,7 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.10'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.11'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
@@ -1298,6 +1298,7 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.11 — 첫 화면 ↔ 전체 메뉴를 옆으로 넘길 때 화면이 손가락에 붙어 따라오고, 놓으면 그대로 부드럽게 넘어가요(덜 밀면 제자리로)</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.10 — 플레이스토어 앱 안에서 구글 로그인이 끝까지 되도록 고침(앱 안에서 바로 로그인)</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.9 — 처음 온 사장님을 위한 단계별 안내(＋ 입력하기 → 피클 AI 연결 · 달력 · 어제 매출 확인). ⚙ 설정의 「튜토리얼 다시 보기」로 언제든 다시 봐요</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.8 — 플레이스토어 앱에서 로그인이 끝나지 않고 반복되던 문제 수정 · 로그인 확인 중 표시 · 로그인 안 된 앱은 소개 화면부터</p>
@@ -5631,9 +5632,15 @@
             dash.querySelector('#v44Add').addEventListener('click', openSheet);
             // v50: 옆으로 넘기기 — 첫 화면에서 손가락을 왼쪽으로 밀면 오른쪽의 「전체 메뉴」가 나오고, 전체 메뉴에서 오른쪽으로 밀면 첫 화면으로 돌아온다.
             // 화면 양끝 24px 에서 시작한 동작은 휴대폰의 '뒤로' 동작과 겹치므로 받지 않는다. 옆으로 굴러가는 칸(버튼 줄 등) 위에서도 받지 않는다.
-            // v62.3: touchstart·touchmove·touchend·touchcancel 4가지로 다시 씀(soloCal.swipe) — 손가락을 따라오고, iOS 가 스크롤로 판단해 보내는 touchcancel 은 취소. #v59Cal 끌어내리기 서랍이 열려 있으면 넘기지 않음
+            // v62.3: touchstart·touchmove·touchend·touchcancel 4가지로 다시 씀(soloCal.swipe) · v62.11: 손가락 1:1, 놓으면 끝까지 미끄러짐 — 손가락을 따라오고, iOS 가 스크롤로 판단해 보내는 touchcancel 은 취소. #v59Cal 끌어내리기 서랍이 열려 있으면 넘기지 않음
             soloCal.swipe(main, dir => { const v = main.dataset.v30View, b = v === 'home' && dir < 0 ? dash.querySelector('#v44More') : (v === 'menu' || v === 'cal') && dir > 0 ? document.querySelector('#v30Bar [data-v30-go="home"]') : null;
-                return b ? () => b.click() : null; }, () => !!document.querySelector('#v59Cal.v59open,#v59Cal.v59drag'));
+                // v62.11: 손가락이 끌던 화면이 그대로 이어서 미끄러지므로 v44 화면 전환 효과는 끄고 바로 바꾼다. ← 처음 화면은 history.back → popstate 라 늦게 바뀌므로 바뀔 때까지 기다린다
+                return b ? () => new Promise(res => { const was = main.dataset.v30View; let mo = null, tm = 0; window.v623NoSlide = true;
+                    const done = () => { if (mo) mo.disconnect(); clearTimeout(tm); window.v623NoSlide = false; res(); };
+                    tm = setTimeout(done, 700); try { b.click(); } catch (e) {}
+                    if (main.dataset.v30View !== was) return done();
+                    mo = new MutationObserver(() => { if (main.dataset.v30View !== was) done(); }); mo.observe(main, { attributes: true, attributeFilter: ['data-v30-view'] }); }) : null;
+            }, () => !!document.querySelector('#v59Cal.v59open,#v59Cal.v59drag'), { pages: true });
             // v48: 머리글 맨 윗줄(앱 이름 + 설정)
             (function () { const hd = document.querySelector('header.ios-header'); if (!hd || document.getElementById('v48Brand')) return;
                 const tile = hd.querySelector('.w-9.h-9'); if (tile) tile.setAttribute('data-v48', 'tile');
