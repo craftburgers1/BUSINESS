@@ -132,6 +132,25 @@
   const isChannelSale = x => !!x && x.type === 'sales' && !isTotalSale(x) && /홀|매장|배민|배달|쿠팡|요기요|땡겨요|포장/.test(String(x.category || ''));
   function shadowTotals(entries) { const ch = new Set(), out = new Set(); (entries || []).forEach(x => { if (isChannelSale(x)) ch.add(String(x.date)); });
     (entries || []).forEach(x => { if (isTotalSale(x) && ch.has(String(x.date))) out.add(String(x.id)); }); return out; }
+  // ---- v62.6: 지출 대분류(롤업) — 분류(category) 이름만 보고 위에서부터 처음 맞는 줄로. 어디에도 안 맞으면 '기타'(합계는 전체와 항상 같다) ----
+  //  인건비      : 인건비·급여·월급·알바·4대보험·퇴직·상여·주휴
+  //  배달·광고   : 배달(배달앱 수수료·배달비 포함)·배민·쿠팡이츠·요기요·땡겨요·라이더·광고·마케팅·홍보   ← '수수료'보다 먼저 봐서 배달앱 수수료는 여기로
+  //  임대·관리·공과: 임대·월세·임차·관리비·공과금·전기·가스·수도·광열·통신·인터넷·전화·정수기·렌탈·해충·방역·세스코
+  //  수수료·세금 : 수수료(카드·세무사 등)·세금·세무·회계·부가세·종소세·원천세·가맹·로열티·보험·이자·티오더·포스
+  //  식자재·소모품: 식자재·재료·소모품·비품·포장·용기·음료·주류·정육·채소·쌀·원두 등 품목, 그리고 구매처 이름 분류(코스트코·노브랜드·쿠팡·이마트·다이소·마트·장보기…)
+  //  기타        : 위 어디에도 안 맞는 분류(예: '기타 지출', 사람이 지은 애매한 이름)
+  const GROUPS = [['인건비', /인건비|급여|월급|알바|아르바이트|4대\s*보험|퇴직|상여|주휴/], ['배달·광고', /배달|배민|쿠팡\s*이츠|요기요|땡겨요|라이더|광고|마케팅|홍보/],
+    ['임대·관리·공과', /임대|월세|임차|관리비|공과|전기|가스|수도|광열|통신|인터넷|전화|정수기|렌탈|해충|방역|방제|세스코/],
+    ['수수료·세금', /수수료|세금|세무|회계|부가세|종소세|원천세|가맹|로열티|보험|이자|티오더|포스/],
+    ['식자재·소모품', /식자재|재료|소모품|비품|포장|용기|음료|주류|맥주|소주|정육|육류|고기|채소|야채|쌀|잡곡|원두|우유|시럽|베이커리|디저트|튀김|식용유|횟감|떡|어묵|순대|패티|버거번|파스타|컵|빨대|숯|마트|시장|장보기|코스트코|노브랜드|이마트|트레이더스|홈플러스|롯데마트|다이소|쿠팡|네이버|베스트코|생필품|생활용품|청소용품|주방용품|사무용품/]];
+  const GROUP_ORDER = GROUPS.map(g => g[0]).concat('기타');
+  function groupOf(cat) { const c = String(cat || ''); for (const [n, re] of GROUPS) if (re.test(c)) return n; return '기타'; }
+  // items: 이미 고른 지출 목록 → [{ name, a(금액), n(건수), cats: { 분류: { a, n } } }] (대분류 순서 고정, 빈 줄 제외)
+  function rollup(items) { const o = {}; (items || []).forEach(x => { const g = groupOf(x.category), r = o[g] || (o[g] = { name: g, a: 0, n: 0, cats: {} }), a = Number(x.amount) || 0, c = r.cats[x.category] || (r.cats[x.category] = { a: 0, n: 0 }); r.a += a; const k = Number(x.n) || 1; r.n += k; c.a += a; c.n += k; /* x.n: 카테고리별로 이미 묶인 행이면 그 건수 */ });
+    return GROUP_ORDER.filter(g => o[g]).map(g => o[g]); }
+  [['월세', '임대·관리·공과'], ['배달앱 수수료', '배달·광고'], ['카드 수수료', '수수료·세금'], ['인건비', '인건비'], ['코스트코', '식자재·소모품'], ['쿠팡 식자재/소모품', '식자재·소모품'], ['쿠팡이츠 광고', '배달·광고'],
+    ['통신비/인터넷', '임대·관리·공과'], ['보험료', '수수료·세금'], ['기타 지출', '기타'], ['비품/소모품', '식자재·소모품'], ['세무사 수수료', '수수료·세금'], ['전기/가스 공과금', '임대·관리·공과']]
+    .forEach(t => { if (groupOf(t[0]) !== t[1]) console.warn('[soloCal] 대분류 규칙 확인 필요', t[0], '→', groupOf(t[0]), '(기대: ' + t[1] + ')'); });
   const isCopied = x => !!x && (!!x.copiedFromMonth || /^\s*[(（]\s*지난\s*달\s*복사/.test(String(x.memo || '')));
   const memoOf = x => window.soloSearch && soloSearch.cleanMemo ? soloSearch.cleanMemo(x && x.memo) : String((x && x.memo) || '');
   const BADGE = 'inline-block px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap align-middle';
@@ -470,5 +489,5 @@
   function diaryReset() { Object.keys(MON).forEach(k => delete MON[k]); BLOCKED = false; diaryMarks(document); } // 로그인·로그아웃 뒤
 
   window.soloCal = { swipe, MENU, gridHtml, month, monthSum, dayRowsHtml, hook, safeLink, openReceipt: id => HOOK.receipt && HOOK.receipt(String(id)), editEntry: id => HOOK.edit && HOOK.edit(String(id)), modifyEntry: id => HOOK.modify && HOOK.modify(String(id)),
-    todayStr, isFuture, isTotalSale, isChannelSale, shadowTotals, isCopied, badges, mountDay, ensureDay, create, drawerHtml, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
+    todayStr, isFuture, groupOf, rollup, GROUP_ORDER, isTotalSale, isChannelSale, shadowTotals, isCopied, badges, mountDay, ensureDay, create, drawerHtml, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
 })();

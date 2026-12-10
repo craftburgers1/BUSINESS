@@ -829,8 +829,12 @@ function liveMonth() {
     else if (d.type === 'fixed') fx.push(it); else etc.push(it);
   });
   [sales, ing, fx, etc, pers].forEach(a => a.sort(byDateId));
-  const s = sum(sales), i = sum(ing), f = sum(fx), o = sum(etc), p = sum(pers);
-  return { k, live: true, sales, ing, fx, etc, pers, s, i, f, o, p, exp: i + f + o, net: s - i - f - o, count: docs.length, today: sum(sales.filter(x => x.date === k.date)) };
+  // v62.6: 2D 계기판과 같은 기준 — 합계는 오늘(KST)까지 실제만. 오늘 이후 = 「예정」(따로 셈), 같은 날 채널 매출이 있으면 '일일 총매출'은 합계 제외(soloCal.shadowTotals)
+  const sh = soloCal.shadowTotals(docs), act = x => String(x.date || '') <= k.date && !sh.has(String(x.id)), sA = a => sum(a.filter(act));
+  const fut = docs.filter(d => String(d.date || '') > k.date), planE = fut.filter(d => d.type !== 'sales' && d.scope !== 'personal'), planS = fut.filter(d => d.type === 'sales');
+  const s = sA(sales), i = sA(ing), f = sA(fx), o = sA(etc), p = sA(pers);
+  return { k, live: true, act, sales, ing, fx, etc, pers, s, i, f, o, p, exp: i + f + o, net: s - i - f - o, count: docs.length, today: sA(sales.filter(x => x.date === k.date)),
+    planEn: planE.length, planE: sum(planE.map(d => ({ amount: Number(d.amount) || 0 }))), planSn: planS.length, planS: sum(planS.map(d => ({ amount: Number(d.amount) || 0 }))) };
 }
 const M = () => isLive() ? liveMonth() : month();
 function journalLive(all) {
@@ -838,8 +842,10 @@ function journalLive(all) {
   mo.sales.forEach(x => E.push({ id: x.id, date: x.date, t: '', memo: x.channel + (x.memo ? ' · ' + x.memo : ''), dr: '보통예금', cr: '매출액', amt: x.amount }));
   [...mo.ing, ...mo.fx, ...mo.etc].forEach(x => E.push({ id: x.id, date: x.date, t: '', memo: (x.category || '지출') + (x.memo ? ' · ' + x.memo : ''), dr: x.acc, cr: '보통예금', amt: x.amount }));
   if (all) mo.pers.forEach(x => E.push({ id: x.id, date: x.date, t: '', memo: '개인 · ' + (x.category || '') + (x.memo ? ' · ' + x.memo : ''), dr: '개인출금', cr: '보통예금', amt: x.amount, personal: true }));
-  return E.filter(e => e.amt !== 0);
+  return E.filter(e => e.amt !== 0 && mo.act(e)); // v62.6: 장부도 오늘까지 실제(예정 제외)
 }
+// v62.6: 「예정 n건 ○원」 — 2D 첫 화면과 같은 문구
+const planLine = mo => mo && (mo.planEn || mo.planSn) ? `<div class="psum num" style="color:#9a6a12">예정 ${[mo.planEn ? `지출 ${mo.planEn}건 ${(mo.planE).toLocaleString('ko-KR')}원` : '', mo.planSn ? `매출 ${mo.planSn}건 ${(mo.planS).toLocaleString('ko-KR')}원` : ''].filter(Boolean).join(' · ')} <span style="opacity:.75">· 오늘 이후 날짜라 위 숫자(오늘까지 실제)에서 뺐어요</span></div>` : '';
 function trialLive(E) {
   const m = new Map(LIVE_ORDER.map(a => [a, { dr: 0, cr: 0 }]));
   E.forEach(e => { if (!m.has(e.dr)) m.set(e.dr, { dr: 0, cr: 0 }); if (!m.has(e.cr)) m.set(e.cr, { dr: 0, cr: 0 }); m.get(e.dr).dr += e.amt; m.get(e.cr).cr += e.amt; });
@@ -1681,7 +1687,7 @@ function renderLivePanel() {
   if (activeKey === 'pos') {
     if (!LIVE_CH.includes(saleChannel)) saleChannel = LIVE_CH[0];
     pTag.textContent = `${e1} ${n1} · ☁ 내 장부`; pTitle.textContent = `${mo.k.m}월 매출`;
-    h += cards3(['매출', mo.s], ['가게 지출', mo.exp], ['순익', mo.net]);
+    h += cards3(['매출', mo.s], ['가게 지출', mo.exp], ['순익', mo.net]) + planLine(mo);
     h += `<div class="psum num">👤 개인 -${mo.p.toLocaleString('ko-KR')}원 · 이번 달 ${mo.count}건</div>`;
     h += `<div class="sec"><span>채널별 매출</span><span>${mo.sales.length}건</span></div><div class="rows">`;
     const g = groupBy(mo.sales, 'channel');
@@ -1708,12 +1714,12 @@ function renderLivePanel() {
       <div class="factions"><button class="cancel" data-act="cancel">취소</button><button class="save" data-act="save-ing">${LIVE_SAVE}</button></div></div>`;
   } else if (activeKey === 'safe') {
     pTag.textContent = `${e1} ${n1} · ☁ 고정비·기타`; pTitle.textContent = `${mo.k.m}월 그 외 사업 지출`;
-    h += `<div class="big"><span>식자재비를 뺀 사업 지출 합계</span><b class="num">${won(mo.f + mo.o)}</b><em>고정비 ${won(mo.f)} · 기타 지출 ${won(mo.o)}</em></div>`;
+    h += `<div class="big"><span>식자재비를 뺀 사업 지출 합계 (오늘까지)</span><b class="num">${won(mo.f + mo.o)}</b><em>고정비 ${won(mo.f)} · 기타 지출 ${won(mo.o)}</em></div>` + planLine(mo);
     h += `<div class="sec"><span>고정비</span><span>${mo.fx.length}건</span></div><div class="rows">`;
     const fxShow = mo.fx.slice().reverse();
-    h += fxShow.slice(0, 8).map(x => liveRow(x, (x.category || '고정비') + (x.memo ? ' · ' + x.memo : ''))).join('') || '<div class="empty">고정비 기록이 없어요.</div>';
+    h += fxShow.slice(0, 8).map(x => liveRow(x, (mo.act(x) ? '' : '[예정] ') + (x.category || '고정비') + (soloSearch.cleanMemo(x.memo) ? ' · ' + soloSearch.cleanMemo(x.memo) : ''))).join('') || '<div class="empty">고정비 기록이 없어요.</div>';
     if (fxShow.length > 8) h += `<div class="row"><div class="l"><span class="d">외 ${fxShow.length - 8}건</span></div><b class="num">${won(sum(fxShow.slice(8)))}</b></div>`;
-    h += `<div class="row total"><div class="l"><span>고정비 합계</span></div><b class="num">${won(mo.f)}</b></div></div>`;
+    h += `<div class="row total"><div class="l"><span>고정비 합계 (오늘까지)</span></div><b class="num">${won(mo.f)}</b></div></div>`;
     h += `<div class="sec" style="margin-top:14px"><span>기타 지출 (계정별)</span><span>${mo.etc.length}건</span></div><div class="rows">`;
     h += groupBy(mo.etc, 'acc').map(([a, v]) => `<div class="row"><div class="l"><span>${esc(a)}</span><span class="d">${v.n}건</span></div><b class="num">${won(v.amt)}</b></div>`).join('') || '<div class="empty">기타 지출이 없어요.</div>';
     h += `<div class="row total"><div class="l"><span>기타 합계</span></div><b class="num">${won(mo.o)}</b></div></div>`;
@@ -1731,7 +1737,7 @@ function renderLivePanel() {
     pTag.textContent = `${e1} ${n1} · ☁ 내 장부 · 참고용 간이 장부입니다 (세무 신고용 아님)`; pTitle.textContent = `📒 ${mo.k.m}월 복식장부`;
     const E = journalLive(ledgerAll), tb = trialLive(E);
     h += `<div class="mode" role="tablist"><button data-mode="biz" class="${ledgerAll ? '' : 'on'}" role="tab" aria-selected="${!ledgerAll}">🏪 사업 전용</button><button data-mode="all" class="${ledgerAll ? 'on' : ''}" role="tab" aria-selected="${ledgerAll}">👛 전체</button></div>`;
-    h += cards3(['매출', mo.s], ['가게 지출', mo.exp], ['순익', mo.net]);
+    h += cards3(['매출', mo.s], ['가게 지출', mo.exp], ['순익', mo.net]) + planLine(mo);
     h += ledgerAll ? `<div class="pnote">👛 개인 소비 ${mo.pers.length}건 · <b>${won(mo.p)}</b>을 <b>개인출금</b>으로 분개했어요. 사업 순익에는 들어가지 않아요.</div>`
                    : `<div class="pnote" style="color:#2c8a6e;background:#eaf7f1">🏪 사업 거래만 보여요. 개인 소비 ${mo.pers.length}건은 <b>전체</b>에서 볼 수 있어요.</div>`;
     const sorted = E.slice().sort((a, b) => (String(b.date) + b.id).localeCompare(String(a.date) + a.id));
@@ -3407,15 +3413,19 @@ function renderCalChart() {
   const E = actual(monthEntries()), cat = {}, cnt = {}; let sales = 0, exp = 0;
   E.forEach(x => { if (x.type === 'sales') sales += x.amount; else if (!isPers(x)) { exp += x.amount; cat[x.category] = (cat[x.category] || 0) + x.amount; cnt[x.category] = (cnt[x.category] || 0) + 1; } });
   const pym = `${CAL.m === 1 ? CAL.y - 1 : CAL.y}-${String(CAL.m === 1 ? 12 : CAL.m - 1).padStart(2, '0')}`, prev = {};
-  actual(allEntries().filter(x => String(x.date || '').startsWith(pym))).forEach(x => { if (x.type !== 'sales' && !isPers(x)) prev[x.category] = (prev[x.category] || 0) + x.amount; });
+  // v62.6: 이번 달을 보고 있으면 지난달도 1일~오늘 날짜까지만(2D와 같은 기준)
+  const td = soloCal.todayStr(), same = td.slice(0, 7) === `${CAL.y}-${String(CAL.m).padStart(2, '0')}`, cut = same ? pym + '-' + td.slice(8, 10) : null;
+  actual(allEntries().filter(x => String(x.date || '').startsWith(pym) && (!cut || String(x.date) <= cut))).forEach(x => { if (x.type !== 'sales' && !isPers(x)) prev[x.category] = (prev[x.category] || 0) + x.amount; });
   const hasPrev = Object.keys(prev).length > 0, plan = monthEntries().filter(x => soloCal.isFuture(x) && x.type !== 'sales').length;
   const rows = Object.entries(cat).sort((a, b) => b[1] - a[1]), COL = ['#2563eb', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
   let acc = 0; const cone = rows.map(([, v], i) => { const a = acc / exp * 100, b = (acc += v) / exp * 100; return `${COL[i % 8]} ${a.toFixed(2)}% ${b.toFixed(2)}%`; }).join(',');
   smTitle.textContent = `📊 ${CAL.y}년 ${CAL.m}월 지출 항목별 분석`;
   let h = calTabs() + calBar() + cards3(['매출', sales], ['지출', exp], ['순익', sales - exp]);
-  h += rows.length ? `<div class="donut" style="background:conic-gradient(${cone})"><span><b class="num">${won(exp)}</b><em>${sales > 0 ? `순익률 ${((sales - exp) / sales * 100).toFixed(1)}%` : ''}</em></span></div><div class="rows">` +
-    `<p class="hintp" style="margin:0 0 6px">카테고리별 합계 · ${won(exp)} · ${Object.values(cnt).reduce((a, b) => a + b, 0)}건${plan ? ` · 예정 ${plan}건 제외` : ''}${hasPrev ? ' · 전월 대비' : ''}</p>` +
-    rows.map(([n, v], i) => { const d = hasPrev ? v - (prev[n] || 0) : null; return `<div class="cat"><div class="ct"><span><i class="dot" style="background:${COL[i % 8]}"></i>${esc(n)} <small>${cnt[n]}건</small></span><b class="num">${won(v)} <small>${pct(v, exp)}%</small></b></div>${d === null ? '' : `<div class="d" style="font-size:12px">전월 ${won(prev[n] || 0)} · <b style="color:${d > 0 ? 'var(--neg)' : 'var(--pos)'}">${d === 0 ? '같음' : (d > 0 ? '▲' : '▼') + won(Math.abs(d))}</b></div>`}<div class="bar"><i style="width:${Math.max(2, pct(v, exp))}%;background:${COL[i % 8]}"></i></div></div>`; }).join('') + '</div>'
+  // v62.6: 대분류 롤업(도넛 위) — 같은 rows를 soloCal.groupOf로 묶어서 합 = 전체 지출
+  if (rows.length) h += `<div class="rows v626roll"><p class="hintp" style="margin:6px 0">대분류 합계 · ${won(exp)}</p>` + soloCal.rollup(rows.map(([n, v]) => ({ category: n, amount: v, n: cnt[n] })))
+    .map(g => `<div class="cat"><div class="ct"><span><b>${esc(g.name)}</b> <small>${g.n}건</small></span><b class="num">${won(g.a)} <small>${pct(g.a, exp)}%</small></b></div><div class="bar"><i style="width:${Math.max(2, pct(g.a, exp))}%;background:#2563eb"></i></div></div>`).join('') + '</div>';
+  h += rows.length ? `<div class="donut" style="background:conic-gradient(${cone})"><span><b class="num">${won(exp)}</b><em>${sales > 0 ? `순익률 ${((sales - exp) / sales * 100).toFixed(1)}%` : ''}</em></span></div><details open class="v626det"><summary class="hintp" style="margin:0 0 6px;cursor:pointer;min-height:36px;display:flex;align-items:center">카테고리 상세 ${rows.length}개 · ${won(exp)} · ${Object.values(cnt).reduce((a, b) => a + b, 0)}건${plan ? ` · 예정 ${plan}건 제외` : ''}${hasPrev ? (same ? ' · 지난달 같은 기간 대비' : ' · 전월 대비') : ''} ▾</summary><div class="rows">` +
+    rows.map(([n, v], i) => { const d = hasPrev ? v - (prev[n] || 0) : null; return `<div class="cat"><div class="ct"><span><i class="dot" style="background:${COL[i % 8]}"></i>${esc(n)} <small>${cnt[n]}건</small></span><b class="num">${won(v)} <small>${pct(v, exp)}%</small></b></div>${d === null ? '' : `<div class="d" style="font-size:12px">${same ? '지난달 같은 기간' : '전월'} ${won(prev[n] || 0)} · <b style="color:${d > 0 ? 'var(--neg)' : 'var(--pos)'}">${d === 0 ? '같음' : (d > 0 ? '▲' : '▼') + won(Math.abs(d))}</b></div>`}<div class="bar"><i style="width:${Math.max(2, pct(v, exp))}%;background:${COL[i % 8]}"></i></div></div>`; }).join('') + '</div></details>'
     : '<div class="empty">이 달 지출 내역이 없어요.</div>';
   h += `<p class="hintp">2D 가계부의 '월간 지출 항목별 분석'과 같은 계산이에요(개인 소비 제외).</p>`;
   smBody.innerHTML = h;
@@ -5075,7 +5085,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v62.5'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
+const APP_VERSION = 'v62.6'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
