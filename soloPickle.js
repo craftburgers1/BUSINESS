@@ -44,9 +44,9 @@
      그래서 지침을 고쳐도 사용자는 이 문장을 다시 복사할 필요가 없다. 문장은 여기 한 곳에서만 관리한다. */
   var APP_URL = 'https://craftburgers1.github.io/BUSINESS/2d.html';
   var SHORT = {
-    ko: APP_URL + " 앱에 들어가서 'AI 에이전트가 해야 할 일'(#ai-agent-instructions)을 읽어보고 그대로 진행해 줘.",
-    en: 'Open ' + APP_URL + ", read the 'AI agent instructions' (#ai-agent-instructions), and follow them.",
-    ja: APP_URL + ' に入って「AIエージェントのやること」(#ai-agent-instructions)を読んで、そのとおりに進めてください。'
+    ko: APP_URL + " 앱에 들어가서 'AI 에이전트가 해야 할 일'(#ai-agent-instructions)을 읽어보고 그대로 진행해 줘. 앱 주소를 열 수 없는 AI라면 내가 붙여넣은 가게콕핏 지침 전문을 기준으로 진행해.",
+    en: 'Open ' + APP_URL + ", read the 'AI agent instructions' (#ai-agent-instructions), and follow them. If you cannot open that link, follow the StoreCockpit instructions I paste instead.",
+    ja: APP_URL + ' に入って「AIエージェントのやること」(#ai-agent-instructions)を読んで、そのとおりに進めてください。リンクを開けないAIは、私が貼り付ける가게콕핏 지침全文に従ってください。'
   };
   // lang 을 안 주면 지금 화면 언어(soloI18n). 모르는 언어는 한국어.
   function shortPrompt(lang) {
