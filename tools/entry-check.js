@@ -68,7 +68,7 @@ const page = s => s.replace(BASE, '/');
       ok(`v62.17 히어로 문구·줄 (${w}px)`, h.h1.join('|') === '완전자동 딸깍 가계부,:1|가게콕핏:1' && h.lead.join('|') === '실시간으로 변하는 물가.:1|가계부 작성을 미루면 안 됩니다:1' && h.split && h.over === 0, JSON.stringify(h));
       if (w === 320) { const g = await p.evaluate(() => ({ mark: document.querySelector('.wordmark').getBoundingClientRect().right, cta: document.querySelector('.nav-cta').getBoundingClientRect().left }));
         ok('v62.18 상단 바 겹침 없음 (320px)', g.mark < g.cta, `워드마크 오른쪽 ${g.mark.toFixed(1)} < 알약 왼쪽 ${g.cta.toFixed(1)}`); }
-      ok(`v62.17 히어로 중복 제거 (${w}px)`, h.lockup === 0 && h.sum === 0 && h.brand === 3 && (w !== 390 || h.sub <= 3), `lockup ${h.lockup} · sum ${h.sum} · 본문 ${h.sub}줄 · 가게콕핏 ${h.brand}곳`);
+      ok(`v62.17 히어로 중복 제거 (${w}px)`, h.lockup === 0 && h.sum === 0 && h.brand <= 4 /* v62.19: 기존 3곳 + 카드 마무리 1곳까지 */ && (w !== 390 || h.sub <= 3), `lockup ${h.lockup} · sum ${h.sum} · 본문 ${h.sub}줄 · 가게콕핏 ${h.brand}곳`);
     }
     await p.setViewportSize({ width: 390, height: 844 });
     // ② /2d.html 직접
@@ -144,6 +144,28 @@ const page = s => s.replace(BASE, '/');
     c = await ctx({ signed: true });
     ({ p, navs } = await open(c, '2d.html', 5000));
     ok('⑧ index↔2d 루프 없음(5초)', seq(navs).join() === '2d,index', navs.join(' → '));
+    await c.close();
+
+    // v62.19 히어로 「자영업자가 꼭 알아야 하는 것」 카드: hero-sub 바로 아래·버튼 위, 문구·순서, 390/320 가로 넘침 0, 항목 1~2줄
+    c = await ctx();
+    ({ p } = await open(c, 'index.html', 300));
+    const know = await p.evaluate(() => {
+      const k = document.querySelector('.hero .hero-know'); if (!k) return null;
+      return { prev: k.previousElementSibling && k.previousElementSibling.className, next: k.nextElementSibling && k.nextElementSibling.className,
+        eyebrow: k.querySelector('.eyebrow').textContent, items: [...k.querySelectorAll('li')].map(li => li.textContent), close: k.querySelector('.close').textContent };
+    });
+    ok('v62.19 카드 위치(hero-sub 아래·hero-actions 위)', know && know.prev === 'hero-sub' && know.next === 'hero-actions', JSON.stringify(know && [know.prev, know.next]));
+    ok('v62.19 카드 문구·4항목 순서', know && know.eyebrow === '이 시대 자영업자가 꼭 알아야 하는 것,' && know.items.join('|') === '첫째,우리 가게의 영업이익|둘째,식자재비 비율, 적정 가겟세, 인건비 비율|셋째,다른 가게 통계|넷째,해결 방법.' && know.close === '"가게콕핏" 이 모든 것을 AI와 자동으로 작성해서 보여줍니다.', JSON.stringify(know));
+    for (const w of [390, 320]) {
+      await p.setViewportSize({ width: w, height: 844 }); await p.waitForTimeout(150);
+      const m = await p.evaluate(() => {
+        const k = document.querySelector('.hero-know'), r = k.getBoundingClientRect();
+        const lines = [...k.querySelectorAll('li span')].map(s => Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)));
+        const out = [...k.querySelectorAll('*')].some(e => { const q = e.getBoundingClientRect(); return q.left < r.left - 0.5 || q.right > r.right + 0.5; });
+        return { sw: document.documentElement.scrollWidth, iw: innerWidth, left: r.left, right: r.right, h: Math.round(r.height), lines, out };
+      });
+      ok(`v62.19 카드 ${w}px 가로 넘침 0 · 항목 1~2줄`, m.sw <= m.iw && m.left >= 0 && m.right <= m.iw && !m.out && m.lines.every(n => n >= 1 && n <= 2), JSON.stringify(m));
+    }
     await c.close();
 
     // 피클 설치 확인 화면(?intro=1): 로고 → 글자 하나씩 → 두 버튼 → 바로 입장 / 스토어 선택
