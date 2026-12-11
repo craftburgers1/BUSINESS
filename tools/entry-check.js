@@ -53,15 +53,20 @@ const page = s => s.replace(BASE, '/');
     ok('① 새 방문 / → 소개에 머묾', isIndex(p.url()) && noLoop(navs), navs.join(' → '));
     const btns = await p.$$eval('a', as => as.filter(a => /무료로 가게콕핏 시작하기/.test(a.textContent)).map(a => a.getAttribute('href')));
     ok('버튼 문구 「무료로 가게콕핏 시작하기」 2곳', btns.length === 2 && btns.every(h => /start=1/.test(h) && /intro=1/.test(h)), btns.join(' , '));
-    // v62.16 히어로: h1 두 줄(줄마다 한 줄 그대로) · 리드는 「물가.」 뒤에서만 줄바꿈 · 가로 넘침 0 (390·320)
+    // v62.17 히어로: h1 두 줄(줄마다 한 줄 그대로) · 리드는 「물가.」 뒤에서만 줄바꿈 · 가로 넘침 0 (390·320)
+    // + 로크업·노란 알약 없음 · 본문 390px 3줄 이하 · 첫 화면 안 「가게콕핏」은 워드마크·h1·주 버튼 3곳
     for (const w of [390, 320]) {
       await p.setViewportSize({ width: w, height: 844 }); await p.waitForTimeout(150);
       const h = await p.evaluate(() => {
         const n = el => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; };
         const h1 = [...document.querySelectorAll('.hero h1 > span')], ld = [...document.querySelectorAll('.hero-lead > span')];
-        return { h1: h1.map(s => s.textContent + ':' + n(s)), lead: ld.map(s => s.textContent + ':' + n(s)), split: ld.length === 2 && ld[1].offsetTop > ld[0].offsetTop, over: document.documentElement.scrollWidth - innerWidth };
+        const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t, brand = 0;
+        while ((t = tw.nextNode())) if (t.nodeValue.includes('가게콕핏')) { const r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect(); if (b.height && b.bottom > 0 && b.top < innerHeight) brand++; }
+        return { h1: h1.map(s => s.textContent + ':' + n(s)), lead: ld.map(s => s.textContent + ':' + n(s)), split: ld.length === 2 && ld[1].offsetTop > ld[0].offsetTop, over: document.documentElement.scrollWidth - innerWidth,
+          lockup: document.querySelectorAll('.brand-lockup').length, sum: document.querySelectorAll('.hero-sum').length, sub: n(document.querySelector('.hero-sub')), brand };
       });
-      ok(`v62.16 히어로 문구·줄 (${w}px)`, h.h1.join('|') === '완전자동 딸깍 가계부,:1|가게콕핏:1' && h.lead.join('|') === '실시간으로 변하는 물가.:1|가계부 작성을 미루면 안 됩니다:1' && h.split && h.over === 0, JSON.stringify(h));
+      ok(`v62.17 히어로 문구·줄 (${w}px)`, h.h1.join('|') === '완전자동 딸깍 가계부,:1|가게콕핏:1' && h.lead.join('|') === '실시간으로 변하는 물가.:1|가계부 작성을 미루면 안 됩니다:1' && h.split && h.over === 0, JSON.stringify(h));
+      ok(`v62.17 히어로 중복 제거 (${w}px)`, h.lockup === 0 && h.sum === 0 && h.brand === 3 && (w !== 390 || h.sub <= 3), `lockup ${h.lockup} · sum ${h.sum} · 본문 ${h.sub}줄 · 가게콕핏 ${h.brand}곳`);
     }
     await p.setViewportSize({ width: 390, height: 844 });
     // ② /2d.html 직접
