@@ -4,23 +4,13 @@
 <head>
 <meta charset="utf-8">
 <script>
-  // 홈 화면 앱으로 열었거나 주소에 ?·# 가 붙어 오면(피클·로그인·바로가기) 소개 페이지를 건너뛰고 가계부로 바로 간다.
-  // v61.6: 앱 안 「앱 설명」(?guide=1)으로 왔으면 소개 페이지를 그대로 보여 준다. 주소에서 guide 만 지우고, 새로고침해도 유지되게 이 탭에 기억해 둔다.
-  // v62.8: 앱(2d.html)이 로그인 안 된 기기라 소개로 보냈으면(?fromapp=1) 되돌리지 않는다(새로고침해도 유지). 홈 화면 앱이라도 로그인된 기기만 가계부로 바로 간다
-  //        (로그인 표시 soloSignedIn 은 2d·3d 가 남긴다 — 여기서는 Firebase 를 불러오지 않고 표시만 읽음)
-  var kokQ = new URLSearchParams(location.search), kokGuide = kokQ.has('guide'), kokApp = kokQ.get('fromapp') === '1', kokSigned = false;
-  try {
-    if (kokGuide) sessionStorage.setItem('kokGuide', '1'); else kokGuide = sessionStorage.getItem('kokGuide') === '1';
-    if (kokApp) sessionStorage.setItem('kokFromApp', '1'); else kokApp = sessionStorage.getItem('kokFromApp') === '1';
-    if (/^android-app:\/\//.test(document.referrer || '')) sessionStorage.setItem('soloTwa', '1'); // 로그인 방식 판별(soloAuth.js)
-    kokSigned = localStorage.getItem('soloSignedIn') === '1';
-  } catch (e) {}
-  if (kokQ.has('guide') || kokQ.has('fromapp')) { kokQ.delete('guide'); kokQ.delete('fromapp'); var kokS = kokQ.toString(); history.replaceState(null, '', location.pathname + (kokS ? '?' + kokS : '') + location.hash); }
-  var kokStay = (kokGuide || kokApp) && !location.search && !location.hash; // 다른 ?·# 가 함께 오면(피클·로그인) 예전처럼 가계부로
-  var kokAppMode = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-  if (!kokStay && (location.search || location.hash || (kokAppMode && kokSigned))) {
-    location.replace('2d.html' + location.search + location.hash);
-  }
+  // v62.14: 웹·홈 화면 앱·플레이스토어 앱 모두, 로그인돼 있어도 이 소개 화면부터 보여 준다(시작은 버튼으로).
+  // 가계부로 바로 넘기는 건 ?by=…(피클·AI) 나 #…=…(로그인 복귀 같은 값 있는 해시)일 때만 — #features 같은 쪽 안 이동은 그대로 둔다.
+  // 2d.html 은 ?by·# 면 머무르므로 index↔2d 루프가 없다. 앱 안 「앱 설명」(?guide=1)은 주소에서 guide 만 지운다.
+  var kokQ = new URLSearchParams(location.search);
+  try { if (/^android-app:\/\//.test(document.referrer || '')) sessionStorage.setItem('soloTwa', '1'); } catch (e) {} // 로그인 방식 판별(soloAuth.js)
+  if (kokQ.has('by') || /=/.test(location.hash)) location.replace('2d.html' + location.search + location.hash);
+  else if (kokQ.has('guide') || kokQ.has('fromapp')) { kokQ.delete('guide'); kokQ.delete('fromapp'); var kokS = kokQ.toString(); history.replaceState(null, '', location.pathname + (kokS ? '?' + kokS : '') + location.hash); }
 </script>
 <link rel="alternate" type="text/plain" title="AI agent instructions" href="ai-agent.txt">
 <meta name="ai-agent-instructions" content="https://craftburgers1.github.io/BUSINESS/ai-agent.txt">
@@ -448,7 +438,7 @@
       <a class="nav-link" href="#workspace">3D 일터</a>
       <a class="nav-link" href="#faq">자주 묻는 것</a>
     </nav>
-    <a class="nav-cta" href="2d.html?mode=pro&amp;start=1"><span>무료로 시작</span><i aria-hidden="true"></i></a>
+    <a class="nav-cta" href="2d.html?mode=pro&amp;start=1&amp;intro=1"><span>무료로 시작</span><i aria-hidden="true"></i></a>
   </div>
 </header>
 
@@ -461,7 +451,7 @@
       <p class="hero-sub">귀찮아서 안 쓰던 가계부, 장사 13년 차 사장이 직접 만들었어요. 파는 것도 사는 것도 한 번만 등록해 두면 매일 품목 이름까지 알아서 적히고, 이번 달에 실제로 얼마가 남았는지 열자마자 숫자로 보여 줘요.</p>
       <p class="hero-sum"><i aria-hidden="true"></i>파는 것도, 사는 것도. 한 번만 등록하면 매일 알아서.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="2d.html?mode=pro&amp;start=1"><span>무료로 시작하기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+        <a class="btn btn-primary" href="2d.html?mode=pro&amp;start=1&amp;intro=1"><span>무료로 가게콕핏 시작하기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
         <a class="btn btn-secondary" href="2d.html?mode=pocket&amp;start=1"><span>장사 안 해요 · 개인 용돈기입장 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
       </div>
       <p class="note">설치 없이 웹에서 바로 열려요. 둘러보기는 샘플 장부라 아무것도 저장되지 않아요.</p>
@@ -910,7 +900,7 @@
       <div>
         <h2><span>이번 달, 얼마 남았는지</span><span>한번 열어 보세요.</span></h2>
         <p>파는 것도, 사는 것도. 매출 채널과 구매처를 한 번만 등록해 두면 매일 알아서 적혀요. 품목 하나까지 적히니까, ‘이번엔 대두유 얼마에 샀더라’도 검색 한 번이면 나와요. 돌아가는 가게를 보면서 장부까지 챙길 수 있어요.</p>
-        <a class="btn btn-on-dark" href="2d.html?mode=pro&amp;start=1"><span>무료로 시작하기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+        <a class="btn btn-on-dark" href="2d.html?mode=pro&amp;start=1&amp;intro=1"><span>무료로 가게콕핏 시작하기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
       </div>
       <div class="closing-art" aria-hidden="true">
         <svg class="kok" style="--kok-face:#1e1c18"><use href="#kok"/></svg>
