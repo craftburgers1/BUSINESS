@@ -222,7 +222,7 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.14'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.15'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <!-- v62.14: 소개의 「무료로 가게콕핏 시작하기」(?intro=1)로 들어오면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 띄운다. 고를 때까지 안 사라짐 -->
 <style>
@@ -231,7 +231,7 @@
     #v6214Ask .pn{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:stretch;text-align:center}#v6214Ask .pn[hidden]{display:none}
     #v6214Ask .ey{font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--brass,#b89a6a);margin:0 0 18px}
     #v6214Ask h2{margin:0;font-family:var(--serif,'Noto Serif KR',Georgia,serif);font-size:30px;line-height:1.35;font-weight:600;letter-spacing:-.03em;word-break:keep-all;outline:none}
-    #v6214Ask h2:focus{outline:none!important;box-shadow:none!important}/* 제목은 화면 읽기 프로그램용 포커스 자리 — 테두리는 숨김 */
+    #v6214Ask #v6214T1:focus,#v6214Ask #v6214T1:focus-visible,#v6214Ask #v6214T2:focus,#v6214Ask #v6214T2:focus-visible{outline:none!important;box-shadow:none!important}/* v62.15: 제목은 화면 읽기 프로그램용 포커스 자리 — 테두리 숨김. 페이퍼 테마 :focus-visible(1,2,1)보다 세게 id 두 개(2,1,0) */
     #v6214Ask h2 .w{display:inline-block;white-space:nowrap}
     #v6214Ask h2 .c{display:inline-block;opacity:0;transform:translateY(12px);filter:blur(4px);animation:v6214In .46s cubic-bezier(.22,.8,.2,1) forwards}
     #v6214Ask .rule{width:0;height:1px;margin:22px auto 30px;background:var(--brass,#b89a6a);transition:width .7s cubic-bezier(.22,.8,.2,1)}
@@ -1359,6 +1359,7 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.15 — 「피클 AI 설치하셨나요?」 제목 둘레에 보이던 금색 테두리(포커스 표시)를 없앴어요</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.14 — 앱·웹 어디로 열어도 소개 화면부터 보여요(로그인돼 있어도). 「무료로 가게콕핏 시작하기」를 누르면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 물어보고, 설치하러 가면 Google Play·App Store 중 골라 열 수 있어요</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.13 — 전체 기능 서랍을 어느 화면에서든 화면 어디서나 끌어내릴 수 있어요(맨 위까지 올라가 있을 때만). 달력 말고 다른 화면에서도 똑같이 부드럽게</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.12 — ＋ 입력하기 맨 위 「🤖 피클 AI 에이전트에 일 시키기」(한 번 누르면 공유로 지침 통째로) · 달력 오른쪽에 「📡 채널 연결 상태」 페이지 · 화면 오른쪽 페이지 넘김 막대 · 어느 화면에서든 위에서 끌어내리면 전체 기능 서랍 · 사용설명서를 AI 우선으로 · AI 지침 v51</p>
