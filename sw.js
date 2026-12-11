@@ -3,7 +3,8 @@
 // · 화면 라이브러리(CDN의 버전 고정 파일)도 같은 방식 — 없으면 오프라인에서 화면이 안 그려진다.
 // · Firestore·로그인·구글 API·광고 등 그 밖의 요청은 손대지 않는다(항상 네트워크, 절대 캐시 안 함).
 // 배포할 때 VERSION 을 올리면 새 워커가 셸을 다시 받고 옛 캐시는 지운다.
-const VERSION = 'v62.14'; // v62.14: 진입 — 웹·홈 화면 앱·TWA 모두 소개(index.html)부터(예외: ?by=pickle · # 로그인 복귀 · 로그인 진행 중 · 이 탭에서 이미 입장(soloStart) · 앱 안 이동 · ?guide=1) · 「무료로 가게콕핏 시작하기」 → 여는 화면 뒤 「피클 AI 설치하셨나요?」(한 글자씩 등장) → 바로 입장 / Google Play·App Store 선택
+const VERSION = 'v62.15'; // v62.15: 피클 설치 확인 화면 제목의 금색 포커스 테두리 제거(페이퍼 테마 :focus-visible 보다 센 규칙)
+// v62.14: 진입 — 웹·홈 화면 앱·TWA 모두 소개(index.html)부터(예외: ?by=pickle · # 로그인 복귀 · 로그인 진행 중 · 이 탭에서 이미 입장(soloStart) · 앱 안 이동 · ?guide=1) · 「무료로 가게콕핏 시작하기」 → 여는 화면 뒤 「피클 AI 설치하셨나요?」(한 글자씩 등장) → 바로 입장 / Google Play·App Store 선택
 const SHELL = 'gagecockpit-shell-' + VERSION, LIB = 'gagecockpit-lib-' + VERSION;
 const PRECACHE = ['./', 'index.html', '2d.html', '3d.html', 'privacy.html', 'account-delete.html', 'manifest.json',
   'soloAuth.js', 'soloBoard.js', 'soloBook.js', 'soloHolidays.js', 'soloI18n.js', 'soloI18n.en.js', 'soloI18n.ja.js',
