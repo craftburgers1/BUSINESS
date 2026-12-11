@@ -66,6 +66,8 @@ const page = s => s.replace(BASE, '/');
           lockup: document.querySelectorAll('.brand-lockup').length, sum: document.querySelectorAll('.hero-sum').length, sub: n(document.querySelector('.hero-sub')), brand };
       });
       ok(`v62.17 히어로 문구·줄 (${w}px)`, h.h1.join('|') === '완전자동 딸깍 가계부,:1|가게콕핏:1' && h.lead.join('|') === '실시간으로 변하는 물가.:1|가계부 작성을 미루면 안 됩니다:1' && h.split && h.over === 0, JSON.stringify(h));
+      if (w === 320) { const g = await p.evaluate(() => ({ mark: document.querySelector('.wordmark').getBoundingClientRect().right, cta: document.querySelector('.nav-cta').getBoundingClientRect().left }));
+        ok('v62.18 상단 바 겹침 없음 (320px)', g.mark < g.cta, `워드마크 오른쪽 ${g.mark.toFixed(1)} < 알약 왼쪽 ${g.cta.toFixed(1)}`); }
       ok(`v62.17 히어로 중복 제거 (${w}px)`, h.lockup === 0 && h.sum === 0 && h.brand === 3 && (w !== 390 || h.sub <= 3), `lockup ${h.lockup} · sum ${h.sum} · 본문 ${h.sub}줄 · 가게콕핏 ${h.brand}곳`);
     }
     await p.setViewportSize({ width: 390, height: 844 });
