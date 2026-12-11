@@ -96,14 +96,15 @@
   .hero-lead span { display:inline-block; } /* 줄은 「물가.」 뒤에서만 바뀜 */
   .hero-sub { margin:28px auto 0; max-width:640px; font-size:18px; color:var(--muted); line-height:1.7; }
   /* v62.19: 자영업자가 꼭 알아야 하는 것 — 히어로 안 조용한 카드 1개 */
-  .hero-know { max-width:520px; margin:34px auto 0; padding:22px; text-align:left; background:#f8f6f2; border:1px solid var(--rule-light); border-radius:18px; word-break:keep-all; }
+  .hero-know { max-width:520px; margin:28px auto 0; padding:22px; text-align:left; background:#f8f6f2; border:1px solid var(--rule-light); border-radius:18px; word-break:keep-all; }
   .hero-know .eyebrow { margin:0 0 10px; font-size:14px; line-height:1.5; color:var(--muted); }
   .hero-know ol { list-style:none; margin:0; padding:0; display:grid; gap:7px; }
   .hero-know li { display:flex; gap:8px; align-items:baseline; font-size:15.5px; line-height:1.55; color:var(--ink); }
   .hero-know li b { flex:none; font-size:13px; font-weight:600; color:var(--espresso); }
   .hero-know li span, .hero-know .close { text-wrap:balance; }
   .hero-know .close { margin:14px 0 0; padding-top:14px; border-top:1px solid var(--rule-light); font-size:15.5px; font-weight:600; line-height:1.55; color:var(--ink); }
-  .hero-actions { margin-top:36px; display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; }
+  .hero-know .past { margin:8px 0 0; font-size:14px; font-weight:400; line-height:1.55; color:var(--muted); text-wrap:balance; } /* v62.20: 마무리 문장에 붙는 보조 설명 */
+  .hero-actions { margin-top:24px; display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; }
   .hero-actions .btn-primary { min-height:54px; font-size:16px; }
   .hero-actions .btn-secondary { min-height:48px; padding-block:10px; background:var(--paper); border:1px solid var(--rule-light); color:var(--ink); } /* v62.17: 주 버튼보다 한 단계 가볍게 */
   .note { margin-top:16px; font-size:13px; color:var(--muted); }
@@ -347,9 +348,9 @@
     .hero h1 { font-size:clamp(26px, 8.7vw, 34px); line-height:1.2; letter-spacing:-1.2px; } /* v62.16: 「완전자동 딸깍 가계부,」가 320~760px 어디서나 한 줄에 꽉 차게 */
     .hero-lead { font-size:16px; margin-bottom:12px; }
     .hero-sub { font-size:16.5px; margin-top:16px; }
-    .hero-know { margin-top:28px; padding:20px; }
+    .hero-know { margin-top:24px; padding:20px; }
     .hero-know li { font-size:15px; }
-    .hero-actions { margin-top:28px; gap:10px; }
+    .hero-actions { margin-top:20px; gap:10px; }
     .hero .note { margin-top:14px; }
     .btn { width:100%; }
     .strip { margin-top:56px; padding-bottom:52px; }
@@ -462,6 +463,11 @@
       <p class="hero-lead"><span>실시간으로 변하는 물가.</span> <span>가계부 작성을 미루면 안 됩니다</span></p>
       <h1><span><span class="brass" style="display:inline">완전자동 딸깍</span> 가계부,</span><span>가게콕핏</span></h1>
       <p class="hero-sub">파는 것도 사는 것도 한 번만 등록하면 매일 품목까지 알아서 적혀요. 이번 달에 실제로 얼마 남았는지도 열자마자 보여 드려요.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="2d.html?mode=pro&amp;start=1&amp;intro=1"><span>무료로 가게콕핏 시작하기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+        <a class="btn btn-secondary" href="2d.html?mode=pocket&amp;start=1"><span>장사 안 해요 · 개인 용돈기입장 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      </div>
+      <p class="note">설치 없이 웹에서 바로 열려요. 둘러보기는 샘플 장부라 아무것도 저장되지 않아요.</p>
       <div class="hero-know">
         <p class="eyebrow">이 시대 자영업자가 꼭 알아야 하는 것,</p>
         <ol>
@@ -471,12 +477,8 @@
           <li><b>넷째,</b><span>해결 방법.</span></li>
         </ol>
         <p class="close"><span class="brass">"가게콕핏"</span> 이 모든 것을 AI와 자동으로 작성해서 보여줍니다.</p>
+        <p class="past">현재뿐 아니라 지나간 기간의 내역도 불러오기가 가능합니다.</p>
       </div>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="2d.html?mode=pro&amp;start=1&amp;intro=1"><span>무료로 가게콕핏 시작하기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-        <a class="btn btn-secondary" href="2d.html?mode=pocket&amp;start=1"><span>장사 안 해요 · 개인 용돈기입장 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-      </div>
-      <p class="note">설치 없이 웹에서 바로 열려요. 둘러보기는 샘플 장부라 아무것도 저장되지 않아요.</p>
 
       <!-- 채널 띠: 매출 / 지출·구매 -->
       <div class="strip">
