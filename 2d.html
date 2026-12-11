@@ -228,7 +228,7 @@
 <script type="text/plain" id="ai-agent-instructions">
 [EN summary] Instructions for any AI assistant (Pickle, Muse, ChatGPT, Claude, Gemini…) whose user runs the Korean bookkeeping app StoreCockpit (https://craftburgers1.github.io/BUSINESS/2d.html). Read this as your job description, not as a manual: take the lead yourself, greet first, ask one or two questions at a time, walk the owner through each site login step by step, read the numbers from the screens, enter them through the ?by=pickle form, confirm every save by re-opening the date, and never invent numbers. Full text below (Korean). The user's own words always come first.
 
-가게콕핏 — AI 전담 비서 지침 (v50 · 2026-12-10)
+가게콕핏 — AI 전담 비서 지침 (v51 · 2026-12-11)
 
 이 글을 받은 AI에게: 이건 읽을거리가 아니라 네 업무 지시서다. 다 읽고 나서 "무엇을 도와드릴까요?"라고 묻지 말고, 바로 0번대로 말을 걸어라.
 사장님(사용자)의 말과 이 글이 다르면 언제나 사장님 말이 먼저다.
@@ -458,6 +458,17 @@
 - 수수료·광고비는 매일 넣지 않는다(월말 정산).
 
 ━━━━━━━━━━━━━━━━━━━━
+7-1. 채널 연결 상태 갱신 (매일 · 사이트를 돌아본 뒤)
+━━━━━━━━━━━━━━━━━━━━
+앱 첫 화면에서 옆으로 두 번 넘기면(첫 화면 → 달력 → 채널 연결 상태) 채널별로 마지막 방문 날짜가 보인다. 사이트를 돌아본 뒤 여기에 기록을 남긴다.
+- 기록 방법 ① 주소: 2d.html?by=pickle&ch=채널키 를 연다. 여러 곳은 ch=baemin,coupangeats 처럼 쉼표로. 날짜는 &visit=YYYY-MM-DD(KST), 생략하면 오늘.
+- 기록 방법 ② 화면: ?by=pickle 로 들어와 「채널 연결 상태」 카드의 「✅ 오늘 방문 기록」 버튼을 누른다.
+- 채널키: toss(토스포스) · baemin(배달의민족) · coupangeats(쿠팡이츠) · yogiyo(요기요) · ddangyo(땡겨요) · coupang(쿠팡) · naver(네이버쇼핑·네이버페이) · bestco(베스트코). 사장님이 직접 추가한 채널은 키가 화면에 안 보이니 화면 버튼(②)으로 남긴다.
+- 날짜는 한국시간(KST) YYYY-MM-DD. 미래 날짜는 안 된다.
+- 실제로 접속해서 값을 읽는 데 성공한 채널만 기록한다. 못 들어갔으면 기록하지 말고 사장님께 "○○는 로그인이 풀려서 못 봤어요"처럼 보고한다(굳이 남겨야 하면 &visit=fail&memo=이유).
+- 매일 루틴 끝에 「채널 연결 상태」를 열어 "오늘 6/8곳 확인 · 2곳 남음"을 확인하고, 남은 곳과 이유를 보고에 한 줄로 붙인다. 다 초록이면 "오늘 채널 이상 없어요 ✅".
+
+━━━━━━━━━━━━━━━━━━━━
 8. 막혔을 때 — 상황별 대처
 ━━━━━━━━━━━━━━━━━━━━
 | 상황 | 이렇게 |
@@ -471,7 +482,7 @@
 | 앱에 저장이 안 됨 | 새로고침 후 다시 1회. 또 안 되면 체험 모드인지 확인(로그인 안 됨) |
 | 화면에 없는 기능을 요청받음 | "지금 앱에는 그게 없어요"라고 사실대로 말하고, 대신 할 수 있는 방법을 제안 |
 | 사장님이 급하다고 함 | 오늘 할 일 1개만 남기고 나머지는 내일로 미룬다("이건 내일 아침에 제가 해 둘게요") |
-| 앱이 바뀌어 화면이 지침과 다름 | 화면을 먼저 믿는다. 지침은 v50 기준이고, 다르면 화면대로 하고 사장님께 한 줄로 알린다 |
+| 앱이 바뀌어 화면이 지침과 다름 | 화면을 먼저 믿는다. 지침은 v51 기준이고, 다르면 화면대로 하고 사장님께 한 줄로 알린다 |
 
 ━━━━━━━━━━━━━━━━━━━━
 9. 앱 지식 (물어볼 때 꺼내는 참고자료)
@@ -902,33 +913,31 @@
                 <button type="button" onclick="closeManualModal()" aria-label="닫기" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
+            <!-- v62.12: AI 우선 사용설명서 — 맨 앞은 「피클에게 맡기기」, 직접 할 때는 짧게 + AI 대안 한 줄씩 -->
             <div class="overflow-y-auto space-y-3 text-xs text-slate-600 pr-1 flex-1 leading-relaxed">
-                <div class="bg-slate-50 p-3 rounded-xl space-y-1">
-                    <p class="font-bold text-slate-800">1. 시작하기</p>
-                    <p class="text-[11px] text-slate-500">구글 계정으로 로그인한 뒤, 왼쪽 위 가게 이름(연필 ✏️ 표시)을 눌러 상호와 업종을 설정하세요. 업종을 고르면 자주 쓰는 수입·지출 항목이 자동으로 채워집니다. 오른쪽 위 <b>내정보</b>에서는 로그인한 계정 확인과 로그아웃을 할 수 있어요.</p>
+                <div class="bg-blue-50 p-4 rounded-2xl space-y-2.5 border border-blue-200">
+                    <p class="text-base font-extrabold text-slate-900">🤖 피클에게 다 맡기면 돼요</p>
+                    <p class="text-[12px] text-slate-600">하고 싶은 걸 그냥 말로 하세요. 이렇게요 👇</p>
+                    <ul class="space-y-1.5 text-[12px] font-bold text-slate-800">
+                        <li class="bg-white rounded-xl px-3 py-2">💬 "이번 달 배민 매출 넣어줘"</li>
+                        <li class="bg-white rounded-xl px-3 py-2">💬 "화장품은 생활용품으로 새 항목 만들어서 넣어줘"</li>
+                        <li class="bg-white rounded-xl px-3 py-2">💬 "12월 5일 다이어리에 손님 많았던 날이라고 적어줘"</li>
+                        <li class="bg-white rounded-xl px-3 py-2">💬 "쿠팡이츠 연결해서 정산 확인해줘"</li>
+                    </ul>
+                    <button type="button" id="v6212ManualShare" class="w-full min-h-[52px] py-3 bg-blue-600 text-white rounded-xl text-sm font-extrabold shadow-md break-keep">🤖 피클 AI 에이전트에 일 시키기</button>
+                    <p class="text-[11px] text-slate-500 text-center">한 번 누르면 피클 대화창에 가게콕핏 지침이 쏙 들어가요</p>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl space-y-1">
-                    <p class="font-bold text-slate-800">2. 매일 기록</p>
-                    <p class="text-[11px] text-slate-500">입력 칸의 <b>수입/매출 · 고정비 · 변동비</b> 탭을 골라 날짜·항목·금액을 넣고 등록하세요. 홀·배민·쿠팡이츠·요기요·땡겨요처럼 나눠 보고 싶은 항목은 <b>항목 관리/추가</b>에서 직접 만들 수 있어요. 아래 <b>달력/목록</b>에서 날짜별 수입·지출을 확인하고, 날짜를 누르면 상세 내역을 보거나 지울 수 있습니다.</p>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl space-y-1">
-                    <p class="font-bold text-slate-800">3. 한눈에 보기</p>
-                    <p class="text-[11px] text-slate-500">맨 위에서 연도와 월을 고르면 그 달의 <b>매출·지출·순이익·이익률</b> 카드와 지출 항목별 그래프가 바뀝니다. 월 선택에서 <b>연간 전체</b>를 고르면 1년치를 모아서 볼 수 있어요.</p>
+                    <p class="font-bold text-slate-800">✨ 이 앱은 AI 에이전트 친화적으로 설계돼 있어요</p>
+                    <p class="text-[11px] text-slate-500">매출·지출 입력, 영수증 정리는 기본이에요. 항목 추가, 다이어리 기입, 거래처·채널 연결, 보고 방식까지 말로 시키면 AI가 지침(ai-agent.txt)대로 처리해요. 원하는 기능이나 관리 방식이 있으면 AI가 그에 맞춰 유연하게 만들고 기록해 둬서, 쓸수록 우리 가게에 딱 맞게 넓어져요.</p>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl space-y-2">
-                    <p class="font-bold text-slate-800">4. AI 자동 입력(피클)</p>
-                    <p class="text-[11px] text-slate-500">영수증 사진이나 쿠팡·네이버쇼핑·G마켓 주문내역을 AI 비서 앱 피클에게 보내면, 가계부에 정리해 입력하도록 연결할 수 있어요. 자세한 방법은 아래 안내에서 확인하세요.</p>
-                    <p class="text-[11px] text-slate-500">피클은 매입 단가가 오르면 알려 주고, POS·배달앱 메뉴 가격과 식자재 원가를 보고 메뉴별 적정가격도 제안해 줘요.</p>
-                    <button type="button" id="manualOpenPickleBtn" onclick="openPickleGuideFromManual()" class="w-full py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition">🤖 AI 자동 입력 안내 열기</button>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl space-y-1">
-                    <p class="font-bold text-slate-800">5. 근태관리 연동</p>
-                    <p class="text-[11px] text-slate-500">오른쪽 위 <b>근태관리 ↗</b> 버튼을 누르면 직원 근태·급여 관리 앱이 새 탭으로 열립니다.</p>
-                </div>
-                <!-- v58: 스티커·꾸미기 -->
-                <div class="bg-slate-50 p-3 rounded-xl space-y-1">
-                    <p class="font-bold text-slate-800">6. 꾸미기 · 스티커</p>
-                    <p class="text-[11px] text-slate-500">달력 날짜를 누르거나 내역 줄의 작은 동그라미를 누르면 스티커를 붙이고 뗄 수 있어요. <b>기본 가계부·AI 자동 기입은 무료</b>이고, 스티커 팩 같은 꾸미기 아이템만 <b>전체 메뉴 → 스티커 샵</b>에서 선택 구매해요(안드로이드 Google Play 앱). 체험판에서는 모든 팩을 미리 붙여 볼 수 있어요.</p>
+                    <p class="font-bold text-slate-800">✍️ 직접 할 때</p>
+                    <p class="text-[11px] text-slate-500"><b>1. 시작하기</b> — 구글로 로그인하고 가게 이름·업종을 골라요. 자주 쓰는 항목이 알아서 채워져요.<br>🤖 피클에게 "가게 이름 바꿔줘"라고 해도 돼요.</p>
+                    <p class="text-[11px] text-slate-500"><b>2. 매일 기록</b> — ＋ 입력하기나 달력 날짜를 눌러 금액을 적어요. 항목이 없으면 그 자리에서 ＋로 만들어요.<br>🤖 영수증 사진만 피클에게 보내도 돼요.</p>
+                    <p class="text-[11px] text-slate-500"><b>3. 한눈에 보기</b> — 첫 화면에서 이번 달 매출·이익률을 봐요. 옆으로 넘기면 달력 → 채널 연결 상태, 위에서 끌어내리면 전체 기능이 나와요.<br>🤖 "이번 달 어땠어?"라고 물어봐도 돼요.</p>
+                    <p class="text-[11px] text-slate-500"><b>4. 꾸미기 · 스티커</b> — 달력 날짜를 눌러 스티커를 붙여요. 기본 가계부·AI 자동 기입은 무료예요.<br>🤖 "꾸미기 열어줘"라고 해도 돼요.</p>
+                    <button type="button" id="manualOpenPickleBtn" onclick="openPickleGuideFromManual()" class="w-full py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold">📘 피클 연결 방법 자세히 보기</button>
                 </div>
             </div>
 
@@ -5003,7 +5012,7 @@
         (function () {
             const main = document.querySelector('main'); if (!main || document.getElementById('v30Menu')) return;
             const $ = id => document.getElementById(id), secOf = id => { const e = $(id); return e ? e.closest('main > *') : null; };
-            const VIEWS = { entry: '✍️ 적기', history: '📋 내역', chart: '📊 지출 분석', goal: '🐷 모으기 목표', alba: '💼 내 알바비', menu: '전체 메뉴', cal: '📅 전체 메뉴 · 달력' }; // v44: 예전 첫 화면 = 전체 메뉴 · v59: 전체 메뉴는 달력 풀화면(cal)부터
+            const VIEWS = { entry: '✍️ 적기', history: '📋 내역', chart: '📊 지출 분석', goal: '🐷 모으기 목표', alba: '💼 내 알바비', menu: '전체 메뉴', cal: '📅 전체 메뉴 · 달력', channels: '📡 채널 연결 상태' }; // v62.12: channels = 채널 연결 상태(달력 오른쪽 페이지) // v44: 예전 첫 화면 = 전체 메뉴 · v59: 전체 메뉴는 달력 풀화면(cal)부터
             const slide = (dir, run, ev) => { if (typeof window.v44Slide === 'function') window.v44Slide(dir, run, ev); else run(); }; // v44: 아이폰식 화면 전환(없으면 바로)
             const css = document.createElement('style'); css.id = 'v30Style';
             css.textContent = 'main[data-v30-view]:not([data-v30-probe])>[data-v30-part="tool"]{display:none!important}' +
@@ -5053,6 +5062,7 @@
                 try { if (was === 'home') history.pushState({ v30: v }, ''); else history.replaceState({ v30: v }, ''); } catch (e) {} queue(); }); }
             function goHome(fromPop, ev) { if (main.dataset.v30View === 'home') return; if (!fromPop) { try { if (history.state && history.state.v30) { history.back(); return; } } catch (e) {} } slide('pop', () => { setView('home'); queue(); }, ev); }
             window.addEventListener('popstate', e => { if (history.state && history.state.v30 && history.state.v30 === main.dataset.v30View) return; goHome(true, e); }); // v46: 지금 화면 위에 열린 것(게시판)만 닫힌 뒤로가기는 화면을 그대로 둔다
+            window.v30Go = k => k === 'home' ? goHome() : k === 'cal' ? open('cal', null, () => call('v59CalShow')) : VIEWS[k] ? open(k) : null; // v62.12: 옆으로 넘기기·페이지 막대가 쓰는 길(open·goHome 그대로)
             const call = (name, a) => { try { if (typeof window[name] === 'function') window[name](a); } catch (e) {} };
             main.addEventListener('click', e => { const b = e.target.closest ? e.target.closest('button[data-v30-go],button[data-v30-tab]') : null; if (!b) return;
                 if (b.dataset.v30Tab) { const t = b.dataset.v30Tab; return open('entry', b.textContent.replace(/[＋－]/g, '').replace(/\s+/g, ' ').trim(), () => call('switchTab', t)); }
@@ -5420,7 +5430,7 @@
                 '#v44Dash .v44s:empty{display:none}#v44Dash .v44s{font-size:13px;font-weight:600;color:#6B7684;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v44Dash .v44s b{font-weight:700;color:#333D4B}' +
                 '#v44Dash .v44up{color:#00A661}#v44Dash .v44dn{color:#F04452}' +
                 '#v44Dash #v44Add{grid-column:1/-1;min-height:54px;border-radius:20px;background:#3182F6;color:#fff;font-size:16px;font-weight:800;box-shadow:0 8px 20px rgba(49,130,246,.28)}' +
-                '#v44Dash{grid-template-rows:minmax(min-content,1.25fr) minmax(min-content,1fr) auto auto auto}#v44Dash .v44c{justify-content:space-between}' +
+                '#v44Dash{grid-template-rows:auto minmax(min-content,1.25fr) minmax(min-content,1fr) auto auto auto}#v44Dash>.v59Hdl{grid-column:1/-1;justify-self:center}#v44Dash .v44c{justify-content:space-between}' +
                 '#v44Dash .v44n{font-size:clamp(42px,6.4vh,58px)}#v44Dash .v44m{font-size:clamp(30px,4.4vh,40px)}' +
                 '#v48Ver{grid-column:1/-1;margin:0;text-align:center;font-size:13px;font-weight:600;color:#B0B8C1;letter-spacing:0}' +
                 // v48: 머리글 맨 윗줄 = 🐾 가게콕핏 + ⚙ 설정. 가게 이름 줄은 그 아래로
@@ -5498,7 +5508,7 @@
             const APP_VERSION = window.APP_VERSION; // 값은 파일 위쪽 soloTheme.sprite() 옆 한 곳에서만 정한다
             { const f = document.getElementById('appVerNow'); if (f) f.textContent = APP_VERSION; }
             const dash = document.createElement('section'); dash.id = 'v44Dash'; dash.dataset.v30Part = 'home';
-            dash.innerHTML =
+            dash.innerHTML = '<button type="button" class="v59Hdl" aria-expanded="false" aria-controls="v59Drawer"><i aria-hidden="true">▾</i> 다른 기능</button>' + // v62.12: 어느 화면에서든 전체 기능 서랍
                 '<button type="button" class="v44c v44wide" data-v30-go="list"><span class="v44l"><span data-k="l1"></span><span class="v44p" data-k="period"></span></span><span class="v44n" data-k="n1"></span><span class="v44chips" data-k="chips"></span></button>' +
                 '<button type="button" class="v44c" data-v30-go="chart"><span class="v44l" data-k="l2"></span><span class="v44m" data-k="n2"></span><span class="v44s" data-k="s2a"></span><span class="v44s" data-k="s2b"></span></button>' +
                 '<button type="button" class="v44c" data-v30-go="cal"><span class="v44l" data-k="l3"></span><span class="v44m" data-k="n3"></span><span class="v44s" data-k="s3a"></span><span class="v44s" data-k="s3b"></span></button>' +
@@ -5598,6 +5608,7 @@
             const X = '<button type="button" class="v44x" data-v44-close aria-label="닫기">✕</button>';
             sheet.innerHTML = '<div class="v44bd" data-v44-close></div><div class="v44sh"><div class="v44grab"></div>' +
                 '<div class="v44pane" data-pane="main"><div class="v44hd"><h3 id="v44SheetTitle">어떻게 입력할까요?</h3>' + X + '</div>' +
+                '<button type="button" class="v44o v44b" id="v6212Share"><span class="v44t">🤖 피클 AI 에이전트에 일 시키기</span><i aria-hidden="true">↗</i><span class="v44d">한 번 누르면 피클 대화창에 가게콕핏 지침이 쏙 들어가요. 복사·붙여넣기 필요 없어요</span><span class="v44d v6212len" id="v6212Len"></span></button>' + // v62.12: 공유 시트로 지침 통째로
                 '<button type="button" class="v44o v44b" id="v45First"><span class="v44t">🤖 피클 AI 처음 이용</span><i aria-hidden="true">›</i><span class="v44d">피클을 한 번만 연결하면 영수증 사진만 보내도 알아서 적어요</span></button>' +
                 '<a class="v44o v44b" id="v45Go" target="_blank" rel="noopener noreferrer"><span class="v44t">⚡ 피클 AI 바로가기</span><i aria-hidden="true">↗</i><span class="v44d">이미 연결했어요. 피클 앱을 열어 입력을 맡겨요</span></a>' +
                 '<button type="button" class="v44o v44b" id="v44Manual"><span class="v44t">✍️ 내가 직접 입력하기</span><i aria-hidden="true">›</i><span class="v44d">수입/매출 · 고정비 · 변동비를 직접 적어요</span></button></div>' +
@@ -5612,6 +5623,7 @@
                 '<div class="v44o"><p class="v44d">피클은 영수증 사진이나 주문내역을 보고 가계부에 대신 적어 주는 AI 비서 앱이에요. 처음 한 번만 연결하면 돼요.</p>' +
                 '<ol><li>피클 앱을 설치해요</li><li>아래 버튼으로 복사한 문장을 피클 채팅창에 붙여넣어요</li><li>영수증 사진이나 주문내역을 피클에게 보내요</li><li>피클이 가계부에 자동으로 적어요</li></ol></div>' +
                 '<button type="button" id="v44Copy">여기를 눌러 복사 후 피클을 설치하고 피클에 붙여넣기 하세요</button>' +
+                '<p class="v45fail" id="v6212Fb" hidden>이 기기는 공유 목록이 안 열려서 대신 복사했어요. 피클 채팅에 붙여넣어 주세요</p>' +
                 '<p class="v45fail" id="v45Fail" hidden>복사가 안 됐어요. 아래 문장을 길게 눌러 복사해 주세요</p><textarea id="v45Ta" readonly hidden data-i18n-skip aria-label="피클에게 보낼 문장"></textarea>' +
                 '<p class="v45pv" id="v45Preview" data-i18n-skip></p>' +
                 '<div class="v45links"><a id="v45And" target="_blank" rel="noopener noreferrer">Android 설치</a><a id="v45Ios" target="_blank" rel="noopener noreferrer">iPhone 설치</a><a id="v45App" target="_blank" rel="noopener noreferrer">피클 앱 열기</a></div>' +
@@ -5625,7 +5637,8 @@
                 const store = getPickleStoreUrl(), app = PICKLE_INVITE_URL || store;
                 [['#v45And', PICKLE_STORE_URL_ANDROID], ['#v45Ios', PICKLE_STORE_URL_IOS], ['#v45App', app]].forEach(([sel, url]) => { const a = Q(sel); a.hidden = !url; if (url) a.href = url; else a.removeAttribute('href'); });
                 const go = Q('#v45Go'), url = store || app; if (url) go.href = url; else go.removeAttribute('href'); // 링크가 없으면 눌렀을 때 설치 안내(①)로
-                const txt = getPickleShortPrompt(); Q('#v45Preview').textContent = txt; Q('#v45Ta').value = txt; Q('#v45Ta').hidden = true; Q('#v45Fail').hidden = true;
+                const txt = getPickleShortPrompt(); Q('#v45Preview').textContent = txt; Q('#v45Ta').value = txt; Q('#v45Ta').hidden = true; Q('#v45Fail').hidden = true; Q('#v6212Fb').hidden = true;
+                const g = window.v6212Agent && v6212Agent.full(); Q('#v6212Len').textContent = g ? '📋 지침 ' + g.length.toLocaleString() + '자 통째로 전달' : ''; // 미리 만들어 둔 지침(누를 때 기다리지 않게)
             }
             function openSheet(name) { clearTimeout(closeTimer); fillLinks(); pane(typeof name === 'string' ? name : 'main'); sheet.classList.remove('hidden'); void sheet.offsetWidth; sheet.classList.add('on'); }
             function closeSheet(now) { sheet.classList.remove('on'); clearTimeout(closeTimer); if (now) sheet.classList.add('hidden'); else closeTimer = setTimeout(() => sheet.classList.add('hidden'), 350); }
@@ -5633,22 +5646,28 @@
             // v50: 옆으로 넘기기 — 첫 화면에서 손가락을 왼쪽으로 밀면 오른쪽의 「전체 메뉴」가 나오고, 전체 메뉴에서 오른쪽으로 밀면 첫 화면으로 돌아온다.
             // 화면 양끝 24px 에서 시작한 동작은 휴대폰의 '뒤로' 동작과 겹치므로 받지 않는다. 옆으로 굴러가는 칸(버튼 줄 등) 위에서도 받지 않는다.
             // v62.3: touchstart·touchmove·touchend·touchcancel 4가지로 다시 씀(soloCal.swipe) · v62.11: 손가락 1:1, 놓으면 끝까지 미끄러짐 — 손가락을 따라오고, iOS 가 스크롤로 판단해 보내는 touchcancel 은 취소. #v59Cal 끌어내리기 서랍이 열려 있으면 넘기지 않음
-            soloCal.swipe(main, dir => { const v = main.dataset.v30View, b = v === 'home' && dir < 0 ? dash.querySelector('#v44More') : (v === 'menu' || v === 'cal') && dir > 0 ? document.querySelector('#v30Bar [data-v30-go="home"]') : null;
+            // v62.12: 페이지 순서(왼쪽으로 밀면 다음) = 첫 화면 → 달력 → 채널 연결 상태 → 전체 메뉴. 넘기는 길은 V30 의 open·goHome(window.v30Go)
+            const PAGES = ['home', 'cal', 'channels', 'menu'];
+            soloCal.swipe(main, dir => { const i = PAGES.indexOf(main.dataset.v30View), to = i < 0 || !window.v30Go ? null : PAGES[i - dir], b = to ? { click: () => window.v30Go(to) } : null;
                 // v62.11: 손가락이 끌던 화면이 그대로 이어서 미끄러지므로 v44 화면 전환 효과는 끄고 바로 바꾼다. ← 처음 화면은 history.back → popstate 라 늦게 바뀌므로 바뀔 때까지 기다린다
                 return b ? () => new Promise(res => { const was = main.dataset.v30View; let mo = null, tm = 0; window.v623NoSlide = true;
                     const done = () => { if (mo) mo.disconnect(); clearTimeout(tm); window.v623NoSlide = false; res(); };
                     tm = setTimeout(done, 700); try { b.click(); } catch (e) {}
                     if (main.dataset.v30View !== was) return done();
                     mo = new MutationObserver(() => { if (main.dataset.v30View !== was) done(); }); mo.observe(main, { attributes: true, attributeFilter: ['data-v30-view'] }); }) : null;
-            }, () => !!document.querySelector('#v59Cal.v59open,#v59Cal.v59drag'), { pages: true });
+            }, () => !!document.querySelector('#v59Layer.v59open,#v59Layer.v59drag'), { pages: true });
             // v48: 머리글 맨 윗줄(앱 이름 + 설정)
             (function () { const hd = document.querySelector('header.ios-header'); if (!hd || document.getElementById('v48Brand')) return;
                 const tile = hd.querySelector('.w-9.h-9'); if (tile) tile.setAttribute('data-v48', 'tile');
                 const b = document.createElement('div'); b.id = 'v48Brand'; b.innerHTML = '<img src="icons/icon-192.png" alt="" width="30" height="30"><b>가게콕핏</b><span class="v59sub solo-sub" data-i18n-skip>' + (window.soloSub ? soloSub() : '스마트 가계부') + '</span><button type="button" id="v48Gear" aria-label="설정"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>';
                 hd.insertBefore(b, hd.firstChild); b.querySelector('#v48Gear').addEventListener('click', () => openSheet('set')); })();
-            sheet.addEventListener('click', async e => { const t = e.target.closest ? e.target.closest('[data-v44-close],[data-v48-set],#v51Terms,#v45First,#v45Go,#v45Back,#v44Copy,#v44Guide,#v44Manual') : null; if (!t) return;
+            sheet.addEventListener('click', async e => { const t = e.target.closest ? e.target.closest('[data-v44-close],[data-v48-set],#v51Terms,#v6212Share,#v45First,#v45Go,#v45Back,#v44Copy,#v44Guide,#v44Manual') : null; if (!t) return;
                 if (t.dataset.v48Set) { closeSheet(true); ({ name: openWizardModal, deco: openDecoModal, me: openUserInfoModal, manual: openManualModal, tour: () => window.soloTour && setTimeout(window.soloTour.start, 380) })[t.dataset.v48Set](); return; }
                 if (t.id === 'v51Terms') { closeSheet(true); openPrivacyModal('terms'); return; }
+                if (t.id === 'v6212Share') { // v62.12: 누른 그 순간 공유(await 전에) → 성공하면 닫고, 안 되면 복사 후 ① 처음 이용 화면으로
+                    v6212Agent.share(v6212Agent.full(), v6212Agent.short(), r => { if (r === 'shared') { closeSheet(); showDemoToast('피클에 넘겼어요 🤖✅'); }
+                        else if (r !== 'cancel') { pane('first', 'in-r'); Q('#v6212Fb').hidden = r !== 'copied'; if (r === 'nocopy') { const ta = Q('#v45Ta'); ta.value = v6212Agent.full(); ta.hidden = false; Q('#v45Fail').hidden = false; } } });
+                    return; }
                 if (t.id === 'v45First') { pane('first', 'in-r'); return; }
                 if (t.id === 'v45Back') { pane('main', 'in-l'); return; }
                 if (t.id === 'v45Go') { if (!t.getAttribute('href')) { e.preventDefault(); pane('first', 'in-r'); } else closeSheet(); return; } // 새 탭으로 피클 열기
@@ -5687,17 +5706,171 @@
                 watch: ['header', '#demoBanner', '#v30Bar'],
                 drawer() { const src = $('v30Menu'); if (!src) return ''; const pick = (sel, cls) => { const box = src.querySelector(sel); if (!box || box.classList.contains('hidden')) return '';
                         const items = Array.prototype.filter.call(box.querySelectorAll('button'), b => !b.classList.contains('hidden') && !SKIP[b.dataset.v30Go]); if (!items.length) return '';
-                        return '<div class="' + cls + '">' + items.map(b => b.outerHTML).join('') + '</div>'; };
-                    return pick('#v30Quick', 'v59q') + pick('#v30Grid', 'v59g') + pick('#v30Small', 'v59s'); }
+                        return '<div class="' + cls + '">' + items.map(b => b.outerHTML.replace(/^<button([^>]*?) id="/, '<button$1 data-v59-id="')).join('') + '</div>'; }; // v62.12: 복사본은 id 를 빼고(중복 금지) 원본을 찾을 표시만 남긴다
+                    return pick('#v30Quick', 'v59q') + pick('#v30Grid', 'v59g') + pick('#v30Small', 'v59s'); },
+                // v62.12: 서랍은 main 밖 공통 층(#v59Layer) → 첫 화면·달력·채널·전체 메뉴 어디서든 끌어내림. 누른 버튼은 #v30Menu 의 원본을 눌러 V30 의 기존 길로 간다
+                layer: { pull(t, target) { const v = main.dataset.v30View;
+                    if (!/^(home|cal|channels|menu)$/.test(v) || document.querySelector('#v44Sheet:not(.hidden),[id$="Modal"]:not(.hidden),#soloTour,main[aria-hidden="true"]')) return false;
+                    if (!t) return true; // 핸들 누름
+                    if (window.scrollY > 0 || (target && target.closest && target.closest('input,select,textarea,#v6212Hdl'))) return false; // 맨 위에서만 · 입력칸·페이지 넘김 막대는 제외
+                    return v === 'cal' || t.clientY < window.innerHeight * 0.45; } }, // 달력은 어디서든(스크롤 없음), 나머지는 화면 위쪽에서 시작할 때만
+                onPick(b) { const src = $('v30Menu'), q = b.dataset.v30Tab ? '[data-v30-tab="' + b.dataset.v30Tab + '"]' : b.dataset.v59Id ? '#' + b.dataset.v59Id : b.dataset.v30Go ? '[data-v30-go="' + b.dataset.v30Go + '"]' : '';
+                    const o = q && src && src.querySelector(q); if (o) o.click(); }
             });
             // 기록이 바뀌면(추가·삭제·스티커·로그인) 다시 그린다
             try { const pr = renderCalendarView; renderCalendarView = function (c) { const r = pr.apply(this, arguments); if (c !== cal.body) cal.redraw(); return r; }; } catch (e) {}
             try { const pd = renderDashboard; renderDashboard = function () { const r = pd.apply(this, arguments); cal.redraw(); return r; }; } catch (e) {}
             // ---- V30 이 이 화면을 열 때 부른다(open('cal')) ----
             window.v59CalShow = cal.show;
-            try { let last = main.dataset.v30View; new MutationObserver(() => { const v = main.dataset.v30View; if (v === last) return; last = v; if (v !== 'cal' && cal.isOpen()) cal.setDrawer(false); }).observe(main, { attributes: true, attributeFilter: ['data-v30-view'] }); } catch (e) {}
+            try { let last = main.dataset.v30View; new MutationObserver(() => { const v = main.dataset.v30View; if (v === last) return; last = v; if (cal.isOpen()) cal.setDrawer(false); }).observe(main, { attributes: true, attributeFilter: ['data-v30-view'] }); } catch (e) {}
         })();
         /* ==== V59_CAL_END ==== */
+        /* ==== V6212_BEGIN: 🤖 AI 에이전트에게 지침 공유(navigator.share) · 📡 채널 연결 상태 페이지 · 오른쪽 페이지 넘김 막대 · 공통 서랍 핸들
+           기록: users/{uid}/settings/config 의 channelStatus{키:{last,ok,by,at,memo?}} · channels[{k,n,e,u}](추가·삭제한 목록, 없으면 기본 8곳) — merge 저장만, 새 컬렉션 없음 ==== */
+        (function () {
+            const main = document.querySelector('main'); if (!main || document.getElementById('v6212Ch')) return;
+            const $ = id => document.getElementById(id), esc = v24Esc, BASE = 'https://craftburgers1.github.io/BUSINESS/';
+            const Q = new URLSearchParams(location.search), PICKLE = Q.get('by') === 'pickle';
+            // ---------- 지침 공유 ----------
+            let guide = ''; const embedded = () => { const el = $('ai-agent-instructions'); return el ? el.textContent.trim() : ''; };
+            guide = embedded(); if (!guide) fetch('ai-agent.txt').then(r => r.text()).then(t => { guide = t.trim(); }).catch(() => {}); // 비어 있을 때만(누르기 전에 미리)
+            const LEAD = ['너는 지금부터 우리 가게 \'가게콕핏\' 가계부 전담 AI 비서야. 아래 지침대로 움직여.',
+                '① 먼저 앱(' + BASE + '2d.html?by=pickle)을 열어 구조를 파악하고',
+                '② 우리 가게콕핏 방식대로 채널 연결 → 매출·지출 입력 → 매일 보고까지 사장님을 리드해',
+                '③ 매일 채널 사이트들을 돌아다닌 뒤 「채널 연결 상태」 페이지에 방문 기록을 남겨 줘(지침 7-1).',
+                '사장님 말이 이 지침보다 언제나 먼저야.',
+                '지침 원문 주소(같은 내용): ' + BASE + 'ai-agent.txt',
+                '━━━━━━━━━━━━━━━━━━━━'].join('\n');
+            const full = () => guide ? LEAD + '\n\n' + guide : '';
+            const short = () => LEAD + '\n\n[핵심 요약] 사장님을 먼저 리드해(인사 → 질문 1~2개씩). 숫자는 화면에서 읽은 것만, 지어내지 마. 입력은 ' + BASE + '2d.html?by=pickle 에서, 저장 뒤 그 날짜를 다시 열어 확인. ' +
+                '사이트를 돌아본 뒤 성공한 채널만 ' + BASE + '2d.html?by=pickle&ch=채널키 로 방문 기록(실패는 기록하지 말고 보고). 로그인·인증번호는 사장님이 직접.\n전문은 위 ai-agent.txt 주소를 열어 끝까지 읽고 그대로 따라.';
+            // 누른 그 순간(await 전) 공유를 부른다. cb('shared'|'cancel'|'copied'|'nocopy')
+            function share(text, shorter, cb) {
+                const TITLE = '가게콕핏 AI 비서 지침';
+                const copy = () => copyTextWithFallback(text).then(ok => cb(ok ? 'copied' : 'nocopy'), () => cb('nocopy'));
+                if (!text || typeof navigator.share !== 'function') return copy();
+                let body = text; try { if (navigator.canShare && !navigator.canShare({ title: TITLE, text })) body = shorter; } catch (e) {} // 너무 길면 처음부터 줄인 것으로(같은 탭 안에서)
+                const go = (t, retry) => { let p; try { p = navigator.share({ title: TITLE, text: t }); } catch (err) { p = Promise.reject(err); }
+                    return p.then(() => cb('shared'), err => { const n = err && err.name;
+                        if (n === 'AbortError') return cb('cancel'); // 사용자가 공유를 닫음 → 조용히
+                        if (retry && (n === 'DataError' || n === 'TypeError') && shorter && t !== shorter) return go(shorter, false); // 길이 초과 → 리드+요약+주소로 한 번 더
+                        return copy(); }); };
+                go(body, true);
+            }
+            window.v6212Agent = { full, short, share };
+            const told = r => r === 'shared' ? showDemoToast('피클에 넘겼어요 🤖✅') : r === 'copied' ? showDemoToast('이 기기는 공유 목록이 안 열려서 대신 복사했어요. 피클 채팅에 붙여넣어 주세요') : r === 'nocopy' ? showDemoToast('복사가 안 됐어요') : 0;
+            { const mb = $('v6212ManualShare'); if (mb) mb.addEventListener('click', () => share(full(), short(), r => { if (r === 'shared') { try { closeManualModal(); } catch (e) {} } if (r === 'nocopy') { try { openPickleGuideFromManual(); } catch (e) {} } else told(r); })); } // 사용설명서 첫 카드도 같은 함수
+
+            // ---------- 채널 ----------
+            const DEF = [['toss', '💳', '토스포스', 'https://dashboard.tossplace.com', /토스/], ['baemin', '🛵', '배달의민족', 'https://self.baemin.com', /배민|배달의\s*민족/],
+                ['coupangeats', '🚀', '쿠팡이츠', 'https://store.coupangeats.com', /쿠팡\s*이츠/], ['yogiyo', '🍽️', '요기요', 'https://ceo.yogiyo.co.kr', /요기요/],
+                ['ddangyo', '🏍️', '땡겨요', 'https://boss.ddangyo.com', /땡겨요/], ['coupang', '📦', '쿠팡', 'https://www.coupang.com', /^쿠팡(?!\s*이츠)/],
+                ['naver', '🟢', '네이버쇼핑·네이버페이', 'https://pay.naver.com', /네이버/], ['bestco', '🥬', '베스트코', 'https://2wins.daesang.co.kr', /베스트코/]];
+            const QKEY = 'v6212ChQ', KEY_RE = /^[a-z0-9_-]{1,32}$/, DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+            const cfg = () => (typeof storeConfig === 'object' && storeConfig) || null;
+            function list() { const c = cfg(), sales = (c && c.sales) || [];
+                const base = c && Array.isArray(c.channels) ? c.channels.filter(x => x && KEY_RE.test(x.k)) : DEF.map(d => ({ k: d[0], e: d[1], n: d[2], u: d[3] }));
+                return base.map(x => { const d = DEF.find(d => d[0] === x.k), hit = d && sales.find(s => d[4].test(String(s))); return { k: x.k, e: x.e || '📡', n: hit || x.n || x.k, u: x.u || (d && d[3]) || '' }; }); } // 매출 분류에 같은 이름이 있으면 그 분류 이름 그대로
+            const pend = () => { try { return JSON.parse(localStorage.getItem(QKEY) || '{}') || {}; } catch (e) { return {}; } };
+            const mine = {}, status = () => Object.assign({}, (cfg() && cfg().channelStatus) || {}, mine, pend()); // 아직 못 올린 기록도 화면에는 바로 · mine: 이번에 올린 기록(설정이 다시 읽혀 바뀌어도 화면에서 안 사라지게)
+            const days = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
+            const md = d => +d.slice(5, 7) + '/' + +d.slice(8, 10);
+            const signed = () => typeof currentUser !== 'undefined' && currentUser && !isDemoMode && window.setDoc && window.firebaseDb;
+            async function save(data) { if (!signed()) return false; await window.setDoc(window.doc(window.firebaseDb, 'users', currentUser.uid, 'settings', 'config'), data, { merge: true }); return true; }
+            // 기록: 먼저 이 기기(localStorage)에 두고 → 로그인·설정이 준비되면 올린다(오프라인·로그인 전이면 다음에)
+            function record(keys, visit, memo, by) { const today = getTodayStr(), fail = visit === 'fail', day = !visit || fail ? today : visit;
+                if (!DAY_RE.test(day) || day > today || isNaN(Date.parse(day))) { showDemoToast('날짜는 오늘 이전 YYYY-MM-DD 로 적어 주세요'); return; }
+                const q = pend(), e = { last: day, ok: !fail, by: by || 'owner', at: Date.now() }; if (fail && memo) e.memo = String(memo).slice(0, 200);
+                keys.forEach(k => { if (KEY_RE.test(k)) q[k] = e; }); try { localStorage.setItem(QKEY, JSON.stringify(q)); } catch (err) {} render(); flush(true); }
+            let flushing = false;
+            async function flush(loud) { const q = pend(), c = cfg(), ks = Object.keys(q); if (!ks.length || !c || flushing) return;
+                const known = new Set(list().map(x => x.k)), upd = {}; ks.forEach(k => { if (known.has(k)) upd[k] = q[k]; });
+                const names = Object.keys(upd).map(k => (list().find(x => x.k === k) || {}).n).join('·');
+                const done = () => { try { localStorage.removeItem(QKEY); } catch (e) {} c.channelStatus = Object.assign({}, c.channelStatus || {}, upd); Object.assign(mine, upd); render(); };
+                if (typeof isDemoMode !== 'undefined' && isDemoMode) { done(); if (loud && names) showDemoToast('📡 ' + names + ' 기록했어요(체험판이라 이 기기에서만)'); return; }
+                if (!signed() || navigator.onLine === false) { if (loud && names) showDemoToast('📡 ' + names + ' 기록을 이 기기에 두었어요. 로그인하면 올라가요'); return; }
+                flushing = true; try { if (Object.keys(upd).length) await save({ channelStatus: upd }); done(); if (names) showDemoToast('📡 ' + names + ' 방문 기록했어요 ✅'); }
+                catch (e) { if (loud) showDemoToast('저장이 안 됐어요. 이 기기에 두었다가 다시 올릴게요'); } finally { flushing = false; } }
+            async function setList(arr) { const c = cfg(); if (!c) { showDemoToast('가게 설정을 불러온 뒤에 바꿀 수 있어요'); return; } c.channels = arr; render();
+                try { await save({ channels: arr }); } catch (e) { showDemoToast('저장이 안 됐어요. 잠시 뒤 다시 해 주세요'); } }
+            const chText = x => '너는 우리 가게 \'가게콕핏\' 가계부 AI 비서야. 지금은 이 채널 1곳만 확인해 줘.\n채널: ' + x.e + ' ' + x.n + (x.u ? ' (' + x.u + ')' : '') +
+                '\n① 사이트에 들어가 어제·오늘 주문·정산 화면을 확인해(로그인·인증은 사장님이 직접).\n② 실제로 들어가 확인했으면 이 주소를 열어 방문 기록을 남겨: ' + BASE + '2d.html?by=pickle&ch=' + x.k +
+                ' (날짜는 오늘 KST 로 자동 · 다른 날이면 &visit=YYYY-MM-DD)\n③ 못 들어갔으면 기록하지 말고 사장님께 이유를 한 줄로 보고해.\n전체 지침: ' + BASE + 'ai-agent.txt';
+
+            const css = document.createElement('style'); css.id = 'v6212Style';
+            css.textContent = 'html{overscroll-behavior-y:none}body{overscroll-behavior-y:none}' + // 브라우저 당겨서 새로고침 대신 서랍
+                '#v6212Ch{display:flex;flex-direction:column;gap:12px}#v6212Ch>.v59Hdl{align-self:center}#v6212Ch h2{margin:0;font-size:20px;font-weight:800;color:#191F28;letter-spacing:-.02em}#v6212Ch .sub{margin:2px 0 0;font-size:13px;color:#6B7684}' +
+                '#v6212Ch .sum{border-radius:16px;padding:12px 14px;font-size:15px;font-weight:800;background:#F2F4F6;color:#333D4B}#v6212Ch .sum.ok{background:#E7F6EC;color:#1E7B3E}' +
+                '#v6212Ch .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}' +
+                '#v6212Ch .card{display:flex;flex-direction:column;gap:8px;min-width:0;background:#fff;border:1px solid #E5E8EB;border-radius:18px;padding:12px}' +
+                '#v6212Ch .nm{display:flex;align-items:center;gap:6px;min-width:0;font-size:15px;font-weight:800;color:#191F28}#v6212Ch .nm b{min-width:0;overflow-wrap:anywhere;font-weight:800;line-height:1.25}#v6212Ch .nm span{font-size:20px;flex:none}' +
+                '#v6212Ch .st{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#8B95A1}#v6212Ch .st i{width:9px;height:9px;border-radius:50%;background:#C9CDD2;flex:none}' +
+                '#v6212Ch .st.g{color:#1E7B3E}#v6212Ch .st.g i{background:#22A55A}#v6212Ch .st.y{color:#9A6B00}#v6212Ch .st.y i{background:#F5B800}#v6212Ch .st.r{color:#C2410C}#v6212Ch .st.r i{background:#E5533D}' +
+                '#v6212Ch .memo{font-size:12px;color:#8B95A1;margin:0;overflow-wrap:anywhere}' +
+                '#v6212Ch .acts{display:grid;gap:6px}#v6212Ch .acts a,#v6212Ch .acts button{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:12px;border:0;background:#F2F4F6;color:#333D4B;font:inherit;font-size:13px;font-weight:700;text-decoration:none;padding:4px 8px;text-align:center;line-height:1.3;word-break:keep-all;cursor:pointer}' +
+                '#v6212Ch .acts .vis{background:#22A55A;color:#fff}#v6212Ch .del{align-self:flex-end;border:0;background:none;color:#B0B8C1;font:inherit;font-size:12px;min-height:32px;padding:0 4px;cursor:pointer}' +
+                '#v6212Ch .add{min-height:48px;border-radius:14px;border:1px dashed #C9CDD2;background:transparent;color:#4E5968;font:inherit;font-size:14px;font-weight:800;cursor:pointer}' +
+                '#v6212Ch form{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px}#v6212Ch form input{min-width:0;min-height:44px;border-radius:12px;border:1px solid #E5E8EB;padding:0 10px;font:inherit;font-size:15px}#v6212Ch form button{min-height:44px;border-radius:12px;border:0;background:#191F28;color:#fff;font:inherit;font-weight:800;padding:0 14px}' +
+                'body[data-theme="paper"] #v6212Ch h2{font-family:var(--serif);color:var(--ink)}body[data-theme="paper"] #v6212Ch .card{background:var(--card);border-color:var(--cream)}body[data-theme="paper"] #v6212Ch .sum:not(.ok){background:var(--butter);color:var(--brass-ink)}' +
+                // 오른쪽 페이지 넘김 막대: 보이는 막대 8×64, 누르는 곳 28×88
+                '#v6212Hdl{position:fixed;top:50%;right:env(safe-area-inset-right,0px);margin-top:-44px;width:28px;height:88px;padding:0;border:0;background:transparent;z-index:35;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+                '#v6212Hdl[hidden],body:has(#v44Sheet:not(.hidden)) #v6212Hdl,body:has([id$="Modal"]:not(.hidden)) #v6212Hdl,body:has(#v59Layer.v59open) #v6212Hdl,body:has(#soloTour) #v6212Hdl{display:none}' +
+                '#v6212Hdl>span{position:relative;width:8px;height:64px;margin-right:3px;border-radius:99px;background:rgba(59,42,30,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}' +
+                '#v6212Hdl i{position:absolute;left:2px;width:4px;height:4px;border-radius:50%;background:rgba(59,42,30,.35)}#v6212Hdl i:nth-child(1){top:14px}#v6212Hdl i:nth-child(2){top:30px}#v6212Hdl i:nth-child(3){top:46px}' +
+                '#v6212Hdl b{position:absolute;left:1px;top:9px;width:6px;height:14px;border-radius:9px;background:var(--espresso,#3b2a1e);transition:transform .25s cubic-bezier(.22,.61,.36,1)}' +
+                '@media (prefers-reduced-motion:reduce){#v6212Hdl b{transition:none}}';
+            document.head.appendChild(css);
+
+            const sec = document.createElement('section'); sec.id = 'v6212Ch'; sec.dataset.v30Part = 'channels';
+            const bar = $('v59Cal') || $('v30Bar'); if (bar && bar.parentNode === main) main.insertBefore(sec, bar.nextSibling); else main.appendChild(sec);
+            let adding = false;
+            function render() { const st = status(), today = getTodayStr(), L = list(); let n = 0;
+                const cards = L.map(x => { const s = st[x.k]; let cls = '', lab = '대기';
+                    if (s && s.last && DAY_RE.test(s.last)) { const d = days(today, s.last);
+                        if (s.ok === false) { cls = 'r'; lab = '⚠️ 실패 ' + md(s.last); }
+                        else if (d <= 1) { cls = 'g'; lab = md(s.last); } else if (d <= 3) { cls = 'y'; lab = md(s.last); }
+                        if (s.ok !== false && s.last === today) n++; }
+                    return '<div class="card" data-ch="' + esc(x.k) + '"><div class="nm"><span aria-hidden="true">' + esc(x.e) + '</span><b>' + esc(x.n) + '</b></div>' +
+                        '<div class="st ' + cls + '"><i aria-hidden="true"></i><span>' + esc(lab) + '</span></div>' + (s && s.ok === false && s.memo ? '<p class="memo">' + esc(s.memo) + '</p>' : '') +
+                        '<div class="acts">' + (PICKLE ? '<button type="button" class="vis" data-a="visit">✅ 오늘 방문 기록</button>' : '') +
+                        (x.u ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer">🔗 사이트 열기</a>' : '') +
+                        '<button type="button" data-a="ai">🤖 AI에게 이 채널 확인 맡기기</button></div><button type="button" class="del" data-a="del" aria-label="' + esc(x.n) + ' 빼기">🗑 빼기</button></div>'; }).join('');
+                const left = L.length - n;
+                sec.innerHTML = '<button type="button" class="v59Hdl" aria-expanded="false" aria-controls="v59Drawer"><i aria-hidden="true">▾</i> 다른 기능</button>' +
+                    '<div><h2>📡 채널 연결 상태</h2><p class="sub">AI가 오늘 어디를 다녀왔는지 한눈에</p></div>' +
+                    (L.length && !left ? '<div class="sum ok">오늘 이상 없어요 ✅</div>' : '<div class="sum">오늘 ' + n + '/' + L.length + '곳 확인 · ' + left + '곳 남음</div>') +
+                    '<div class="grid">' + cards + '</div>' +
+                    (adding ? '<form id="v6212Form"><input name="e" maxlength="4" placeholder="📡" aria-label="이모지"><input name="n" maxlength="20" placeholder="채널 이름" aria-label="채널 이름" required><button type="submit">추가</button></form>'
+                        : '<button type="button" class="add" data-a="add">＋ 채널 추가</button>');
+                if (adding) { const f = $('v6212Form'); try { f.elements.n.focus({ preventScroll: true }); } catch (e) {} } }
+            sec.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, card = b.closest('[data-ch]'), k = card && card.dataset.ch, x = k && list().find(c => c.k === k);
+                if (a === 'add') { adding = true; render(); return; }
+                if (!x) return;
+                if (a === 'visit') return record([k], '', '', 'pickle');
+                if (a === 'ai') return share(chText(x), '', told);
+                if (a === 'del') { const ask = x.e + ' ' + x.n + ' 채널을 목록에서 뺄까요?'; if (!confirm(window.soloI18n && soloI18n.t ? soloI18n.t(ask) : ask)) return; setList(list().filter(c => c.k !== k).map(c => ({ k: c.k, e: c.e, n: c.n, u: c.u }))); } });
+            sec.addEventListener('submit', e => { e.preventDefault(); const f = e.target, n = f.elements.n.value.trim().slice(0, 20), em = f.elements.e.value.trim().slice(0, 4) || '📡'; if (!n) return;
+                adding = false; setList(list().map(c => ({ k: c.k, e: c.e, n: c.n, u: c.u })).concat({ k: 'c' + Date.now().toString(36), e: em, n, u: '' })); });
+
+            // ---------- 오른쪽 페이지 넘김 막대(첫 화면·달력·채널) ----------
+            const P3 = ['home', 'cal', 'channels'], hdl = document.createElement('button'); hdl.type = 'button'; hdl.id = 'v6212Hdl'; hdl.setAttribute('aria-label', '다음 페이지');
+            hdl.innerHTML = '<span aria-hidden="true"><i></i><i></i><i></i><b></b></span>'; document.body.appendChild(hdl);
+            function sync() { const i = P3.indexOf(main.dataset.v30View); hdl.hidden = i < 0; if (i >= 0) { hdl.querySelector('b').style.transform = 'translateY(' + i * 16 + 'px)'; hdl.setAttribute('aria-label', '다음 페이지 (' + (i + 1) + '/3)'); } }
+            hdl.addEventListener('click', () => { const i = P3.indexOf(main.dataset.v30View); if (i >= 0 && window.v30Go) window.v30Go(P3[(i + 1) % 3]); }); // 채널 다음은 첫 화면으로 돌아간다
+            try { new MutationObserver(() => { sync(); if (main.dataset.v30View === 'channels') render(); }).observe(main, { attributes: true, attributeFilter: ['data-v30-view'] }); } catch (e) {}
+            // 전체 메뉴 화면 위쪽에도 서랍 핸들
+            const menu = $('v30Menu'); if (menu && !menu.querySelector('.v59Hdl')) { const h = document.createElement('div'); h.style.cssText = 'display:flex;justify-content:center'; h.innerHTML = '<button type="button" class="v59Hdl" aria-expanded="false" aria-controls="v59Drawer"><i aria-hidden="true">▾</i> 다른 기능</button>'; menu.insertBefore(h, menu.firstChild); }
+
+            // ---------- ?by=pickle&ch=baemin,coupangeats&visit=YYYY-MM-DD|fail&memo=… ----------
+            if (PICKLE && Q.get('ch')) { const keys = Q.get('ch').split(',').map(s => s.trim().toLowerCase()).filter(k => KEY_RE.test(k)).slice(0, 20);
+                if (keys.length) record(keys, (Q.get('visit') || '').trim(), Q.get('memo') || '', 'pickle');
+                try { const u = new URL(location.href); ['ch', 'visit', 'memo'].forEach(k => u.searchParams.delete(k)); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} // 새로고침해도 두 번 기록하지 않게
+                const go = () => { if (main.dataset.v30View === 'home' && window.v30Go) window.v30Go('channels'); }; setTimeout(go, 600); }
+            try { const pd = renderDashboard; renderDashboard = function () { const r = pd.apply(this, arguments); try { flush(); if (main.dataset.v30View === 'channels') render(); } catch (e) {} return r; }; } catch (e) {}
+            window.addEventListener('online', () => flush(true));
+            render(); sync();
+        })();
+        /* ==== V6212_END ==== */
         /* ==== V46_EXIT_BEGIN: 📱 첫 화면에서 뒤로 버튼 = "종료하시겠습니까?" (휴대폰·홈 화면 앱에서만. PC 브라우저의 뒤로가기는 그대로) ====
            방법: 첫 터치 때 방문 기록에 한 칸(v46)을 쌓아 둔다. 뒤로 버튼으로 그 칸이 빠지면(= 더 뒤로 가면 앱이 꺼지는 자리) 물어본다.
            웹 앱은 스스로 꺼질 수 없는 기기가 있어서, 「확인」 뒤에도 화면이 남아 있으면 "한 번 더 누르면 종료" 안내를 띄운다. */
