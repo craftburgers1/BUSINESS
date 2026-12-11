@@ -434,6 +434,8 @@
       if (L && !inDw && !L.pull(t, e.target)) return; // v62.12: 공통 층 — 페이지가 정한 조건(맨 위·화면 위쪽·창 없음)일 때만
       g = { x: t.clientX, y: t.clientY, mode: '', h: drawer.offsetHeight || 300, inDw, top: inDw && drawer.contains(e.target) ? dw.scrollTop : 0, sy: window.scrollY }; }, { passive: true });
     tgt.addEventListener('touchmove', e => { if (!g || e.touches.length !== 1) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      // v62.13: 닫힌 서랍을 끌 수 있는 상태에서 아래로 움직이기 시작하면 8px 판정 전부터 막는다 — 첫 touchmove 를 놓치면 브라우저가 스크롤로 가져가 그 뒤 touchmove 는 못 막는다(cancelable=false)
+      if (!g.mode && !g.inDw && dy > 0 && dy >= Math.abs(dx) && e.cancelable) e.preventDefault();
       if (!g.mode) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         if (Math.abs(dx) > Math.abs(dy)) { g = null; return; } // 옆으로 = 첫 화면으로 넘기기(2D V44)
         if (!g.inDw && dy > 0 && g.sy <= 0) g.mode = 'open'; else if (g.inDw && dy < 0 && (g.top <= 0 || $('v59Dw').scrollHeight <= $('v59Dw').clientHeight + 1)) g.mode = 'close'; else { g = null; return; }
