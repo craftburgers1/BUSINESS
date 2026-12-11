@@ -146,25 +146,34 @@ const page = s => s.replace(BASE, '/');
     ok('⑧ index↔2d 루프 없음(5초)', seq(navs).join() === '2d,index', navs.join(' → '));
     await c.close();
 
-    // v62.19 히어로 「자영업자가 꼭 알아야 하는 것」 카드: hero-sub 바로 아래·버튼 위, 문구·순서, 390/320 가로 넘침 0, 항목 1~2줄
+    // v62.20 히어로 순서: hero-sub → hero-actions → note → hero-know(카드) · 카드 문구·4항목·보조 1줄, 390/320 가로 넘침 0, 항목 1~2줄
+    // + 화면 위→아래 순서도 같고, 첫 화면(844px)에서 h1·주 버튼이 스크롤 없이 보이며, 버튼~카드 간격이 과하지 않음
     c = await ctx();
     ({ p } = await open(c, 'index.html', 300));
     const know = await p.evaluate(() => {
       const k = document.querySelector('.hero .hero-know'); if (!k) return null;
-      return { prev: k.previousElementSibling && k.previousElementSibling.className, next: k.nextElementSibling && k.nextElementSibling.className,
-        eyebrow: k.querySelector('.eyebrow').textContent, items: [...k.querySelectorAll('li')].map(li => li.textContent), close: k.querySelector('.close').textContent };
+      const seq = [...k.parentElement.children].map(e => e.className).filter(x => /^(hero-lead|hero-sub|hero-actions|note|hero-know)$/.test(x) || !x);
+      return { seq: seq.filter(Boolean).join('>'), prev: k.previousElementSibling && k.previousElementSibling.className, next: k.nextElementSibling && k.nextElementSibling.className,
+        eyebrow: k.querySelector('.eyebrow').textContent, items: [...k.querySelectorAll('li')].map(li => li.textContent), close: k.querySelector('.close').textContent,
+        past: k.querySelector('.close + .past') && k.querySelector('.close + .past').textContent };
     });
-    ok('v62.19 카드 위치(hero-sub 아래·hero-actions 위)', know && know.prev === 'hero-sub' && know.next === 'hero-actions', JSON.stringify(know && [know.prev, know.next]));
-    ok('v62.19 카드 문구·4항목 순서', know && know.eyebrow === '이 시대 자영업자가 꼭 알아야 하는 것,' && know.items.join('|') === '첫째,우리 가게의 영업이익|둘째,식자재비 비율, 적정 가겟세, 인건비 비율|셋째,다른 가게 통계|넷째,해결 방법.' && know.close === '"가게콕핏" 이 모든 것을 AI와 자동으로 작성해서 보여줍니다.', JSON.stringify(know));
+    ok('v62.20 DOM 순서(본문→버튼→안내문→카드)', know && know.seq === 'hero-lead>hero-sub>hero-actions>note>hero-know' && know.prev === 'note' && know.next === 'strip', JSON.stringify(know && [know.seq, know.prev, know.next]));
+    ok('v62.19 카드 문구·4항목 순서 + v62.20 보조 1줄', know && know.eyebrow === '이 시대 자영업자가 꼭 알아야 하는 것,' && know.items.join('|') === '첫째,우리 가게의 영업이익|둘째,식자재비 비율, 적정 가겟세, 인건비 비율|셋째,다른 가게 통계|넷째,해결 방법.' && know.close === '"가게콕핏" 이 모든 것을 AI와 자동으로 작성해서 보여줍니다.' && know.past === '현재뿐 아니라 지나간 기간의 내역도 불러오기가 가능합니다.', JSON.stringify(know));
     for (const w of [390, 320]) {
       await p.setViewportSize({ width: w, height: 844 }); await p.waitForTimeout(150);
       const m = await p.evaluate(() => {
-        const k = document.querySelector('.hero-know'), r = k.getBoundingClientRect();
+        const q = s => document.querySelector(s), R = s => q(s).getBoundingClientRect();
+        const k = q('.hero-know'), r = k.getBoundingClientRect(), ps = q('.hero-know .past'), pc = getComputedStyle(ps);
         const lines = [...k.querySelectorAll('li span')].map(s => Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)));
         const out = [...k.querySelectorAll('*')].some(e => { const q = e.getBoundingClientRect(); return q.left < r.left - 0.5 || q.right > r.right + 0.5; });
-        return { sw: document.documentElement.scrollWidth, iw: innerWidth, left: r.left, right: r.right, h: Math.round(r.height), lines, out };
+        const tops = ['.hero-sub', '.hero-actions', '.hero .note', '.hero-know'].map(s => Math.round(R(s).top));
+        return { sw: document.documentElement.scrollWidth, iw: innerWidth, ih: innerHeight, sy: scrollY, left: r.left, right: r.right, h: Math.round(r.height), lines, out, tops,
+          pastLines: Math.round(ps.getBoundingClientRect().height / parseFloat(pc.lineHeight)), pastStyle: [pc.fontWeight, pc.fontSize, pc.marginTop, pc.borderTopStyle, pc.color === getComputedStyle(q('.hero-sub')).color],
+          h1Bottom: Math.round(R('.hero h1').bottom), btnBottom: Math.round(R('.hero-actions .btn-primary').bottom), gap: Math.round(r.top - R('.hero-actions').bottom) };
       });
       ok(`v62.19 카드 ${w}px 가로 넘침 0 · 항목 1~2줄`, m.sw <= m.iw && m.left >= 0 && m.right <= m.iw && !m.out && m.lines.every(n => n >= 1 && n <= 2), JSON.stringify(m));
+      ok(`v62.20 ${w}px 화면 순서 · 보조 문구 1~2줄·조용한 스타일`, m.tops.every((t, i) => !i || t > m.tops[i - 1]) && m.pastLines >= 1 && m.pastLines <= 2 && m.pastStyle.join() === '400,14px,8px,none,true', JSON.stringify([m.tops, m.pastLines, m.pastStyle]));
+      ok(`v62.20 ${w}px 첫 화면에 h1·주 버튼 · 버튼~카드 간격 ≤ 120px`, m.sy === 0 && m.h1Bottom <= m.ih && m.btnBottom <= m.ih && m.gap > 0 && m.gap <= 120, `h1 아래 ${m.h1Bottom} · 주 버튼 아래 ${m.btnBottom} / 화면 ${m.ih} · 버튼 묶음~카드 ${m.gap}px`);
     }
     await c.close();
 
