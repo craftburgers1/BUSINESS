@@ -27,8 +27,8 @@
     '#v59Cal .v59hd select{font:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:7px 8px;min-height:40px;background:#fff;border:1px solid #E5E8EB;color:#191F28}' +
     '#v59Cal .v59nav{flex:none;width:36px;height:40px;border-radius:999px;border:1px solid #E5E8EB;background:#fff;color:#4E5968;font-size:18px;line-height:1;cursor:pointer}' +
     '#v59Cal .v59sum{flex:1;min-width:0;text-align:right;font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden}#v59Cal .v59sum span{display:block;overflow:hidden;text-overflow:ellipsis}#v59Cal .v59sum .p{color:#059669}#v59Cal .v59sum .n{color:#E11D48}' +
-    '#v59Handle{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid #E5E8EB;background:#F7F8FA;color:#4E5968;font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
-    '#v59Handle i{font-style:normal;display:inline-block;transition:transform .3s ' + EASE + '}#v59Handle[aria-expanded="true"] i{transform:rotate(180deg)}' +
+    '.v59Hdl{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid #E5E8EB;background:#F7F8FA;color:#4E5968;font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '.v59Hdl i{font-style:normal;display:inline-block;transition:transform .3s ' + EASE + '}.v59Hdl[aria-expanded="true"] i{transform:rotate(180deg)}' +
     // 달력이 남는 높이를 다 쓴다: 요일 줄은 그대로, 날짜 6주는 같은 높이로 늘어난다
     '#v59Body{flex:1;min-height:0;display:flex;flex-direction:column}#v59Body .v38tip,#v59Body .v38h{display:none}' +
     '#v59Body .v38m{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}#v59Body .v38m>.space-y-3{flex:1;min-height:0;display:flex;flex-direction:column}#v59Body .v38m>.space-y-3>*+*{margin-top:4px!important}' +
@@ -39,9 +39,9 @@
     '#v59Body .calendar-grid>div.v59today{outline:2px solid #3182F6!important;outline-offset:-2px}' +
     '@media (min-width:640px){#v59Body .calendar-grid:last-child>div[onclick]>span:first-child{font-size:14px}#v59Body .calendar-grid:last-child p{font-size:13px!important}}' +
     // 서랍: 위에서 내려온다. 뒤는 달력이 비치게 살짝 어둡게
-    '#v59Dim{position:fixed;inset:0;background:rgba(30,28,24,.32);opacity:0;pointer-events:none;transition:opacity .3s ' + EASE + ';z-index:70}#v59Cal.v59open #v59Dim{opacity:1;pointer-events:auto}' +
+    '#v59Dim{position:fixed;inset:0;background:rgba(30,28,24,.32);opacity:0;pointer-events:none;transition:opacity .3s ' + EASE + ';z-index:70}#v59Cal.v59open #v59Dim,#v59Layer.v59open #v59Dim{opacity:1;pointer-events:auto}' +
     '#v59Drawer{position:fixed;left:0;right:0;top:0;margin:0 auto;width:100%;max-width:896px;max-height:92vh;max-height:92svh;display:flex;flex-direction:column;background:#fff;border-radius:0 0 22px 22px;box-shadow:0 18px 40px -18px rgba(15,23,42,.45);transform:translateY(-102%);transition:transform .3s ' + EASE + ';z-index:71;visibility:hidden;padding-top:env(safe-area-inset-top)}' +
-    '#v59Cal.v59open #v59Drawer,#v59Cal.v59drag #v59Drawer{visibility:visible}#v59Cal.v59open #v59Drawer{transform:none}#v59Cal.v59drag #v59Drawer,#v59Cal.v59drag #v59Dim{transition:none}' +
+    '#v59Cal.v59open #v59Drawer,#v59Cal.v59drag #v59Drawer,#v59Layer.v59open #v59Drawer,#v59Layer.v59drag #v59Drawer{visibility:visible}#v59Cal.v59open #v59Drawer,#v59Layer.v59open #v59Drawer{transform:none}#v59Cal.v59drag #v59Drawer,#v59Cal.v59drag #v59Dim,#v59Layer.v59drag #v59Drawer,#v59Layer.v59drag #v59Dim{transition:none}' +
     '#v59Drawer .v59dw{overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 6px;display:grid;gap:7px;min-height:0}' +
     // v59.1: 넘칠 때는 아래가 흐려져 '더 있음'이 보이게(카드가 뚝 잘려 보이지 않게)
     '#v59Drawer .v59dw.v59more{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}' +
@@ -54,12 +54,12 @@
     '#v59Close{flex:none;align-self:center;margin:0 0 6px;min-height:34px;padding:0 16px;border:0;background:transparent;color:#6B7684;font:inherit;font-size:13px;font-weight:800;cursor:pointer}' +
     '#v59Close::before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:#D1D6DB;margin:0 auto 6px}' +
     '@media (min-width:640px){#v59Drawer .v59g{grid-template-columns:repeat(3,minmax(0,1fr))}#v59Drawer{border-radius:0 0 24px 24px}}' +
-    '@media (prefers-reduced-motion:reduce){#v59Drawer,#v59Dim,#v59Handle i{transition:none}}' +
+    '@media (prefers-reduced-motion:reduce){#v59Drawer,#v59Dim,.v59Hdl i{transition:none}}' +
     // 페이퍼 테마
     'body[data-theme="paper"] #v59Cal{background:var(--card);border-color:var(--cream)}' +
     'body[data-theme="paper"] #v59Cal .v59hd select,body[data-theme="paper"] #v59Cal .v59nav{background:var(--card)!important;border:1px solid var(--cream)!important;color:var(--ink)!important}' +
     'body[data-theme="paper"] #v59Cal .v59hd select{font-family:var(--serif)}' +
-    'body[data-theme="paper"] #v59Handle{background:var(--butter);border-color:var(--brass);color:var(--brass-ink)}' +
+    'body[data-theme="paper"] .v59Hdl{background:var(--butter);border-color:var(--brass);color:var(--brass-ink)}' +
     'body[data-theme="paper"] #v59Body .calendar-grid>div.v59today{outline-color:var(--apricot)!important}' +
     'body[data-theme="paper"] #v59Drawer{background:var(--paper);border-bottom:1px solid var(--cream)}body[data-theme="paper"] #v59Close{color:var(--muted-ink)}body[data-theme="paper"] #v59Close::before{background:var(--brass);opacity:.6}' +
     // v59.1: 서랍 버튼도 페이퍼 톤 — 주 입력 3개 = 에스프레소 / 살구 / 버터+황동, 기능 카드 = 카드색+크림 테두리+세리프 제목
@@ -368,15 +368,18 @@
 
   // ---- 풀화면 달력 + 서랍(2D v59 에서 옮김) ----
   // o: { mount(sec), active() → 지금 이 화면인가, ym() → {y,m}, setYM(y, m), render(body, y, m), drawer() → 서랍 버튼 HTML, today() → 'YYYY-MM-DD', watch: [머리글 등 높이가 바뀌는 요소 선택자], onPick(button) }
+  // v62.12 o.layer(2D): 서랍·어둠을 달력 밖 공통 층(#v59Layer, body 바로 아래)에 둔다 → 어느 화면에서든 끌어내리기. layer.pull(touch, target) → 지금 끌어내려도 되나. 핸들은 .v59Hdl 아무거나(여러 화면에 하나씩)
   function create(o) {
     const $ = id => document.getElementById(id);
     const sec = document.createElement('section'); sec.id = 'v59Cal'; sec.dataset.v30Part = 'cal';
     let yo = '', mo = ''; for (let y = 2020; y <= 2040; y++) yo += '<option value="' + y + '">' + y + '년</option>'; for (let m = 1; m <= 12; m++) mo += '<option value="' + m + '">' + m + '월</option>';
-    sec.innerHTML = '<button type="button" id="v59Handle" aria-expanded="false" aria-controls="v59Drawer"><i aria-hidden="true">▾</i> 다른 기능</button>' +
+    const L = o.layer, host = L ? document.createElement('div') : sec, tgt = L ? document : sec; // host: 열림·끌기 표시(v59open·v59drag)가 붙는 곳 · tgt: 끌어내리기를 듣는 곳
+    const DW = '<div id="v59Dim"></div><div id="v59Drawer" role="region" aria-label="다른 기능" inert><div class="v59dw" id="v59Dw"></div><button type="button" id="v59Close">위로 밀거나 눌러서 닫기</button></div>';
+    if (L) { host.id = 'v59Layer'; host.innerHTML = DW; document.body.appendChild(host); }
+    sec.innerHTML = '<button type="button" id="v59Handle" class="v59Hdl" aria-expanded="false" aria-controls="v59Drawer"><i aria-hidden="true">▾</i> 다른 기능</button>' +
       '<div class="v59hd"><button type="button" class="v59nav" data-v59="prev" aria-label="이전 달">‹</button><select id="v59Y" aria-label="연도">' + yo + '</select><select id="v59M" aria-label="월">' + mo + '</select>' +
       '<button type="button" class="v59nav" data-v59="next" aria-label="다음 달">›</button><span class="v59sum" id="v59Sum"></span></div>' +
-      '<div id="v59Body"></div><div id="v59Dim"></div>' +
-      '<div id="v59Drawer" role="region" aria-label="다른 기능" inert><div class="v59dw" id="v59Dw"></div><button type="button" id="v59Close">위로 밀거나 눌러서 닫기</button></div>';
+      '<div id="v59Body"></div>' + (L ? '' : DW);
     o.mount(sec);
     const body = $('v59Body'), drawer = $('v59Drawer'), handle = $('v59Handle'), dim = $('v59Dim');
     $('v59Dw').addEventListener('scroll', () => more(), { passive: true });
@@ -413,33 +416,36 @@
       const qq = $('v59Dw').querySelector('.v59q'), n = qq ? qq.children.length : 0; if (qq) qq.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(n, 3)) + ',minmax(0,1fr))'; (window.requestAnimationFrame || setTimeout)(more); }
     function more() { const d = $('v59Dw'); d.classList.toggle('v59more', d.scrollHeight > d.clientHeight + 1 && d.scrollTop + d.clientHeight < d.scrollHeight - 4); }
     let isOpen = false;
-    function setDrawer(on, focus) { isOpen = on; sec.classList.remove('v59drag'); drawer.style.transform = ''; dim.style.opacity = '';
-      if (on) fillDrawer(); sec.classList.toggle('v59open', on); handle.setAttribute('aria-expanded', on ? 'true' : 'false');
+    const hdls = () => (L ? document : sec).querySelectorAll('.v59Hdl');
+    function setDrawer(on, focus) { isOpen = on; host.classList.remove('v59drag'); drawer.style.transform = ''; dim.style.opacity = '';
+      if (on) fillDrawer(); host.classList.toggle('v59open', on); hdls().forEach(h => h.setAttribute('aria-expanded', on ? 'true' : 'false'));
       if (on) drawer.removeAttribute('inert'); else drawer.setAttribute('inert', '');
-      if (focus) try { (on ? drawer.querySelector('button') : handle).focus({ preventScroll: true }); } catch (e) {} }
-    handle.addEventListener('click', () => setDrawer(!isOpen, true));
+      if (focus) try { (on ? drawer.querySelector('button') : Array.prototype.find.call(hdls(), h => h.offsetParent) || handle).focus({ preventScroll: true }); } catch (e) {} }
+    if (L) document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('.v59Hdl'); if (h && (isOpen || L.pull())) setDrawer(!isOpen, true); });
+    else handle.addEventListener('click', () => setDrawer(!isOpen, true));
     $('v59Close').addEventListener('click', () => setDrawer(false, true));
     dim.addEventListener('click', () => setDrawer(false));
     drawer.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#v59Dw button'); if (!b) return; setDrawer(false); if (o.onPick) o.onPick(b, e); }); // 2D 는 버튼의 일을 main 의 V30 이 처리(onPick 없음)
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen && isCal()) setDrawer(false, true); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen && (L || isCal())) setDrawer(false, true); });
     // 끌어내리기: 달력 위에서 아래로 끌면 서랍이 손가락을 따라(감쇠) 내려온다. 약 70px 또는 서랍 높이 18% 를 넘기면 열리고, 못 넘기면 돌아간다. 열린 서랍은 위로 밀면 닫힌다
     let g = null, swallow = false;
-    sec.addEventListener('touchstart', e => { swallow = false; if (e.touches.length !== 1) { g = null; return; } const t = e.touches[0];
+    tgt.addEventListener('touchstart', e => { swallow = false; g = null; if (e.touches.length !== 1) return; const t = e.touches[0];
       const inDw = isOpen, dw = $('v59Dw'); // v59.1: 열린 동안에는 서랍 위든 바깥(어두운 곳)이든 위로 밀면 닫힘, 바깥을 누르면 닫힘
-      if (!isOpen) fillDrawer(); // 서랍 높이를 재려면 버튼이 들어 있어야 한다
+      if (L && !inDw && !L.pull(t, e.target)) return; // v62.12: 공통 층 — 페이지가 정한 조건(맨 위·화면 위쪽·창 없음)일 때만
       g = { x: t.clientX, y: t.clientY, mode: '', h: drawer.offsetHeight || 300, inDw, top: inDw && drawer.contains(e.target) ? dw.scrollTop : 0, sy: window.scrollY }; }, { passive: true });
-    sec.addEventListener('touchmove', e => { if (!g || e.touches.length !== 1) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    tgt.addEventListener('touchmove', e => { if (!g || e.touches.length !== 1) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
       if (!g.mode) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         if (Math.abs(dx) > Math.abs(dy)) { g = null; return; } // 옆으로 = 첫 화면으로 넘기기(2D V44)
         if (!g.inDw && dy > 0 && g.sy <= 0) g.mode = 'open'; else if (g.inDw && dy < 0 && (g.top <= 0 || $('v59Dw').scrollHeight <= $('v59Dw').clientHeight + 1)) g.mode = 'close'; else { g = null; return; }
-        sec.classList.add('v59drag'); }
+        if (g.mode === 'open') { fillDrawer(); g.h = drawer.offsetHeight || 300; } // 서랍 높이를 재려면 버튼이 들어 있어야 한다(끌기로 정해졌을 때만 채운다)
+        host.classList.add('v59drag'); }
       if (e.cancelable) e.preventDefault(); swallow = true;
       const h = g.h, off = g.mode === 'open' ? h * (1 - Math.exp(-Math.max(0, dy) / h)) : Math.max(0, h + Math.min(0, dy) * .9);
       g.off = off; drawer.style.transform = 'translateY(' + (off - h).toFixed(1) + 'px)'; dim.style.opacity = Math.min(1, off / h).toFixed(3); }, { passive: false });
     const end = () => { if (!g) return; const m = g.mode, off = g.off || 0, h = g.h; g = null; if (!m) return;
       const pass = off >= Math.min(70, h * .18); setDrawer(m === 'open' ? pass : h - off < Math.min(70, h * .18)); };
-    sec.addEventListener('touchend', end, { passive: true }); sec.addEventListener('touchcancel', end, { passive: true });
-    sec.addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true); // 끌기 뒤 손을 뗀 자리의 날짜가 눌리지 않게
+    tgt.addEventListener('touchend', end, { passive: true }); tgt.addEventListener('touchcancel', end, { passive: true });
+    tgt.addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true); // 끌기 뒤 손을 뗀 자리의 날짜가 눌리지 않게
 
     function show() { setDrawer(false); draw(); (window.requestAnimationFrame || setTimeout)(size); }
     return { sec, body, show, draw, redraw, size, setDrawer, isOpen: () => isOpen };
