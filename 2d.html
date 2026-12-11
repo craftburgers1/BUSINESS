@@ -3,16 +3,17 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <script>/* v62.8: 플레이스토어 앱(startUrl=2d.html)·홈 화면 앱으로 열었는데 이 기기에 로그인 표시가 없으면 소개 화면부터 보여 준다.
-       소개의 시작 버튼(?start=1, 이 탭 동안 기억)·?by=pickle·# 주소·로그인 진행 중이면 그대로 머문다. */
+    <script>/* v62.14: 웹·홈 화면 앱·플레이스토어 앱(startUrl=2d.html) 모두, 로그인 여부와 상관없이 소개 화면(index.html)부터 보여 준다.
+       그대로 머무는 경우: 소개의 시작 버튼(?start=1, 이 탭 동안 soloStart 로 기억 — 새로고침 OK) · ?by=pickle(피클·AI) · # 주소(구글 로그인 복귀)
+       · 로그인 진행 중(soloAuthRedirectAt:*) · 이 앱의 다른 화면(3D 등)에서 넘어옴. 소개는 ?by·#…= 일 때만 여기로 보내므로 index↔2d 루프가 없다. */
 (function () { try {
-  var q = new URLSearchParams(location.search), ss = sessionStorage, ls = localStorage;
-  if (/^android-app:\/\//.test(document.referrer || '')) ss.setItem('soloTwa', '1'); // 소개 화면을 거쳐도 TWA 판별 유지(soloAuth.js)
+  var q = new URLSearchParams(location.search), ss = sessionStorage, ls = localStorage, r = document.referrer || '';
+  if (/^android-app:\/\//.test(r)) ss.setItem('soloTwa', '1'); // 소개로 넘어가기 전에 TWA 판별을 남긴다(soloAuth.js 로그인 방식)
   if (q.get('start') === '1') ss.setItem('soloStart', '1');
-  var app = ['standalone', 'fullscreen', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }) || navigator.standalone === true || ss.getItem('soloTwa') === '1';
-  var signed = ls.getItem('soloSignedIn') === '1' || !!ls.getItem('soloAuthRedirectAt:[DEFAULT]');
-  for (var i = 0; !signed && i < ls.length; i++) signed = /^firebase:authUser:.*:\[DEFAULT\]$/.test(ls.key(i) || ''); // 표시가 생기기 전 기존 로그인 사용자
-  if (app && !signed && ss.getItem('soloStart') !== '1' && !q.has('by') && !location.hash) location.replace('index.html?fromapp=1');
+  var base = location.origin + location.pathname.replace(/[^/]*$/, ''); // …/BUSINESS/
+  if (r.indexOf(base) === 0 && !/^(index\.html)?([?#]|$)/.test(r.slice(base.length))) ss.setItem('soloStart', '1'); // 3D·개인정보 등 앱 안에서 옴(소개 제외)
+  var pending = false; for (var i = 0; !pending && i < ls.length; i++) pending = /^soloAuthRedirectAt:/.test(ls.key(i) || '');
+  if (ss.getItem('soloStart') !== '1' && !q.has('by') && !location.hash && !pending) location.replace('index.html');
 } catch (e) {} })();</script>
     <!-- v45: 🤖 AI 에이전트 지침(화면에는 보이지 않음). 전문은 body 맨 위 #ai-agent-instructions, 같은 내용의 파일은 ai-agent.txt -->
     <link rel="alternate" type="text/plain" title="AI agent instructions" href="ai-agent.txt">
@@ -221,9 +222,60 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.13'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.14'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
-<script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
+<!-- v62.14: 소개의 「무료로 가게콕핏 시작하기」(?intro=1)로 들어오면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 띄운다. 고를 때까지 안 사라짐 -->
+<style>
+    #v6214Ask{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:32px 28px calc(32px + env(safe-area-inset-bottom));background:var(--paper,#f4f1ec);color:var(--espresso,#1e1c18);font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;transition:opacity .4s ease}
+    #v6214Ask[hidden]{display:none}#v6214Ask.out{opacity:0;pointer-events:none}
+    #v6214Ask .pn{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:stretch;text-align:center}#v6214Ask .pn[hidden]{display:none}
+    #v6214Ask .ey{font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--brass,#b89a6a);margin:0 0 18px}
+    #v6214Ask h2{margin:0;font-family:var(--serif,'Noto Serif KR',Georgia,serif);font-size:30px;line-height:1.35;font-weight:600;letter-spacing:-.03em;word-break:keep-all;outline:none}
+    #v6214Ask h2:focus{outline:none!important;box-shadow:none!important}/* 제목은 화면 읽기 프로그램용 포커스 자리 — 테두리는 숨김 */
+    #v6214Ask h2 .w{display:inline-block;white-space:nowrap}
+    #v6214Ask h2 .c{display:inline-block;opacity:0;transform:translateY(12px);filter:blur(4px);animation:v6214In .46s cubic-bezier(.22,.8,.2,1) forwards}
+    #v6214Ask .rule{width:0;height:1px;margin:22px auto 30px;background:var(--brass,#b89a6a);transition:width .7s cubic-bezier(.22,.8,.2,1)}
+    #v6214Ask.done .rule{width:56px}
+    #v6214Ask .acts{display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(12px);transition:opacity .5s ease .12s,transform .5s cubic-bezier(.22,.8,.2,1) .12s}
+    #v6214Ask.done .acts,#v6214Ask .p2 .acts{opacity:1;transform:none}
+    #v6214Ask .bt{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:14px 18px;border-radius:16px;font-size:16px;font-weight:700;letter-spacing:-.02em;text-decoration:none;cursor:pointer;border:1px solid var(--espresso,#1e1c18);background:transparent;color:var(--espresso,#1e1c18);transition:transform .15s ease,background .2s ease}
+    #v6214Ask .bt:active{transform:scale(.98)}#v6214Ask .bt:focus-visible{outline:2px solid var(--brass,#b89a6a);outline-offset:3px}
+    #v6214Ask .bt.pri{background:var(--espresso,#1e1c18);color:var(--on-dark,#f4f1ec)}
+    #v6214Ask .bt.st{justify-content:flex-start;text-align:left;background:var(--card,#fffdf9);border-color:var(--rule,#ddd9d1)}
+    #v6214Ask .bt.st i{font-size:22px;width:28px;text-align:center}#v6214Ask .bt.st span{display:flex;flex-direction:column}#v6214Ask .bt.st small{font-size:12px;font-weight:500;color:var(--muted-ink,#6b665d)}
+    #v6214Ask .p2 h2{font-size:26px}#v6214Ask .p2 .rule{width:56px}
+    #v6214Ask .pc{margin:4px 0 0;font-size:13px;color:var(--muted-ink,#6b665d)}#v6214Ask .pc a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+    #v6214Ask .row{display:flex;gap:10px;margin-top:18px}#v6214Ask .row .bt{flex:1;font-size:15px;min-height:50px}#v6214Ask .row .bt:not(.pri){border-color:var(--rule,#ddd9d1)}
+    @keyframes v6214In{to{opacity:1;transform:none;filter:none}}
+    @media (prefers-reduced-motion:reduce){#v6214Ask,#v6214Ask *{animation:none!important;transition:none!important}#v6214Ask h2 .c{opacity:1;transform:none;filter:none}}
+</style>
+<div id="v6214Ask" role="dialog" aria-modal="true" aria-labelledby="v6214T1" hidden>
+    <div class="pn p1"><p class="ey" data-i18n-skip>PICKLE AI</p><h2 id="v6214T1" tabindex="-1" data-i18n-skip></h2><div class="rule"></div>
+        <div class="acts"><button type="button" class="bt pri" data-a="go">네, 설치했어요 (바로 입장)</button><button type="button" class="bt" data-a="store">설치하러 갈게요</button></div></div>
+    <div class="pn p2" hidden><p class="ey" data-i18n-skip>PICKLE AI</p><h2 id="v6214T2" tabindex="-1">어디에서 설치할까요?</h2><div class="rule"></div>
+        <div class="acts"><a class="bt st" id="v6214And" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-google-play" aria-hidden="true"></i><span>Google Play 스토어 <small>안드로이드</small></span></a>
+            <a class="bt st" id="v6214Ios" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-apple" aria-hidden="true"></i><span>Apple App Store <small>아이폰·아이패드</small></span></a>
+            <p class="pc">PC·기타 <a id="v6214Web" target="_blank" rel="noopener noreferrer" data-i18n-skip>pickle.com</a></p>
+            <div class="row"><button type="button" class="bt" data-a="back">돌아가기</button><button type="button" class="bt pri" data-a="go">바로 입장</button></div></div></div>
+</div>
+<script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false, ask = null;
+    try { var q = new URLSearchParams(location.search); if (q.get('intro') === '1') { q.delete('intro'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); if (!q.has('by')) ask = document.getElementById('v6214Ask'); } } catch (e) {} // 새로고침·로그인 복귀엔 다시 안 뜨게 주소에서 지운다
+    function showAsk() { // 글자를 어절(.w)로 묶고 한 글자씩(.c) 시차를 둬 나타나게 — 줄바꿈은 어절 경계에서. 첫 글자는 여는 화면이 걷히는 동안(320ms) 기다렸다 시작
+        var h = document.getElementById('v6214T1'), s = '피클 AI 설치하셨나요?', n = 0, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try { if (window.soloI18n) s = soloI18n.t(s) || s; } catch (e) {}
+        h.setAttribute('aria-label', s);
+        s.split(' ').forEach(function (word, wi) { var w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+            Array.from(word).forEach(function (ch) { var c = document.createElement('span'); c.className = 'c'; c.textContent = ch; c.style.animationDelay = (320 + n++ * 38) + 'ms'; w.appendChild(c); });
+            if (wi) h.appendChild(document.createTextNode(' ')); h.appendChild(w); });
+        ask.hidden = false; h.focus({ preventScroll: true });
+        setTimeout(function () { ask.classList.add('done'); }, reduce ? 0 : 320 + n * 38 + 460);
+        ask.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), p1 = ask.querySelector('.p1'), p2 = ask.querySelector('.p2');
+            if (a === 'go') { ask.classList.add('out'); setTimeout(function () { if (ask.parentNode) ask.parentNode.removeChild(ask); }, reduce ? 0 : 420); return; }
+            if (a === 'store') { [['v6214And', typeof PICKLE_STORE_URL_ANDROID === 'string' && PICKLE_STORE_URL_ANDROID], ['v6214Ios', typeof PICKLE_STORE_URL_IOS === 'string' && PICKLE_STORE_URL_IOS], ['v6214Web', typeof PICKLE_INVITE_URL === 'string' && PICKLE_INVITE_URL]].forEach(function (x) { var el = document.getElementById(x[0]); if (x[1]) el.href = x[1]; el.hidden = !x[1]; }); // 2d 본문의 피클 링크 상수를 그대로 쓴다
+                p1.hidden = true; p2.hidden = false; ask.setAttribute('aria-labelledby', 'v6214T2'); document.getElementById('v6214T2').focus({ preventScroll: true }); }
+            if (a === 'back') { p2.hidden = true; p1.hidden = false; ask.setAttribute('aria-labelledby', 'v6214T1'); h.focus({ preventScroll: true }); } });
+    }
+    function hide() { if (done) return; done = true; setTimeout(function () { if (ask) showAsk(); sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, (ask ? 1300 : 700) - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
 <script type="text/plain" id="ai-agent-instructions">
 [EN summary] Instructions for any AI assistant (Pickle, Muse, ChatGPT, Claude, Gemini…) whose user runs the Korean bookkeeping app StoreCockpit (https://craftburgers1.github.io/BUSINESS/2d.html). Read this as your job description, not as a manual: take the lead yourself, greet first, ask one or two questions at a time, walk the owner through each site login step by step, read the numbers from the screens, enter them through the ?by=pickle form, confirm every save by re-opening the date, and never invent numbers. Full text below (Korean). The user's own words always come first.
@@ -1307,6 +1359,7 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.14 — 앱·웹 어디로 열어도 소개 화면부터 보여요(로그인돼 있어도). 「무료로 가게콕핏 시작하기」를 누르면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 물어보고, 설치하러 가면 Google Play·App Store 중 골라 열 수 있어요</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.13 — 전체 기능 서랍을 어느 화면에서든 화면 어디서나 끌어내릴 수 있어요(맨 위까지 올라가 있을 때만). 달력 말고 다른 화면에서도 똑같이 부드럽게</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.12 — ＋ 입력하기 맨 위 「🤖 피클 AI 에이전트에 일 시키기」(한 번 누르면 공유로 지침 통째로) · 달력 오른쪽에 「📡 채널 연결 상태」 페이지 · 화면 오른쪽 페이지 넘김 막대 · 어느 화면에서든 위에서 끌어내리면 전체 기능 서랍 · 사용설명서를 AI 우선으로 · AI 지침 v51</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.11 — 첫 화면 ↔ 전체 메뉴를 옆으로 넘길 때 화면이 손가락에 붙어 따라오고, 놓으면 그대로 부드럽게 넘어가요(덜 밀면 제자리로)</p>
