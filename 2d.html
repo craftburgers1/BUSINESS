@@ -221,7 +221,7 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.12'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.13'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <script>(function () { var sp = document.getElementById('v48Splash'), t0 = Date.now(), done = false; function hide() { if (done) return; done = true; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600); }, Math.max(0, 700 - (Date.now() - t0))); } window.addEventListener('load', hide); setTimeout(hide, 3500); })();</script>
 <!-- v45: AI 에이전트 지침 전문. ai-agent.txt 와 같은 내용(고칠 때는 두 곳을 함께). 화면에는 그리지 않는다. -->
@@ -1307,6 +1307,7 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.13 — 전체 기능 서랍을 어느 화면에서든 화면 어디서나 끌어내릴 수 있어요(맨 위까지 올라가 있을 때만). 달력 말고 다른 화면에서도 똑같이 부드럽게</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.12 — ＋ 입력하기 맨 위 「🤖 피클 AI 에이전트에 일 시키기」(한 번 누르면 공유로 지침 통째로) · 달력 오른쪽에 「📡 채널 연결 상태」 페이지 · 화면 오른쪽 페이지 넘김 막대 · 어느 화면에서든 위에서 끌어내리면 전체 기능 서랍 · 사용설명서를 AI 우선으로 · AI 지침 v51</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.11 — 첫 화면 ↔ 전체 메뉴를 옆으로 넘길 때 화면이 손가락에 붙어 따라오고, 놓으면 그대로 부드럽게 넘어가요(덜 밀면 제자리로)</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.10 — 플레이스토어 앱 안에서 구글 로그인이 끝까지 되도록 고침(앱 안에서 바로 로그인)</p>
@@ -5713,8 +5714,10 @@
                 layer: { pull(t, target) { const v = main.dataset.v30View;
                     if (!/^(home|cal|channels|menu)$/.test(v) || document.querySelector('#v44Sheet:not(.hidden),[id$="Modal"]:not(.hidden),#soloTour,main[aria-hidden="true"]')) return false;
                     if (!t) return true; // 핸들 누름
-                    if (window.scrollY > 0 || (target && target.closest && target.closest('input,select,textarea,#v6212Hdl'))) return false; // 맨 위에서만 · 입력칸·페이지 넘김 막대는 제외
-                    return v === 'cal' || t.clientY < window.innerHeight * 0.45; } }, // 달력은 어디서든(스크롤 없음), 나머지는 화면 위쪽에서 시작할 때만
+                    if (window.scrollY > 1 || (target && target.closest && target.closest('input,select,textarea,#v6212Hdl'))) return false; // 입력칸·페이지 넘김 막대는 제외
+                    // v62.13: 화면 어디서 시작해도 된다(예전 위쪽 45% 제한 삭제). 단 페이지와 손가락 아래 스크롤 칸이 모두 맨 위일 때만 — 하나라도 내려가 있으면 그 스크롤에 맡긴다
+                    for (let n = target; n && n.nodeType === 1 && n !== document.body; n = n.parentElement) if (n.scrollTop > 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return false;
+                    return true; } },
                 onPick(b) { const src = $('v30Menu'), q = b.dataset.v30Tab ? '[data-v30-tab="' + b.dataset.v30Tab + '"]' : b.dataset.v59Id ? '#' + b.dataset.v59Id : b.dataset.v30Go ? '[data-v30-go="' + b.dataset.v30Go + '"]' : '';
                     const o = q && src && src.querySelector(q); if (o) o.click(); }
             });
