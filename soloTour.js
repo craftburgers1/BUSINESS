@@ -1,8 +1,9 @@
-/* soloTour.js — v62.9 첫 방문 코치마크 튜토리얼(2D). 대상 요소를 밝혀(주변 어둡게 + 구멍 + 부드러운 펄스) 화살표와 말풍선으로 단계 안내.
+/* soloTour.js — v62.22 첫 방문 코치마크 튜토리얼(2D). 대상 요소를 밝혀(주변 어둡게 + 구멍 + 부드러운 펄스) 화살표와 말풍선으로 단계 안내.
  * - 자동 표시: 실제 로그인 · 체험판 아님 · 로그인 창/다른 창이 떠 있지 않음 · 첫 화면(home)이 그려진 뒤 · 기기당 1회.
  * - 끝까지 보기 또는 「다시 보지 않기」 → localStorage soloTourDoneV1(다시 자동 표시 안 함). 건너뛰기·ESC → 이번만 닫기(이 탭 동안 다시 안 뜸).
  * - 설정(⚙) 「튜토리얼 다시 보기」 → soloTour.start() 로 1단계부터. 화면 글자는 한국어 원문을 soloI18n.t 로 번역(en/ja 사전).
- * - 밝힌 곳을 눌러도 '다음'과 같다(1단계: ＋ 입력하기 창을 열고 「피클 AI 처음 이용」을 가리킴). 이미지 파일 없이 CSS·SVG 만 쓴다. */
+ * - 밝힌 곳을 눌러도 '다음'과 같다(1단계: ＋ 입력하기 창을 열고 그 안의 단계로). 이미지 파일 없이 CSS·SVG 만 쓴다.
+ * - v62.22: v62.21 의 ＋ 입력하기(🤖 AI 시키기 = 지침 .txt 공유 / ✍️ 내가 직접 입력하기) · 🔗 앱 URL 복사 · 달력·채널 연결 상태 · 전체 서랍까지 현재 화면 구조에 맞춤 */
 (function () {
   'use strict';
   if (window.soloTour) return;
@@ -12,11 +13,15 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function sheetOpen() { var s = $('#v44Sheet'); return !!s && !s.classList.contains('hidden'); }
   function closeSheet() { var b = $('#v44Sheet .v44bd'); if (sheetOpen() && b) b.click(); }
+  // v62.22: 지금 화면 구조 그대로 — 계기판 → ＋ 입력하기 → (창 안) 🤖 AI 시키기 · 🔗 앱 URL 복사 · ✍️ 직접 입력 → 전체 메뉴·달력 → 전체 서랍
   var STEPS = [
-    { sel: '#v44Add', title: 'AI 붙이기', text: '여기를 눌러 AI(피클)를 연결해 보세요', next: function () { var b = $('#v44Add'); if (!sheetOpen() && b) b.click(); } },
-    { sel: '#v45First', title: 'AI 붙이기', text: '이걸 누르면 AI 지침을 복사해 피클에게 붙여넣을 수 있어요', sheet: true },
-    { sel: '#v44Dash [data-v30-go="cal"], #v44More', title: '달력', text: '날짜를 누르면 그날 매출·지출을 넣을 수 있어요' },
-    { sel: '#v625Info button[onclick^="v627OpenYesterday"]', title: '어제 매출 확인', text: '어제 얼마 벌었는지 여기서 바로 확인해요' }
+    { sel: '#v44Dash .v44wide, #v44Dash', title: '계기판', text: '이번 달 매출·이익률·지출을 한눈에 봐요. 바로 아래 「예정 · 월말 예상 · 🧾 어제 매출 확인」까지 모여 있어요' },
+    { sel: '#v44Add', title: '＋ 입력하기', text: '매출·지출을 넣는 곳이에요. 눌러서 안을 보여 드릴게요', next: function () { var b = $('#v44Add'); if (!sheetOpen() && b) b.click(); } },
+    { sel: '#v6221Ai', title: '🤖 AI 시키기', text: '누르면 AI 지침이 가게콕핏-AI지침.txt 파일로 만들어져 공유하기에 떠요. 안드로이드에서 피클을 고르면 대화창에 파일이 첨부돼요', sheet: true },
+    { sel: '#v6222Url', title: '🔗 앱 URL 복사', text: '앱 주소를 복사해 다른 AI 채팅창이나 지인에게 그대로 붙여넣어요', sheet: true },
+    { sel: '#v44Manual', title: '✍️ 내가 직접 입력하기', text: '수입/매출·고정비·변동비를 직접 적고 싶을 때 여기로 들어가요', sheet: true },
+    { sel: '#v44More', title: '전체 메뉴 · 달력', text: '달력·내역·영수증함·장부가 여기 있어요. 옆으로 밀면 📡 채널 연결 상태(AI가 오늘 어디를 봤는지)까지 이어져요' },
+    { sel: '#v44Dash .v59Hdl', title: '▾ 다른 기능', text: '위에서 끌어내리거나 이 버튼을 누르면 어느 화면에서든 모든 기능 서랍이 열려요' }
   ];
   var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var css = document.createElement('style');
