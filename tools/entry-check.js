@@ -144,11 +144,14 @@ const page = s => s.replace(BASE, '/');
       focus: document.activeElement && document.activeElement.id, role: document.getElementById('v6214Ask').getAttribute('role'), acts: getComputedStyle(document.querySelector('#v6214Ask .acts')).opacity,
       btns: [...document.querySelectorAll('#v6214Ask .p1 .bt')].map(b => b.textContent) }));
     ok('확인 화면: 문구·어절·dialog·포커스·두 버튼', st.label === '피클 AI 설치하셨나요?' && st.words.join('|') === '피클|AI|설치하셨나요?' && st.role === 'dialog' && st.focus === 'v6214T1' && st.acts === '1' && st.btns.join('|') === '네, 설치했어요 (바로 입장)|설치하러 갈게요' && !/intro/.test(st.url), JSON.stringify(st));
+    const ring = () => p.evaluate(() => { const h = document.activeElement; return h && /^v6214T/.test(h.id) ? { id: h.id, fv: h.matches(':focus-visible'), outline: getComputedStyle(h).outlineStyle, theme: document.body.dataset.theme } : null; });
+    let r1 = await ring(); ok('v62.15 제목 포커스 테두리 없음(질문)', r1 && r1.outline === 'none', JSON.stringify(r1));
     await p.waitForTimeout(4000);
     ok('확인 화면은 저절로 사라지지 않음(+4초)', await p.$eval('#v6214Ask', e => !e.hidden && getComputedStyle(e).opacity === '1'));
     await p.click('#v6214Ask [data-a="store"]'); await p.waitForTimeout(300); await shot(p, '5-store-choice');
     const links = await p.evaluate(() => ['v6214And', 'v6214Ios', 'v6214Web'].map(i => { const a = document.getElementById(i); return [a.href, a.target]; }));
     ok('스토어 선택: Play·App Store·pickle.com(새 탭)', links[0][0] === 'https://play.google.com/store/apps/details?id=com.pickle.client' && links[1][0] === 'https://apps.apple.com/kr/app/id6795790129' && links[2][0] === 'https://pickle.com/' && links.every(l => l[1] === '_blank'), JSON.stringify(links));
+    r1 = await ring(); ok('v62.15 제목 포커스 테두리 없음(스토어)', r1 && r1.id === 'v6214T2' && r1.outline === 'none', JSON.stringify(r1));
     await p.click('#v6214Ask [data-a="back"]'); await p.waitForTimeout(200);
     ok('「돌아가기」 → 질문 화면', await p.$eval('#v6214Ask .p1', e => !e.hidden));
     await p.click('#v6214Ask .p1 [data-a="go"]'); await p.waitForTimeout(700); await shot(p, '4-entered');
