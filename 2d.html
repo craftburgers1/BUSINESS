@@ -222,7 +222,7 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.21'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.22'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <!-- v62.14: 소개의 「무료로 가게콕핏 시작하기」(?intro=1)로 들어오면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 띄운다. 고를 때까지 안 사라짐 -->
 <style>
@@ -1009,7 +1009,7 @@
                         <li class="bg-white rounded-xl px-3 py-2">💬 "쿠팡이츠 연결해서 정산 확인해줘"</li>
                     </ul>
                     <button type="button" id="v6212ManualShare" class="w-full min-h-[52px] py-3 bg-blue-600 text-white rounded-xl text-sm font-extrabold shadow-md break-keep">🤖 피클 AI 에이전트에 일 시키기</button>
-                    <p class="text-[11px] text-slate-500 text-center">한 번 누르면 피클 대화창에 가게콕핏 지침이 쏙 들어가요</p>
+                    <p class="text-[11px] text-slate-500 text-center">한 번 누르면 <b>가게콕핏-AI지침.txt</b> 파일이 피클 대화창에 첨부돼요</p>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl space-y-1">
                     <p class="font-bold text-slate-800">✨ 이 앱은 AI 에이전트 친화적으로 설계돼 있어요</p>
@@ -1391,6 +1391,8 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.22 — 「어떻게 입력할까요?」 옆에 「🔗 앱 URL 복사」 버튼(앱 주소를 복사해 다른 AI·지인에게 바로 붙여넣기) · 「🤖 AI 시키기」는 AI 지침을 <b>가게콕핏-AI지침.txt</b> 파일로 만들어 OS 공유로 넘기기(피클 대화창에 파일 첨부) · 처음 안내(튜토리얼)를 지금 화면에 맞게 새로 — 계기판 → ＋ 입력하기 → 🤖 AI 시키기 · 🔗 앱 URL 복사 · ✍️ 직접 입력 → 달력·채널 연결 상태 → 전체 서랍</p>
+                <p class="mt-1 leading-relaxed break-keep">v62.21 — ＋ 입력하기를 두 갈래로: 「🤖 AI 시키기」(피클 스토어로 바로 · 지침은 조용히 복사) · 「✍️ 내가 직접 입력하기」 · AI 지침 v52(쇼핑몰은 이메일 먼저 확인)</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.16 — 첫 화면 문구를 「완전자동 딸깍 가계부, 가게콕핏」으로 바꿨어요</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.15 — 「피클 AI 설치하셨나요?」 제목 둘레에 보이던 금색 테두리(포커스 표시)를 없앴어요</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.14 — 앱·웹 어디로 열어도 소개 화면부터 보여요(로그인돼 있어도). 「무료로 가게콕핏 시작하기」를 누르면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 물어보고, 설치하러 가면 Google Play·App Store 중 골라 열 수 있어요</p>
@@ -5552,6 +5554,10 @@
                 '#v44Sheet .v44grab{width:40px;height:4px;border-radius:999px;background:#E5E8EB;margin:0 auto 2px}' +
                 '#v44Sheet h3{font-size:19px;font-weight:800;color:#191F28;margin:0}' +
                 '#v44Sheet .v44x{flex:none;width:48px;height:48px;border-radius:999px;border:0;background:#F2F4F6;color:#6B7684;font-size:18px;line-height:1;cursor:pointer}' +
+                // v62.22: 「🔗 앱 URL 복사」 — 제목 옆 컴팩트 알약. 누르면 앱 주소를 복사하고 잠깐 ✅ 복사됨
+                '#v44Sheet .v44url{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid #E5E8EB;background:#F7F8FA;color:#4E5968;font:inherit;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+                '#v44Sheet .v44url:active{background:#EDEFF2}#v44Sheet .v44url.ok{border-color:#BFE7CD;background:#E7F6EC;color:#1E7B3E}#v44Sheet .v44url.fail{border-color:#FBD3CB;background:#FFF1ED;color:#C2410C;font-size:12px;padding:0 9px;user-select:all;-webkit-user-select:all}' +
+                '@media (max-width:430px){#v44Sheet .v44hd{gap:6px}#v44Sheet .v44hd h3{font-size:17px}#v44Sheet .v44url{font-size:12px;padding:0 9px}}' +
                 '#v44Sheet .v44o{display:grid;gap:8px;background:#F7F8FA;border-radius:22px;padding:18px;text-align:left;border:0;font:inherit;color:#191F28;width:100%}' +
                 '#v44Sheet .v44t{font-size:16px;font-weight:800;margin:0}#v44Sheet .v44d{font-size:13px;font-weight:500;color:#4E5968;line-height:1.5;margin:0;word-break:keep-all}' +
                 '#v44Sheet ol{margin:0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:v44}#v44Sheet li{counter-increment:v44;font-size:13px;color:#6B7684;line-height:1.5;padding-left:22px;position:relative;word-break:keep-all}' +
@@ -5695,9 +5701,10 @@
             // ---- ＋ 입력하기(v62.21): ① 🤖 AI 시키기(피클 스토어로 바로) ② 내가 직접 입력하기 ----
             const sheet = document.createElement('div'); sheet.id = 'v44Sheet'; sheet.className = 'hidden'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'v44SheetTitle');
             const X = '<button type="button" class="v44x" data-v44-close aria-label="닫기">✕</button>';
+            const URLX = '<button type="button" class="v44url" id="v6222Url" aria-label="앱 주소 복사">🔗 앱 URL 복사</button>'; // v62.22: 다른 AI·지인에게 앱 주소를 바로 붙여넣게
             sheet.innerHTML = '<div class="v44bd" data-v44-close></div><div class="v44sh"><div class="v44grab"></div>' +
-                '<div class="v44pane" data-pane="main"><div class="v44hd"><h3 id="v44SheetTitle">어떻게 입력할까요?</h3>' + X + '</div>' +
-                '<a class="v44o v44b" id="v6221Ai" target="_blank" rel="noopener noreferrer"><span class="v44t">🤖 AI 시키기</span><i aria-hidden="true">↗</i><span class="v44d">피클 앱을 열어 매출·지출·영수증 정리를 맡겨요</span></a>' + // v62.21: 기기별 피클 스토어로 바로(설치돼 있으면 「열기」)
+                '<div class="v44pane" data-pane="main"><div class="v44hd"><h3 id="v44SheetTitle">어떻게 입력할까요?</h3>' + URLX + X + '</div>' +
+                '<a class="v44o v44b" id="v6221Ai" target="_blank" rel="noopener noreferrer"><span class="v44t">🤖 AI 시키기</span><i aria-hidden="true">↗</i><span class="v44d">지침을 .txt 파일로 넘겨 매출·지출·영수증 정리를 맡겨요</span></a>' + // v62.21: 기기별 피클 스토어로 바로(설치돼 있으면 「열기」)
                 '<button type="button" class="v44o v44b" id="v44Manual"><span class="v44t">✍️ 내가 직접 입력하기</span><i aria-hidden="true">›</i><span class="v44d">수입/매출 · 고정비 · 변동비를 직접 적어요</span></button></div>' +
                 '<div class="v44pane" data-pane="set" hidden><div class="v44hd"><h3>설정</h3>' + X + '</div>' +
                 '<button type="button" class="v48row" data-v48-set="name"><span>✏️ 이름·업종 바꾸기</span><i aria-hidden="true">›</i></button>' +
@@ -5719,6 +5726,19 @@
             document.body.appendChild(sheet);
             const Q = sel => sheet.querySelector(sel);
             let closeTimer = null, copyTimer = null;
+            // v62.22: 「🔗 앱 URL 복사」 — 앱 주소를 복사해 다른 AI 채팅창이나 지인에게 그대로 붙여넣게(복사되면 잠깐 ✅ 복사됨)
+            const APP_URL = 'https://craftburgers1.github.io/BUSINESS/';
+            let urlTimer = null;
+            async function copyAppUrl(btn) {
+                if (!btn) return false;
+                if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+                let ok = false; try { ok = await copyTextWithFallback(APP_URL); } catch (err) { ok = false; }
+                btn.classList.toggle('ok', ok); btn.classList.toggle('fail', !ok);
+                btn.textContent = ok ? '✅ 복사됨' : APP_URL; // 복사가 막힌 기기는 주소를 그대로 보여 준다(길게 눌러 복사)
+                clearTimeout(urlTimer);
+                urlTimer = setTimeout(() => { btn.textContent = btn.dataset.label; btn.classList.remove('ok', 'fail'); }, ok ? 1800 : 6000);
+                return ok;
+            }
             function pane(name, anim) { sheet.querySelectorAll('.v44pane').forEach(p => { const on = p.dataset.pane === name; p.hidden = !on; p.classList.remove('in-r', 'in-l'); if (on && anim) p.classList.add(anim); }); Q('.v44sh').scrollTop = 0; }
             function fillLinks() { // 기존 피클 주소(스토어·초대 링크) 그대로. 비어 있는 것은 숨긴다
                 const store = getPickleStoreUrl(), app = PICKLE_INVITE_URL || store;
@@ -5747,11 +5767,27 @@
                 const tile = hd.querySelector('.w-9.h-9'); if (tile) tile.setAttribute('data-v48', 'tile');
                 const b = document.createElement('div'); b.id = 'v48Brand'; b.innerHTML = '<img src="icons/icon-192.png" alt="" width="30" height="30"><b>가게콕핏</b><span class="v59sub solo-sub" data-i18n-skip>' + (window.soloSub ? soloSub() : '스마트 가계부') + '</span><button type="button" id="v48Gear" aria-label="설정"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>';
                 hd.insertBefore(b, hd.firstChild); b.querySelector('#v48Gear').addEventListener('click', () => openSheet('set')); })();
-            sheet.addEventListener('click', async e => { const t = e.target.closest ? e.target.closest('[data-v44-close],[data-v48-set],#v51Terms,#v6221Ai,#v45Back,#v44Copy,#v44Guide,#v44Manual') : null; if (!t) return;
+            sheet.addEventListener('click', async e => { const t = e.target.closest ? e.target.closest('[data-v44-close],[data-v48-set],#v51Terms,#v6221Ai,#v45Back,#v44Copy,#v44Guide,#v44Manual,#v6222Url') : null; if (!t) return;
+                if (t.id === 'v6222Url') { copyAppUrl(t); return; } // v62.22: 앱 주소를 복사(창은 닫지 않는다)
                 if (t.dataset.v48Set) { closeSheet(true); ({ name: openWizardModal, deco: openDecoModal, me: openUserInfoModal, manual: openManualModal, tour: () => window.soloTour && setTimeout(window.soloTour.start, 380) })[t.dataset.v48Set](); return; }
                 if (t.id === 'v51Terms') { closeSheet(true); openPrivacyModal('terms'); return; }
-                if (t.id === 'v6221Ai') { try { const g = window.v6212Agent && v6212Agent.full(); if (g) copyTextWithFallback(g).catch(() => {}); } catch (err) {} // 지침은 조용히 복사만(기다리지 않음)
-                    if (!t.getAttribute('href')) { e.preventDefault(); pane('first', 'in-r'); } else closeSheet(); return; }
+                if (t.id === 'v6221Ai') { // v62.22: ① 지침을 .txt 파일로 만들어 OS 공유(피클 대화창에 파일 첨부) ② 못 하는 기기는 지침 복사 + 피클 스토어(기존 그대로)
+                    const store = t.getAttribute('href');
+                    let file = null; try { const g = window.v6212Agent && v6212Agent.full(); if (g) file = new File([g], '가게콕핏-AI지침.txt', { type: 'text/plain' }); } catch (err) { file = null; }
+                    let can = false; try { can = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (err) { can = false; }
+                    if (can) {
+                        e.preventDefault(); // 공유 시트를 먼저 띄운다(스토어는 폴백에서만)
+                        let shared = false;
+                        try { await navigator.share({ files: [file], title: '가게콕핏 AI 지침' }); shared = true; }
+                        catch (err) { if (err && err.name === 'AbortError') return; } // 공유를 닫음 → 조용히(이 창은 그대로)
+                        if (shared) { showDemoToast('지침 .txt 파일을 넘겼어요 📎 피클 대화창에 파일이 붙었는지 봐 주세요'); return; }
+                        try { await copyTextWithFallback(window.v6212Agent.full()); } catch (err) {} // 파일 공유 실패 → 지침 복사 + 피클 스토어
+                        if (store) { let w = null; try { w = window.open(store, '_blank', 'noopener'); } catch (err) {} if (!w) location.href = store; }
+                        else pane('first', 'in-r');
+                        return;
+                    }
+                    try { const g = window.v6212Agent && v6212Agent.full(); if (g) copyTextWithFallback(g).catch(() => {}); } catch (err) {} // 지침은 조용히 복사만(기다리지 않음)
+                    if (!store) { e.preventDefault(); pane('first', 'in-r'); } else closeSheet(); return; }
                 if (t.id === 'v45Back') { pane('main', 'in-l'); return; }
                 if (t.id === 'v44Copy') { // 한 줄 프롬프트(soloPickle.shortPrompt)
                     let ok = false; try { ok = await copyTextWithFallback(getPickleShortPrompt()); } catch (err) {}
@@ -5809,7 +5845,7 @@
             try { let last = main.dataset.v30View; new MutationObserver(() => { const v = main.dataset.v30View; if (v === last) return; last = v; if (cal.isOpen()) cal.setDrawer(false); }).observe(main, { attributes: true, attributeFilter: ['data-v30-view'] }); } catch (e) {}
         })();
         /* ==== V59_CAL_END ==== */
-        /* ==== V6212_BEGIN: 🤖 AI 에이전트에게 지침 공유(navigator.share) · 📡 채널 연결 상태 페이지 · 오른쪽 페이지 넘김 막대 · 공통 서랍 핸들
+        /* ==== V6212_BEGIN: 🤖 AI 에이전트에게 지침 공유(지침을 .txt 파일로 만들어 navigator.share · v62.22) · 📡 채널 연결 상태 페이지 · 오른쪽 페이지 넘김 막대 · 공통 서랍 핸들
            기록: users/{uid}/settings/config 의 channelStatus{키:{last,ok,by,at,memo?}} · channels[{k,n,e,u}](추가·삭제한 목록, 없으면 기본 8곳) — merge 저장만, 새 컬렉션 없음 ==== */
         (function () {
             const main = document.querySelector('main'); if (!main || document.getElementById('v6212Ch')) return;
@@ -5830,20 +5866,25 @@
             const short = () => LEAD + '\n\n[핵심 요약] 사장님을 먼저 리드해(인사 → 질문 1~2개씩). 숫자는 화면에서 읽은 것만, 지어내지 마. 입력은 ' + BASE + '2d.html?by=pickle 에서, 저장 뒤 그 날짜를 다시 열어 확인. ' +
                 '사이트를 돌아본 뒤 성공한 채널만 ' + BASE + '2d.html?by=pickle&ch=채널키 로 방문 기록(실패는 기록하지 말고 보고). 로그인·인증번호는 사장님이 직접. 쇼핑몰은 이메일 먼저 확인하고 이메일만으로 추적할지 물어봐.\n전문은 위 ai-agent.txt 주소를 열어 끝까지 읽고 그대로 따라.';
             // 누른 그 순간(await 전) 공유를 부른다. cb('shared'|'cancel'|'copied'|'nocopy')
-            function share(text, shorter, cb) {
+            // v62.22: 「텍스트 공유」 대신 지침을 .txt 파일로 만들어 공유한다 — 안드로이드 공유하기에서 피클을 고르면 대화창에 파일이 첨부된다.
+            //          파일 공유를 못 하는 기기(데스크톱 등)에서만 클립보드 복사로 폴백(텍스트 공유는 쓰지 않음).
+            const FILE_NAME = '가게콕핏-AI지침.txt';
+            function guideFile(text, name) { try { if (typeof File !== 'function' || !text) return null;
+                return new File([text], String(name || FILE_NAME).replace(/[\\/:*?"<>|]+/g, '-'), { type: 'text/plain' }); } catch (e) { return null; } }
+            function canShareFile(file) { try { return !!(file && typeof navigator.share === 'function' && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; } }
+            function share(text, shorter, cb, fileName) {
                 const TITLE = '가게콕핏 AI 비서 지침';
                 const copy = () => copyTextWithFallback(text).then(ok => cb(ok ? 'copied' : 'nocopy'), () => cb('nocopy'));
-                if (!text || typeof navigator.share !== 'function') return copy();
-                let body = text; try { if (navigator.canShare && !navigator.canShare({ title: TITLE, text })) body = shorter; } catch (e) {} // 너무 길면 처음부터 줄인 것으로(같은 탭 안에서)
-                const go = (t, retry) => { let p; try { p = navigator.share({ title: TITLE, text: t }); } catch (err) { p = Promise.reject(err); }
-                    return p.then(() => cb('shared'), err => { const n = err && err.name;
-                        if (n === 'AbortError') return cb('cancel'); // 사용자가 공유를 닫음 → 조용히
-                        if (retry && (n === 'DataError' || n === 'TypeError') && shorter && t !== shorter) return go(shorter, false); // 길이 초과 → 리드+요약+주소로 한 번 더
-                        return copy(); }); };
-                go(body, true);
+                if (!text) return copy();
+                const file = guideFile(text, fileName);
+                if (!canShareFile(file)) return copy(); // 파일 공유가 안 되는 기기 → 복사
+                let p; try { p = navigator.share({ files: [file], title: TITLE }); } catch (err) { p = Promise.reject(err); }
+                return p.then(() => cb('shared'), err => {
+                    if (err && err.name === 'AbortError') return cb('cancel'); // 사용자가 공유를 닫음 → 조용히
+                    return copy(); });
             }
             window.v6212Agent = { full, short, share };
-            const told = r => r === 'shared' ? showDemoToast('피클에 넘겼어요 🤖✅') : r === 'copied' ? showDemoToast('이 기기는 공유 목록이 안 열려서 대신 복사했어요. 피클 채팅에 붙여넣어 주세요') : r === 'nocopy' ? showDemoToast('복사가 안 됐어요') : 0;
+            const told = r => r === 'shared' ? showDemoToast('지침 .txt 파일을 넘겼어요 📎 피클 대화창에 파일이 붙었는지 봐 주세요') : r === 'copied' ? showDemoToast('이 기기는 파일 공유가 안 돼서 지침을 복사했어요. 피클 채팅에 붙여넣어 주세요') : r === 'nocopy' ? showDemoToast('복사가 안 됐어요') : 0;
             { const mb = $('v6212ManualShare'); if (mb) mb.addEventListener('click', () => share(full(), short(), r => { if (r === 'shared') { try { closeManualModal(); } catch (e) {} } if (r === 'nocopy') { try { openPickleGuideFromManual(); } catch (e) {} } else told(r); })); } // 사용설명서 첫 카드도 같은 함수
 
             // ---------- 채널 ----------
@@ -5932,7 +5973,7 @@
                 if (a === 'add') { adding = true; render(); return; }
                 if (!x) return;
                 if (a === 'visit') return record([k], '', '', 'pickle');
-                if (a === 'ai') return share(chText(x), '', told);
+                if (a === 'ai') return share(chText(x), '', told, '가게콕핏-' + x.n + ' 확인.txt');
                 if (a === 'del') { const ask = x.e + ' ' + x.n + ' 채널을 목록에서 뺄까요?'; if (!confirm(window.soloI18n && soloI18n.t ? soloI18n.t(ask) : ask)) return; setList(list().filter(c => c.k !== k).map(c => ({ k: c.k, e: c.e, n: c.n, u: c.u }))); } });
             sec.addEventListener('submit', e => { e.preventDefault(); const f = e.target, n = f.elements.n.value.trim().slice(0, 20), em = f.elements.e.value.trim().slice(0, 4) || '📡'; if (!n) return;
                 adding = false; setList(list().map(c => ({ k: c.k, e: c.e, n: c.n, u: c.u })).concat({ k: 'c' + Date.now().toString(36), e: em, n, u: '' })); });
