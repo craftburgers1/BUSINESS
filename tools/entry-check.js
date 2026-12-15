@@ -55,7 +55,7 @@ const page = s => s.replace(BASE, '/');
     ok('버튼 문구 「무료로 가게콕핏 시작하기」 2곳', btns.length === 2 && btns.every(h => /start=1/.test(h) && /intro=1/.test(h)), btns.join(' , '));
     // v62.17 히어로: h1 두 줄(줄마다 한 줄 그대로) · 리드는 「물가.」 뒤에서만 줄바꿈 · 가로 넘침 0 (390·320)
     // + 로크업·노란 알약 없음 · 본문 390px 3줄 이하 · 첫 화면 안 「가게콕핏」은 워드마크·h1·주 버튼 3곳
-    for (const w of [390, 320]) {
+    for (const w of [390, 360, 320]) { // v62.26: 360 추가
       await p.setViewportSize({ width: w, height: 844 }); await p.waitForTimeout(150);
       const h = await p.evaluate(() => {
         const n = el => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; };
@@ -65,10 +65,22 @@ const page = s => s.replace(BASE, '/');
         return { h1: h1.map(s => s.textContent + ':' + n(s)), lead: ld.map(s => s.textContent + ':' + n(s)), split: ld.length === 2 && ld[1].offsetTop > ld[0].offsetTop, over: document.documentElement.scrollWidth - innerWidth,
           lockup: document.querySelectorAll('.brand-lockup').length, sum: document.querySelectorAll('.hero-sum').length, sub: n(document.querySelector('.hero-sub')), brand };
       });
-      ok(`v62.17 히어로 문구·줄 (${w}px)`, h.h1.join('|') === '완전자동 딸깍 가계부,:1|가게콕핏:1' && h.lead.join('|') === '실시간으로 변하는 물가.:1|가계부 작성을 미루면 안 됩니다:1' && h.split && h.over === 0, JSON.stringify(h));
+      ok(`v62.17 히어로 문구·줄 (${w}px)`, h.h1.join('|') === '완전자동 딸깍:1|가계부, 근태앱:1|가게콕핏:1' /* v62.26: 3줄 */ && h.lead.join('|') === '실시간으로 변하는 물가.:1|가계부 작성을 미루면 안 됩니다:1' && h.split && h.over === 0, JSON.stringify(h));
       if (w === 320) { const g = await p.evaluate(() => ({ mark: document.querySelector('.wordmark').getBoundingClientRect().right, cta: document.querySelector('.nav-cta').getBoundingClientRect().left }));
         ok('v62.18 상단 바 겹침 없음 (320px)', g.mark < g.cta, `워드마크 오른쪽 ${g.mark.toFixed(1)} < 알약 왼쪽 ${g.cta.toFixed(1)}`); }
       ok(`v62.17 히어로 중복 제거 (${w}px)`, h.lockup === 0 && h.sum === 0 && h.brand <= 4 /* v62.19: 기존 3곳 + 카드 마무리 1곳까지 */ && (w !== 390 || h.sub <= 3), `lockup ${h.lockup} · sum ${h.sum} · 본문 ${h.sub}줄 · 가게콕핏 ${h.brand}곳`);
+    }
+    // v62.26: 히어로 3번째 버튼 「근태앱 바로가기」 — 두 버튼 아래 줄 · 보조 버튼과 같은 높이·글자 크기 · 겹침·가로 넘침 0 · 데스크톱도 h1 3줄
+    for (const w of [390, 360, 320, 1280]) {
+      await p.setViewportSize({ width: w, height: 844 }); await p.waitForTimeout(150);
+      const a = await p.evaluate(() => {
+        const bs = [...document.querySelectorAll('.hero-actions a.btn')], R = e => e.getBoundingClientRect(), [p1, s1, k] = bs;
+        const n = el => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; };
+        return { cnt: bs.length, txt: k && k.textContent.trim(), href: k && k.getAttribute('href'), cls: k && k.className, svg: !!(k && k.querySelector('svg polyline')),
+          below: k && R(k).top >= Math.max(R(p1).bottom, R(s1).bottom), same: k && ['minHeight', 'paddingTop', 'fontSize'].every(x => getComputedStyle(k)[x] === getComputedStyle(s1)[x]), // 320px 에선 용돈기입장 문구가 두 줄이라 실제 높이 대신 높이 규칙을 비교
+          h1: [...document.querySelectorAll('.hero h1 > span')].map(s => n(s)).join(''), fs: getComputedStyle(document.querySelector('.hero h1')).fontSize, over: document.documentElement.scrollWidth - innerWidth };
+      });
+      ok(`v62.26 근태앱 버튼·h1 3줄 (${w}px)`, a.cnt === 3 && a.txt === '근태앱 바로가기' && a.href === 'https://craftburgers1.github.io/craftburger/' && a.cls === 'btn btn-secondary' && a.svg && a.below && a.same && a.h1 === '111' && a.over === 0, JSON.stringify(a));
     }
     await p.setViewportSize({ width: 390, height: 844 });
     // ② /2d.html 직접
