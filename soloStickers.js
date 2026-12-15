@@ -421,7 +421,7 @@
     if (grid && !document.getElementById('stkMenuBtn')) {
       var b = el('button', 'min-h-[84px] rounded-2xl bg-white border border-slate-200 shadow-sm px-3.5 py-3 text-left flex flex-col justify-center gap-0.5 min-w-0'); b.type = 'button'; b.id = 'stkMenuBtn';
       b.innerHTML = '<span class="sk-ic"><i class="fa-solid fa-store"></i></span><span class="text-sm font-bold text-slate-900 break-keep">스티커 샵</span><span class="text-[11px] text-slate-500 break-keep">꾸미기 아이템 · 선택 구매</span>';
-      b.onclick = function () { openShop('', b); }; grid.appendChild(b);
+      b.onclick = function () { openShop('', b); }; grid.insertBefore(b, grid.querySelector('[data-v30-go="albamgr"]')); // v62.25: 알바관리 카드가 있으면 그 앞(없으면 맨 끝)
     }
     var deco = document.getElementById('decoModal');
     if (deco && !document.getElementById('stkDecoBtn')) {
