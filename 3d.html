@@ -5114,7 +5114,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v62.24'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
+const APP_VERSION = 'v62.25'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
@@ -5156,9 +5156,10 @@ const cal3 = soloCal.create({
     if (!show.receipt && !POCKET) show.receipt = 1; // 체험에서도 영수증함 화면은 열린다(안내)
     const ym = `${CAL.y}-${String(CAL.m).padStart(2, '0')}`; show.list = { sub: '이번 기간 ' + allEntries().filter(x => x.date.startsWith(ym)).length + '건' };
     const shop = '<button type="button" data-v30-go="stkshop" class="' + soloCal.MENU.BIG + '"><span class="sk-ic"><i class="fa-solid fa-store"></i></span><span class="text-sm font-bold text-slate-900 break-keep">스티커 샵</span><span class="text-[11px] text-slate-500 break-keep">꾸미기 아이템 · 선택 구매</span></button>';
-    return soloCal.drawerHtml(quick, show, shop);
+    return soloCal.drawerHtml(quick, show, shop + (POCKET ? '' : soloCal.albaCard())); // v62.25: 알바관리는 가게 모드에만
   },
   onPick(b) { const t = b.dataset.v30Tab, k = b.dataset.v30Go;
+    if (k === 'albamgr') { soloCal.openAlba(); return; } // v62.25: 근태관리 앱
     // v61.4: 꾸미기·샵·시트(입력·내역·영수증함·홈택스 …)는 달력·서랍 위에 띄워 뒤로가기 = 그 창 → 서랍 → 달력 → 3D 가게. 가구 패널(장부)·AI 비서는 예전처럼 달력을 닫고 연다
     if (k === 'ledger' || k === 'pickle') closeCal(); else cal3.setDrawer(true);
     if (k === 'deco') { soloTheme.openDeco(); return; }

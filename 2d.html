@@ -222,7 +222,7 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.24'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.25'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <!-- v62.14: 소개의 「무료로 가게콕핏 시작하기」(?intro=1)로 들어오면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 띄운다. 고를 때까지 안 사라짐 -->
 <style>
@@ -1028,6 +1028,7 @@
                     </ul>
                     <!-- v62.24: 배달앱 연결 장점 한 줄. &#8288;(보이지 않는 줄바꿈 금지)는 「·」가 줄 맨 앞에 오지 않게 · tracking-tight 는 390px 2줄용 -->
                     <p class="text-[11px] text-slate-500 leading-relaxed break-keep tracking-tight">배달앱 4곳을 한 번 연결해 두면 매출·정산은 물론 <b class="text-slate-700">품절&#8288;·가격&#8288;·메뉴명&#8288;·사진&#8288;·리뷰 답글</b>까지 말 한마디로 시킬 수 있어요.</p>
+                    <p class="text-[11px] text-slate-500 leading-relaxed break-keep tracking-tight">알바 관리(근태&#8288;·근로계약서&#8288;·급여명세서)는 서랍의 <b class="text-slate-700">알바관리</b>에서 열려요.</p>
                     <button type="button" id="v6212ManualShare" class="w-full min-h-[52px] py-3 bg-blue-600 text-white rounded-xl text-sm font-extrabold shadow-md break-keep">🤖 피클 AI 에이전트에 일 시키기</button>
                     <p class="text-[11px] text-slate-500 text-center">한 번 누르면 <b>가게콕핏-AI지침.txt</b> 파일이 피클 대화창에 첨부돼요</p>
                 </div>
@@ -1411,6 +1412,7 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.25 — 서랍 스티커 샵 옆 빈 칸에 「알바관리」(누르면 근태관리 앱: 직원·근태·근로계약서·급여명세서) · 첫 화면 소개와 사용설명서에 알바 관리 한 줄 · 이용약관·개인정보 처리방침 2026-12-15(노무 정보의 성격·근태관리 앱 연동 면책, 급여 계좌는 수집하지 않음)</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.24 — 배달앱 연결의 장점을 사용설명서·채널 연결 상태에 한 줄씩(한 번 연결하면 매출·정산은 물론 품절·가격·메뉴명·사진·리뷰 답글까지 말로) · AI 지침 v54(배달앱 로그인 안내 때 이 장점을 함께 말하기)</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.23 — 월말 예상 이익률을 실무형으로(아직 안 넣은 월말 고정비를 직전 월평균으로 채우고, 남은 변동비는 변동비율로 계산) · AI 지침 v53(온보딩 [5/7] 고정비 인터뷰 추가)</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.22 — 「어떻게 입력할까요?」 옆에 「🔗 앱 URL 복사」 버튼(앱 주소를 복사해 다른 AI·지인에게 바로 붙여넣기) · 「🤖 AI 시키기」는 AI 지침을 <b>가게콕핏-AI지침.txt</b> 파일로 만들어 OS 공유로 넘기기(피클 대화창에 파일 첨부) · 처음 안내(튜토리얼)를 지금 화면에 맞게 새로 — 계기판 → ＋ 입력하기 → 🤖 AI 시키기 · 🔗 앱 URL 복사 · ✍️ 직접 입력 → 달력·채널 연결 상태 → 전체 서랍</p>
@@ -5147,7 +5149,7 @@
             const BIG = soloCal.MENU.BIG, SMALL = soloCal.MENU.SMALL; // v60: 버튼 이름·순서는 공용 soloCal.js(3D 달력 서랍도 같은 목록)
             const ITEMS = soloCal.MENU.items;
             menu.innerHTML = '<p class="text-xs font-bold text-slate-500 px-1">무엇을 할까요?</p><div id="v30Quick" class="grid gap-2.5"></div><div id="v30Grid" class="grid grid-cols-2 gap-2.5">' +
-                ITEMS.map(x => '<button type="button" data-v30-go="' + x[0] + '" class="' + BIG + '"><span class="text-2xl leading-none">' + x[1] + '</span><span class="text-sm font-bold text-slate-900 break-keep">' + x[2] + '</span><span data-v30-sub class="text-[11px] text-slate-500 truncate w-full">' + x[3] + '</span></button>').join('') + '</div>' +
+                ITEMS.map(x => '<button type="button" data-v30-go="' + x[0] + '" class="' + BIG + '"><span class="text-2xl leading-none">' + x[1] + '</span><span class="text-sm font-bold text-slate-900 break-keep">' + x[2] + '</span><span data-v30-sub class="text-[11px] text-slate-500 truncate w-full">' + x[3] + '</span></button>').join('') + soloCal.albaCard() + '</div>' + // v62.25: 알바관리(스티커 샵은 soloStickers 가 이 카드 앞에 넣는다)
                 '<div id="v30Small" class="grid grid-cols-3 gap-2">' + soloCal.MENU.small.map(x => '<button type="button" data-v30-go="' + x[0] + '" class="' + SMALL + '">' + x[1] + '</button>').join('') + '</div>';
             const btn = k => menu.querySelector('[data-v30-go="' + k + '"]'), sub = (k, t) => { const b = btn(k), s = b && b.querySelector('[data-v30-sub]'); if (s && s.textContent !== t) s.textContent = t; };
             const PROXY = { receipt: 'receiptBoxBtn', pickle: 'pickleGuideBtn', ledger: 'ledgerBtn', hometax: 'hometaxBtn', deco: 'decoBtn', install: 'installBtn', manual: 'manualBtn' };
@@ -5159,6 +5161,7 @@
                 const pk = (() => { try { return v24IsPocket(); } catch (e) { return false; } })();
                 const V = el => { if (!el || !el.isConnected) return false; if (el.closest('.hidden')) return false; if (pk && el.closest('.v26-manage,.v26-chart,.v26-ad,.v26-ai,#tab-fixed')) return false; return true; }, show = {}, tabs = [];
                 document.querySelectorAll('.tab-btn').forEach(b => { if (V(b) && /^tab-/.test(b.id)) tabs.push([b.id.slice(4), b.textContent.replace(/\s+/g, ' ').trim()]); });
+                show.albamgr = !pk; // v62.25: 알바관리는 사장님 가게 모드에만
                 const hist = V(secOf('history-container')); show.cal = hist; show.list = hist; show.chart = V(secOf('chartTitle')); show.goal = V($('v24GoalCard')); show.alba = V($('v27JobCard'));
                 Object.keys(PROXY).forEach(k => { show[k] = V($(PROXY[k])); });
                 delete main.dataset.v30Probe;
@@ -5181,6 +5184,7 @@
                 if (b.dataset.v30Tab) { const t = b.dataset.v30Tab; return open('entry', b.textContent.replace(/[＋－]/g, '').replace(/\s+/g, ' ').trim(), () => call('switchTab', t)); }
                 const k = b.dataset.v30Go; if (k === 'home') return goHome();
                 if (PROXY[k]) { const o = $(PROXY[k]); if (o) o.click(); return; }
+                if (k === 'albamgr') return soloCal.openAlba(); // v62.25: 근태관리 앱
                 if (k === 'calfull') return open('cal', null, () => call('v59CalShow')); // v59: 첫 화면 「전체 메뉴」 → 달력 풀화면 + 서랍
                 if (k === 'cal') return open('history', '📅 달력 보기', () => call('switchHistoryView', 'calendar'));
                 if (k === 'list') return open('history', '📋 내역 목록', () => call('switchHistoryView', 'list'));

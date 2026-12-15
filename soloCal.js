@@ -161,6 +161,12 @@
     SMALL: 'min-h-[52px] rounded-2xl bg-white border border-slate-200 text-slate-700 text-xs font-bold px-1 break-keep'
   };
 
+  // ---- v62.25: 서랍 「알바관리」 카드 → 근태관리 앱(2D #v30Grid·3D 서랍 공용, 스티커 샵 다음 칸). 용돈기입장(POCKET)에는 부르는 쪽에서 넣지 않는다 ----
+  const ALBA_URL = 'https://craftburgers1.github.io/craftburger/';
+  const albaCard = () => '<button type="button" data-v30-go="albamgr" class="' + MENU.BIG + '"><span class="sk-ic"><i class="fa-solid fa-user-tie"></i></span><span class="text-sm font-bold text-slate-900 break-keep">알바관리</span><span class="text-[11px] text-slate-500 break-keep">직원·근태·계약서 연결</span></button>';
+  // 웹은 새 탭. 안드로이드 앱(TWA)은 새 탭이 막혀 null → 같은 창으로. ('noopener' 를 넘기면 늘 null 이라 opener 는 열린 뒤 직접 끊는다)
+  function openAlba() { let w = null; try { w = window.open(ALBA_URL, '_blank'); } catch (e) {} if (w) { try { w.opener = null; } catch (e) {} } else location.href = ALBA_URL; }
+
   // ---- v62.5: 오늘(한국시간) 이후 = 「예정」 · 같은 날 채널 매출이 있으면 '일일 총매출'은 합계에서 뺀다(이중 계산 방지) ----
   function todayStr() { let y, m, d; try { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date()), g = t => +p.find(x => x.type === t).value; y = g('year'); m = g('month'); d = g('day'); }
     catch (e) { const n = new Date(); y = n.getFullYear(); m = n.getMonth() + 1; d = n.getDate(); }
@@ -536,5 +542,5 @@
   function diaryReset() { Object.keys(MON).forEach(k => delete MON[k]); BLOCKED = false; diaryMarks(document); } // 로그인·로그아웃 뒤
 
   window.soloCal = { swipe, MENU, gridHtml, month, monthSum, dayRowsHtml, hook, safeLink, openReceipt: id => HOOK.receipt && HOOK.receipt(String(id)), editEntry: id => HOOK.edit && HOOK.edit(String(id)), modifyEntry: id => HOOK.modify && HOOK.modify(String(id)),
-    todayStr, isFuture, groupOf, rollup, GROUP_ORDER, isTotalSale, isChannelSale, shadowTotals, isCopied, badges, mountDay, ensureDay, create, drawerHtml, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
+    todayStr, isFuture, groupOf, rollup, GROUP_ORDER, isTotalSale, isChannelSale, shadowTotals, isCopied, badges, mountDay, ensureDay, create, drawerHtml, ALBA_URL, albaCard, openAlba, escapeHtml, day, dayAttach, diaryMarks, diaryReset, DIARY_MAX };
 })();
