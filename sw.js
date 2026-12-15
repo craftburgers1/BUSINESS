@@ -3,7 +3,8 @@
 // · 화면 라이브러리(CDN의 버전 고정 파일)도 같은 방식 — 없으면 오프라인에서 화면이 안 그려진다.
 // · Firestore·로그인·구글 API·광고 등 그 밖의 요청은 손대지 않는다(항상 네트워크, 절대 캐시 안 함).
 // 배포할 때 VERSION 을 올리면 새 워커가 셸을 다시 받고 옛 캐시는 지운다.
-const VERSION = 'v62.26'; // v62.26: 첫 화면(index.html) 제목 3줄(완전자동 딸깍 / 가계부, 근태앱 / 가게콕핏) · 히어로에 「근태앱 바로가기」 버튼
+const VERSION = 'v62.27'; // v62.27: 📡 채널 연결 상태 3색 신호등(soloChannel.js 셸 추가 · 장부 자동 반영) · AI 지침 v55
+// v62.26: 첫 화면(index.html) 제목 3줄(완전자동 딸깍 / 가계부, 근태앱 / 가게콕핏) · 히어로에 「근태앱 바로가기」 버튼
 // v62.25: 서랍에 「알바관리」 카드(스티커 샵 다음 칸 · 근태관리 앱으로) · 첫 화면·사용설명서에 알바 관리 한 줄 · 약관 2026-12-15(제7조 노무·근태앱 면책, 제3조·처리방침 9번 보강)
 // v62.24: 배달앱 연결의 장점을 사용설명서·채널 연결 상태에 한 줄씩 · AI 지침 v54
 // v62.21: AI 지침 v52 · 이메일 우선 쇼핑몰 추적(이메일 연결 → 구매내역 확인 → 선택 질문) · ＋ 입력하기 2버튼(🤖 AI 시키기 → 피클 스토어 · ✍️ 직접 입력)
@@ -15,7 +16,7 @@ const VERSION = 'v62.26'; // v62.26: 첫 화면(index.html) 제목 3줄(완전�
 const SHELL = 'gagecockpit-shell-' + VERSION, LIB = 'gagecockpit-lib-' + VERSION;
 const PRECACHE = ['./', 'index.html', '2d.html', '3d.html', 'privacy.html', 'account-delete.html', 'manifest.json',
   'soloAuth.js', 'soloBoard.js', 'soloBook.js', 'soloHolidays.js', 'soloI18n.js', 'soloI18n.en.js', 'soloI18n.ja.js',
-  'soloInstall.js', 'soloLegal.js', 'soloTour.js', 'soloPickle.js', 'soloStretch.js', 'soloStickers.js', 'soloTheme.js', 'soloCal.js', 'soloSearch.js', 'ai-agent.txt',
+  'soloInstall.js', 'soloLegal.js', 'soloTour.js', 'soloPickle.js', 'soloStretch.js', 'soloStickers.js', 'soloTheme.js', 'soloCal.js', 'soloSearch.js', 'soloChannel.js', 'ai-agent.txt',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
   'icons/favicon-32.png', 'icons/apple-touch-icon-180.png', 'icons/mark-64.png'].concat(
   // v58: 프리미엄 스티커(직접 그린 SVG, 40개 · 모두 3KB 이하) — 오프라인에서도 붙인 스티커가 보이게
