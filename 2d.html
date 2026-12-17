@@ -10,6 +10,7 @@
   var q = new URLSearchParams(location.search), ss = sessionStorage, ls = localStorage, r = document.referrer || '';
   if (/^android-app:\/\//.test(r)) ss.setItem('soloTwa', '1'); // 소개로 넘어가기 전에 TWA 판별을 남긴다(soloAuth.js 로그인 방식)
   if (q.get('start') === '1') ss.setItem('soloStart', '1');
+  var rf = (q.get('ref') || '').toUpperCase().replace(/\s+/g, ''); if (/^KOK-[A-Z2-9]{4,6}$/.test(rf)) ls.setItem('soloPendingRef', rf); // v62.33: 친구 초대 링크 — 소개로 넘어가도 남게(soloInvite.js 가 읽음)
   var base = location.origin + location.pathname.replace(/[^/]*$/, ''); // …/BUSINESS/
   if (r.indexOf(base) === 0 && !/^(index\.html)?([?#]|$)/.test(r.slice(base.length))) ss.setItem('soloStart', '1'); // 3D·개인정보 등 앱 안에서 옴(소개 제외)
   var pending = false; for (var i = 0; !pending && i < ls.length; i++) pending = /^soloAuthRedirectAt:/.test(ls.key(i) || '');
@@ -233,12 +234,12 @@
     <script src="soloTheme.js"></script>
     <script src="soloSearch.js"></script><!-- v60: 🛒 최저가 검색어 = 적요의 실제 품목(3D 도 같은 규칙) -->
     <script src="soloStickers.js"></script><!-- v58: 프리미엄 스티커(직접 그린 SVG) · 내역 항목 스티커 · 스티커 샵 · Google Play 결제·복원 — v60: 페이지 어댑터 방식(3D 도 같은 파일) -->
-    <script src="soloCal.js"></script><script src="soloChannel.js"></script><!-- v62.27: 📡 채널 연결 상태 3색 판정(장부 자동 반영 · node tools/channel-check.js) --><!-- v60: 📅 달력·날짜 창·풀화면 달력+서랍 공용 모듈(3D 도 같은 파일) -->
+    <script src="soloCal.js"></script><script src="soloChannel.js"></script><script src="soloInvite.js"></script><!-- v62.33: 🎟️ 초대코드 · 🎖️ 계급 · 잠금 화면(잠금 스위치 기본 꺼짐) --><!-- v62.27: 📡 채널 연결 상태 3색 판정(장부 자동 반영 · node tools/channel-check.js) --><!-- v60: 📅 달력·날짜 창·풀화면 달력+서랍 공용 모듈(3D 도 같은 파일) -->
 <style>.solo-legal h3{font-size:14px;font-weight:800;color:#0f172a;margin:2px 0 8px}.solo-legal h4{font-size:13px;font-weight:800;color:#1e293b;margin:14px 0 4px}.solo-legal p,.solo-legal li{font-size:13px;line-height:1.65;color:#475569;word-break:keep-all}.solo-legal ul{margin:0;padding-left:16px;list-style:disc}.solo-legal li{margin:3px 0}</style>
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.32'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.33'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <!-- v62.14: 소개의 「무료로 가게콕핏 시작하기」(?intro=1)로 들어오면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 띄운다. 고를 때까지 안 사라짐 -->
 <style>
@@ -1465,6 +1466,7 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.33 — 🎟️ 서랍에 「초대코드 / 내 계급」: 인스타 무료 코드 · 친구 초대 코드와 링크 복사(친구가 들어오면 둘 다 7일씩 더) · 초대 인원에 따라 훈련병부터 대통령까지 계급 · 남은 무료 기간 보기</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.32 — 📡 채널 연결 상태: 쿠팡·네이버쇼핑은 📧 이메일 연동 채널로(정상은 🔵 이메일로 가져옴 · 🟡 이메일 내역 없음 · 🔴 이메일 연결 확인 필요) · 카드마다 수집 방식 배지(📧 이메일 연동 / 🌐 직접 연결) · 파란불도 정상으로 합산 · 「AI에게 맡기기」는 사이트 대신 이메일 영수증 확인</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.31 — AI 지침 v58: 쿠팡·네이버 쇼핑몰 로그인 요구 없이 이메일 영수증으로 자동 기록 · 영수증 메일 수신 설정 확인 안내 · 계정 연결은 포스·배달앱만 · 이메일 여러 개 연결 안내</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.30 — 링크 미리보기(카톡·피클 공유 카드) 그림을 콕냥 가로 이미지로 교체 · 2D·3D 화면에도 미리보기 태그</p>
@@ -6322,6 +6324,15 @@
         const sw = switchTab; switchTab = function () { const r = sw.apply(this, arguments); try { putDate(); } catch (e) {} return r; };
         const rc = renderCalendarView; renderCalendarView = function (c) { const r = rc.apply(this, arguments); try { soloCal.diaryMarks(c); } catch (e) {} return r; };
         const lu = loadUserDataFromCloud; loadUserDataFromCloud = async function () { const r = await lu.apply(this, arguments); try { soloCal.diaryReset(); } catch (e) {} return r; };
+    })();
+    /* v62.33: 🎟️ 초대코드·🎖️ 계급 — 공용 soloInvite.js 2D 어댑터. 전체 메뉴(#v30Grid)에 카드 → 서랍은 그 카드를 복사해 원본을 누른다 */
+    (function () {
+        if (!window.soloInvite) return;
+        soloInvite.attach({ user: () => currentUser || null, demo: () => !!isDemoMode,
+            fb: () => (window.firebaseDb && window.getDoc && window.query ? { db: window.firebaseDb, doc: window.doc, getDoc: window.getDoc, setDoc: window.setDoc, collection: window.collection, query: window.query, where: window.where, getDocs: window.getDocs } : null) });
+        const lu = loadUserDataFromCloud; loadUserDataFromCloud = async function () { const r = await lu.apply(this, arguments); try { soloInvite.refresh(); } catch (e) {} return r; };
+        const put = () => { const g = document.getElementById('v30Grid'); if (!g || document.getElementById('kivMenuBtn')) return; g.insertAdjacentHTML('beforeend', soloInvite.menuCard('kivMenuBtn')); document.getElementById('kivMenuBtn').onclick = () => soloInvite.open(); };
+        put(); setTimeout(put, 1000); setTimeout(put, 3000);
     })();
     </script>
     <script>/* v62.5: ✏️ 내역 수정 · 총매출/채널 매출 이중 계산 경고 · 🧾 오늘 매출 확인 · 📊 지출 분석 카테고리 목록 · 창 잘림/영수증 모양 */

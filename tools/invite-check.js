@@ -1,0 +1,77 @@
+// v62.33 초대코드·계급·게이트 계산 확인(무의존). 실행: 저장소 폴더에서 node tools/invite-check.js — 실패가 하나라도 있으면 exit 1
+// 사장님 코드 확인은 원문을 저장소에 두지 않으므로 선택: MASTER=코드원문 node tools/invite-check.js
+const I = require('../soloInvite.js');
+const DAY = 864e5, NOW = Date.parse('2026-12-17T03:00:00Z'); // 한국 2026-12-17 12:00
+let fail = 0;
+const ok = (name, pass, info) => { if (!pass) fail++; console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : '  — ' + JSON.stringify(info))); };
+
+(async () => {
+  ok('잠금 스위치 기본 꺼짐', I.PAYWALL_ENABLED === false);
+  ok('스위치 꺼짐이면 무료 기간 없어도 게이트 없음', I.gateNeeded({}, NOW) === false && I.gateNeeded(null, NOW) === false);
+
+  // 계급
+  const r = n => I.rankOf(n);
+  ok('0명 훈련병 · 이병까지 1명', r(0).name === '훈련병' && r(0).next === '이병' && r(0).left === 1);
+  ok('4명 상병 · 병장까지 1명 · 50%', r(4).name === '상병' && r(4).left === 1 && r(4).pct === 50, r(4));
+  ok('50명 준장 ⭐', r(50).name === '준장' && r(50).stars === '⭐');
+  ok('100명 대장 ⭐⭐⭐⭐', r(100).name === '대장' && r(100).stars === '⭐⭐⭐⭐');
+  ok('150명 대통령 🏆 · 다음 없음', r(150).name === '대통령' && r(150).stars === '🏆' && !r(150).next && r(150).pct === 100);
+  ok('9,900원 paidRank → 0명이어도 대통령 표시', I.rankOf(0, '대통령').name === '대통령');
+  ok('계급 경계 19개 순서', I.RANKS.length === 19 && I.RANKS.every((x, i) => !i || x[1] > I.RANKS[i - 1][1]));
+
+  // 인스타 무료 코드: 14일 + 근태앱 평생(staffLifetime)
+  let a = I.applyCode({}, ' cockpit 2612 ', NOW, false, 'KOK-AAAA');
+  ok('COCKPIT2612 → 14일 · staffLifetime · usedCodes', a.ok && a.patch.freeUntil === NOW + 14 * DAY && a.patch.staffLifetime === true && a.patch.usedCodes[0] === 'COCKPIT2612' && !('staffUnlimited' in a.patch), a);
+  ok('14일 = 2026년 12월 31일까지 문구', /2026년 12월 31일까지/.test(a.msg), a.msg);
+  a = I.applyCode({ freeUntil: NOW + 10 * DAY }, 'COCKPIT2612', NOW, false);
+  ok('남은 기간 위에 14일 더함', a.patch.freeUntil === NOW + 24 * DAY);
+  a = I.applyCode({ usedCodes: ['COCKPIT2612'] }, 'COCKPIT2612', NOW, false);
+  ok('같은 코드 두 번 → 실패', !a.ok && !a.patch);
+  a = I.applyCode({}, 'COCKPIT2612', Date.parse('2027-01-02T00:00:00Z'), false);
+  ok('다른 달에 → 실패', !a.ok);
+  a = I.applyCode({}, 'NOPE', NOW, false);
+  ok('모르는 코드 → 실패(부드러운 문구)', !a.ok && /확인/.test(a.msg));
+
+  // 사장님 코드: 해시 비교 · 가게콕핏 평생 + 근태앱 평생
+  if (process.env.MASTER) ok('MASTER 원문이 소스에 없음', !require('fs').readFileSync(__dirname + '/../soloInvite.js', 'utf8').includes(process.env.MASTER));
+  ok('틀린 코드 해시 ≠ 사장님 해시', (await I.sha256(I.norm('COCKPIT2612'))) !== I.MASTER_HASH);
+  if (process.env.MASTER) ok('MASTER 원문 → 해시 일치', (await I.sha256(I.norm(process.env.MASTER))) === I.MASTER_HASH);
+  a = I.applyCode({}, 'x', NOW, true);
+  ok('사장님 코드 → isMaster · lifetimeFree · staffLifetime', a.ok && a.patch.isMaster && a.patch.lifetimeFree && a.patch.staffLifetime);
+  ok('사장님이면 스위치 켜도 통과', I.isFree({ isMaster: true }, NOW));
+
+  // 9,900원 = 가게콕핏만. 근태앱 이용권은 별도 상품
+  const L = I.LIFETIME_PATCH;
+  ok('9,900원 패치 = lifetimeFree·lifetime·paidRank 대통령', L.lifetimeFree && L.lifetime && L.paidRank === '대통령');
+  ok('9,900원 패치에 근태앱 권한 없음', !('staffLifetime' in L) && !('staffUnlimited' in L));
+  ok('lifetime 이면 통과', I.isFree({ lifetime: true }, NOW));
+
+  // 친구 코드
+  a = I.applyCode({}, 'kok-abcd', NOW, false, 'KOK-ZZZZ');
+  ok('친구 코드 입력 → ref 기억', a.ok && a.ref === 'KOK-ABCD' && !a.patch);
+  ok('내 코드는 못 넣음', !I.applyCode({}, 'KOK-ZZZZ', NOW, false, 'KOK-ZZZZ').ok);
+  ok('초대받은 쪽: 무료 코드 전엔 보내지 않음', !I.canSendRef({}, 'KOK-ABCD', 'KOK-ZZZZ'));
+  ok('초대받은 쪽: 무료 코드 뒤 보냄', I.canSendRef({ usedCodes: ['COCKPIT2612'] }, 'KOK-ABCD', 'KOK-ZZZZ'));
+  ok('초대받은 쪽: 사장님 코드 뒤 보냄', I.canSendRef({ isMaster: true }, 'KOK-ABCD', ''));
+  ok('초대받은 쪽: 두 번 안 보냄', !I.canSendRef({ usedCodes: ['X'], refSent: true }, 'KOK-ABCD', ''));
+  ok('초대받은 쪽: 내 코드 안 보냄', !I.canSendRef({ usedCodes: ['X'] }, 'KOK-ZZZZ', 'KOK-ZZZZ'));
+  const j = I.joinPatch({ freeUntil: NOW + 14 * DAY }, 'KOK-ABCD', NOW);
+  ok('초대받은 쪽 +7일', j.refSent && j.freeUntil === NOW + 21 * DAY);
+
+  // 초대한 쪽
+  const me = { inviteCode: 'KOK-ZZZZ', inviteCount: 0, creditedRefs: [] };
+  const refs = [{ refCode: 'KOK-ZZZZ', newUid: 'b' }, { refCode: 'KOK-ZZZZ', newUid: 'b' }, { refCode: 'KOK-ZZZZ', newUid: 'me' }, { refCode: 'KOK-OTHER', newUid: 'c' }, { refCode: 'KOK-ZZZZ', newUid: 'd' }];
+  let p = I.creditPatch(me, refs, 'me', NOW);
+  ok('초대한 쪽: 중복·자기 자신·다른 코드 제외 → 2명 · +14일', p.inviteCount === 2 && p.freeUntil === NOW + 14 * DAY && p.creditedRefs.join() === 'b,d', p);
+  ok('이미 센 사람만 있으면 변화 없음', I.creditPatch(Object.assign({}, me, p), refs, 'me', NOW) === null);
+  p = I.creditPatch({ inviteCode: 'K', inviteCount: 149, creditedRefs: [] }, [{ refCode: 'K', newUid: 'z' }], 'me', NOW);
+  ok('150명 → 대통령 · 평생 무료 1번', p.inviteCount === 150 && p.lifetimeFree && p.presidentGranted);
+  p = I.creditPatch({ inviteCode: 'K', inviteCount: 150, creditedRefs: [], presidentGranted: true }, [{ refCode: 'K', newUid: 'y' }], 'me', NOW);
+  ok('대통령 혜택은 다시 주지 않음', !('presidentGranted' in p));
+
+  // 내 코드 모양
+  const h = await I.sha256('some-uid');
+  ok('UID 코드 4·5·6자리 · 헷갈리는 글자 없음', /^KOK-[A-HJ-NP-Z2-9]{4}$/.test(I.codeFromHex(h, 4)) && I.codeFromHex(h, 6).length === 10 && I.codeFromHex(h, 6).startsWith(I.codeFromHex(h, 4)));
+
+  console.log(fail ? fail + '개 실패' : '모두 통과'); process.exit(fail ? 1 : 0);
+})();
