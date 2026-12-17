@@ -10,6 +10,21 @@
 <title>가게콕핏 3D — 스마트 가계부</title>
 <meta name="theme-color" content="#f6ead9">
 <meta name="description" content="카운터 안쪽 내 자리에서 둘러보는 1인칭 3D 가계부 시제품">
+<meta property="og:type" content="website">
+<meta property="og:title" content="가게콕핏 3D — 스마트 가계부">
+<meta property="og:description" content="카운터 안쪽 내 자리에서 둘러보는 1인칭 3D 가계부 시제품 — 가게콕핏">
+<meta property="og:url" content="https://craftburgers1.github.io/BUSINESS/3d.html">
+<meta property="og:image" content="https://craftburgers1.github.io/BUSINESS/icons/og-koknyang.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="가게콕핏 3D — 콕냥이와 함께하는 스마트 가계부">
+<meta property="og:site_name" content="가게콕핏">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="가게콕핏 3D — 스마트 가계부">
+<meta name="twitter:description" content="카운터 안쪽 내 자리에서 둘러보는 1인칭 3D 가계부 시제품 — 가게콕핏">
+<meta name="twitter:image" content="https://craftburgers1.github.io/BUSINESS/icons/og-koknyang.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
@@ -5114,7 +5129,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v62.29'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
+const APP_VERSION = 'v62.30'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
