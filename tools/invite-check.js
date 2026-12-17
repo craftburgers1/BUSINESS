@@ -1,4 +1,4 @@
-// v62.33 초대코드·계급·게이트 계산 확인(무의존). 실행: 저장소 폴더에서 node tools/invite-check.js — 실패가 하나라도 있으면 exit 1
+// v62.33~v62.34 초대코드·계급·게이트·원탭 초대 링크 계산 확인(무의존). 실행: 저장소 폴더에서 node tools/invite-check.js — 실패가 하나라도 있으면 exit 1
 // 사장님 코드 확인은 원문을 저장소에 두지 않으므로 선택: MASTER=코드원문 node tools/invite-check.js
 const I = require('../soloInvite.js');
 const DAY = 864e5, NOW = Date.parse('2026-12-17T03:00:00Z'); // 한국 2026-12-17 12:00
@@ -50,11 +50,31 @@ const ok = (name, pass, info) => { if (!pass) fail++; console.log((pass ? 'PASS 
   a = I.applyCode({}, 'kok-abcd', NOW, false, 'KOK-ZZZZ');
   ok('친구 코드 입력 → ref 기억', a.ok && a.ref === 'KOK-ABCD' && !a.patch);
   ok('내 코드는 못 넣음', !I.applyCode({}, 'KOK-ZZZZ', NOW, false, 'KOK-ZZZZ').ok);
-  ok('초대받은 쪽: 무료 코드 전엔 보내지 않음', !I.canSendRef({}, 'KOK-ABCD', 'KOK-ZZZZ'));
-  ok('초대받은 쪽: 무료 코드 뒤 보냄', I.canSendRef({ usedCodes: ['COCKPIT2612'] }, 'KOK-ABCD', 'KOK-ZZZZ'));
-  ok('초대받은 쪽: 사장님 코드 뒤 보냄', I.canSendRef({ isMaster: true }, 'KOK-ABCD', ''));
-  ok('초대받은 쪽: 두 번 안 보냄', !I.canSendRef({ usedCodes: ['X'], refSent: true }, 'KOK-ABCD', ''));
-  ok('초대받은 쪽: 내 코드 안 보냄', !I.canSendRef({ usedCodes: ['X'] }, 'KOK-ZZZZ', 'KOK-ZZZZ'));
+  ok('v62.34 초대받은 쪽: 링크만으로(무료 코드 없이) 보냄', I.canSendRef({}, 'KOK-ABCD', 'KOK-ZZZZ'));
+  ok('초대받은 쪽: 무료 코드 뒤에도 보냄', I.canSendRef({ usedCodes: ['COCKPIT2612'] }, 'KOK-ABCD', 'KOK-ZZZZ'));
+  ok('초대받은 쪽: 사장님 코드 뒤에도 보냄', I.canSendRef({ isMaster: true }, 'KOK-ABCD', ''));
+  ok('초대받은 쪽: 두 번 안 보냄(refSent)', !I.canSendRef({ refSent: true }, 'KOK-ABCD', '') && !I.canSendRef({ usedCodes: ['X'], refSent: true }, 'KOK-ABCD', ''));
+  ok('초대받은 쪽: 내 코드 안 보냄', !I.canSendRef({}, 'KOK-ZZZZ', 'KOK-ZZZZ'));
+  ok('초대받은 쪽: 멤버십 못 읽었으면·코드 모양 틀리면 안 보냄', !I.canSendRef(null, 'KOK-ABCD', '') && !I.canSendRef({}, 'COCKPIT2612', '') && !I.canSendRef({}, '', ''));
+  ok('친구 코드 문구에 「인스타 무료 코드」 조건 없음', !/인스타/.test(I.applyCode({}, 'KOK-ABCD', NOW, false, '').msg));
+  ok('이미 받은 사람이 친구 코드 또 넣으면 실패', !I.applyCode({ refSent: true }, 'KOK-ABCD', NOW, false, '').ok);
+
+  // v62.34 원탭 초대 링크·문구
+  const u = I.inviteUrl('KOK-ABCD');
+  ok('초대 링크 = 2d.html?ref=코드&start=1', u === 'https://craftburgers1.github.io/BUSINESS/2d.html?ref=KOK-ABCD&start=1', u);
+  ok('공유 문구 그대로', I.SHARE_TEXT === '사장님, 제가 쓰는 가게콕핏 초대할게요! 이 링크로 들어와서 시작하면 우리 둘 다 7일 무료로 연장돼요. (지금은 Android 전용이에요)');
+  ok('Play 상품 ID', I.SKU === 'cockpit_lifetime_9900');
+  // 2d.html 맨 위 스크립트: ?ref= 는 저장하고, &start=1 이 있으면 앱에 머문다(없으면 예전처럼 소개로 — 옛 ?ref= 링크도 코드는 남음)
+  const head = /<script>(\/\* v62\.14[\s\S]*?)<\/script>/.exec(require('fs').readFileSync(__dirname + '/../2d.html', 'utf8'));
+  const run = search => { const mk = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, key: i => Object.keys(m)[i] || null, get length() { return Object.keys(m).length; }, m }; };
+    const env = { ls: mk(), ss: mk(), to: '' }; const loc = { search, hash: '', origin: 'https://x', pathname: '/BUSINESS/2d.html', replace: t => { env.to = t; } };
+    require('vm').runInNewContext(head[1], { URLSearchParams, location: loc, document: { referrer: '' }, sessionStorage: env.ss, localStorage: env.ls }); return env; };
+  let e = run('?ref=kok-abcd&start=1');
+  ok('?ref=…&start=1 → 코드 저장 · 앱에 머묾', head && e.ls.m.soloPendingRef === 'KOK-ABCD' && !e.to, e);
+  e = run('?ref=KOK-ABCD');
+  ok('옛 ?ref= 링크 → 코드 저장 · 소개로', e.ls.m.soloPendingRef === 'KOK-ABCD' && e.to === 'index.html', e);
+  e = run('?ref=NOPE&start=1');
+  ok('모양 틀린 ref 는 저장 안 함', !('soloPendingRef' in e.ls.m));
   const j = I.joinPatch({ freeUntil: NOW + 14 * DAY }, 'KOK-ABCD', NOW);
   ok('초대받은 쪽 +7일', j.refSent && j.freeUntil === NOW + 21 * DAY);
 
