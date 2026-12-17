@@ -454,6 +454,9 @@
   </defs>
 </svg>
 
+<!-- v62.34: 친구 초대 링크(?ref=)로 왔는데 아직 혜택 전이면 얇은 띠 하나. 코드가 없거나 이미 받았으면 안 보인다 -->
+<div id="v6234Ref" style="background:var(--butter);color:var(--espresso);font-size:14px;font-weight:700;line-height:1.4;padding:8px 16px;display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;text-align:center"><span>🎁 친구가 보낸 초대예요 — 무료 7일 혜택</span><a href="2d.html?start=1" style="background:var(--espresso);color:var(--on-dark,#f4f1ec);border-radius:999px;padding:0 14px;min-height:36px;display:inline-flex;align-items:center;text-decoration:none;font-weight:800;white-space:nowrap">7일 받고 시작하기</a></div>
+<script>try { if (/^KOK-[A-Z2-9]{4,6}$/.test(localStorage.getItem('soloPendingRef') || '') && localStorage.getItem('soloRefDone') !== '1') document.getElementById('v6234Ref').style.display = 'flex'; } catch (e) {}</script>
 <header class="nav">
   <div class="container nav-inner">
     <a href="./" class="wordmark"><img src="icons/mark-64.png" width="30" height="30" alt="가게콕핏 아이콘">가게콕핏<span class="brand-sub">스마트 가계부</span></a>
