@@ -238,7 +238,7 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.31'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.32'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <!-- v62.14: 소개의 「무료로 가게콕핏 시작하기」(?intro=1)로 들어오면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 띄운다. 고를 때까지 안 사라짐 -->
 <style>
@@ -618,6 +618,7 @@
 - 장부에 그 채널 내역(항목·적요에 토스포스/홀 매출·배민·쿠팡이츠·요기요·땡겨요·쿠팡·네이버·베스트코/대상)이 들어가면 자동으로 초록이 된다. 그래서 매번 방문 도장을 찍을 필요는 없다. 개인(personal) 지출은 반영으로 치지 않는다.
 - 장부에 넣을 게 없는 날 실제로 사이트·메일을 확인했으면 2d.html?by=pickle&ch=채널키 를 열거나(여러 곳은 ch=baemin,coupangeats) ?by=pickle 로 들어와 카드의 「✅ 오늘 방문 기록」 버튼을 누른다. 다른 날이면 &visit=YYYY-MM-DD(KST, 미래 날짜 안 됨).
 - 실패·미연결이면 꼭 남긴다: 2d.html?by=pickle&ch=채널키&visit=fail&memo=사유 (예: &memo=로그인 풀림). 그래야 빨간 경고가 뜨고 사장님이 바로 안다. 그 뒤 장부에 새 내역이 들어오면 빨강은 저절로 풀린다.
+- 쿠팡·네이버(네이버쇼핑·네이버페이)는 사이트에 들어가지 않고 연결된 이메일의 영수증·결제 메일로 확인한다. 화면에는 🔵 파란불(이메일로 가져옴)로 표시되고(정상으로 친다, 내역 없으면 🟡 이메일 내역 없음), 이메일이 연결돼 있지 않거나 영수증 메일이 안 보이면 2d.html?by=pickle&ch=coupang(또는 naver)&visit=fail&memo=이메일 연결 확인 필요 로 남긴다(🔴 이메일 연결 확인 필요).
 - 채널키: toss(토스포스) · baemin(배달의민족) · coupangeats(쿠팡이츠) · yogiyo(요기요) · ddangyo(땡겨요) · coupang(쿠팡) · naver(네이버쇼핑·네이버페이) · bestco(베스트코). 사장님이 직접 추가한 채널은 키가 화면에 안 보이니 화면 버튼으로 남긴다.
 - 매일 루틴 끝에 「채널 연결 상태」 위쪽 요약을 보고 보고에 한 줄로 붙인다: "N곳 연결 안 됨 · N곳 확인 불가"(이유도 짧게). 다 초록이면 "모든 채널 연결 정상 ✅".
 
@@ -1464,6 +1465,7 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.32 — 📡 채널 연결 상태: 쿠팡·네이버쇼핑은 📧 이메일 연동 채널로(정상은 🔵 이메일로 가져옴 · 🟡 이메일 내역 없음 · 🔴 이메일 연결 확인 필요) · 카드마다 수집 방식 배지(📧 이메일 연동 / 🌐 직접 연결) · 파란불도 정상으로 합산 · 「AI에게 맡기기」는 사이트 대신 이메일 영수증 확인</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.31 — AI 지침 v58: 쿠팡·네이버 쇼핑몰 로그인 요구 없이 이메일 영수증으로 자동 기록 · 영수증 메일 수신 설정 확인 안내 · 계정 연결은 포스·배달앱만 · 이메일 여러 개 연결 안내</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.30 — 링크 미리보기(카톡·피클 공유 카드) 그림을 콕냥 가로 이미지로 교체 · 2D·3D 화면에도 미리보기 태그</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.29 — AI 지침 v57: 메일 종류 오지선다 선택(① Gmail ② 네이버 ③ 다음·한메일 ④ 네이트 ⑤ 다른 메일) → 선택별 연결 분기(①·② 원탭 연결 카드, ③·④·⑤ 자동 전달 한 번 또는 결제 화면 사진) · 5단계 '앱 [내 정보]' 서비스명 명확화</p>
@@ -5949,14 +5951,14 @@
             const LEAD = ['너는 지금부터 우리 가게 \'가게콕핏\' 가계부 전담 AI 비서야. 아래 지침대로 움직여.',
                 '① 먼저 앱(' + BASE + '2d.html?by=pickle)을 열어 구조를 파악하고',
                 '② 우리 가게콕핏 방식대로 채널 연결 → 매출·지출 입력 → 매일 보고까지 사장님을 리드해',
-                '③ 장부에 채널 내역이 들어가면 「채널 연결 상태」가 저절로 초록이 돼. 로그인 풀림·접속 실패는 꼭 실패로 남겨 빨간 경고를 띄워 줘(지침 7-1).',
+                '③ 장부에 채널 내역이 들어가면 「채널 연결 상태」가 저절로 정상(🟢 초록 · 쿠팡·네이버는 🔵 파랑)이 돼. 로그인 풀림·접속 실패는 꼭 실패로 남겨 빨간 경고를 띄워 줘(지침 7-1).',
                 '④ 쇼핑·식자재는 주로 쓰시는 메일 종류(Gmail·네이버·다음·한메일·네이트·다른 메일)부터 고르시게 하고(Gmail·네이버는 연결 카드, 나머지는 자동 전달 한 번 또는 결제 화면 사진, 메일은 여러 개 연결 가능), 메일함을 읽어 주 거래처를 먼저 짚어 준 뒤 추가 거래처를 한 곳씩 물어봐. 쿠팡·네이버 쇼핑몰은 로그인·계정 연결을 요구하지 않고 이메일 영수증으로만 적고, 영수증 메일이 안 보이는 곳만 수신 설정을 한 줄로 확인해. 계정 연결은 포스·배달앱 사장님 사이트만. 사장님께는 어려운 IT 말 없이 생활어로(지침 3).',
                 '사장님 말이 이 지침보다 언제나 먼저야.',
                 '지침 원문 주소(같은 내용): ' + BASE + 'ai-agent.txt',
                 '━━━━━━━━━━━━━━━━━━━━'].join('\n');
             const full = () => guide ? LEAD + '\n\n' + guide : '';
             const short = () => LEAD + '\n\n[핵심 요약] 사장님을 먼저 리드해(인사 → 질문 1~2개씩). 숫자는 화면에서 읽은 것만, 지어내지 마. 입력은 ' + BASE + '2d.html?by=pickle 에서, 저장 뒤 그 날짜를 다시 열어 확인. ' +
-                '장부에 채널 내역이 들어가면 채널 연결 상태는 자동으로 초록. 장부 없이 확인만 했으면 ' + BASE + '2d.html?by=pickle&ch=채널키, 실패·미연결은 &visit=fail&memo=사유 로 남겨 빨간 경고를 띄워. 로그인·인증번호는 사장님이 직접. 쇼핑은 이메일 중심 5단계(메일 종류 오지선다 → Gmail·네이버는 연결 카드(메일 여러 개 연결 가능), 나머지는 자동 전달·사진 → 주 거래처 먼저 짚기 → 추가 거래처 한 곳씩 → 쇼핑몰 로그인 없이, 영수증 메일이 안 보이는 곳만 수신 설정 한 줄 확인 → 그래도 안 오면 사진·내역으로). AI를 처음 쓰는 사장님이니 한 번에 하나, IT 용어 없이.\n전문은 위 ai-agent.txt 주소를 열어 끝까지 읽고 그대로 따라.';
+                '장부에 채널 내역이 들어가면 채널 연결 상태는 자동으로 정상(초록, 이메일 연동인 쿠팡·네이버는 파랑). 장부 없이 확인만 했으면 ' + BASE + '2d.html?by=pickle&ch=채널키, 실패·미연결은 &visit=fail&memo=사유 로 남겨 빨간 경고를 띄워. 로그인·인증번호는 사장님이 직접. 쇼핑은 이메일 중심 5단계(메일 종류 오지선다 → Gmail·네이버는 연결 카드(메일 여러 개 연결 가능), 나머지는 자동 전달·사진 → 주 거래처 먼저 짚기 → 추가 거래처 한 곳씩 → 쇼핑몰 로그인 없이, 영수증 메일이 안 보이는 곳만 수신 설정 한 줄 확인 → 그래도 안 오면 사진·내역으로). AI를 처음 쓰는 사장님이니 한 번에 하나, IT 용어 없이.\n전문은 위 ai-agent.txt 주소를 열어 끝까지 읽고 그대로 따라.';
             // 누른 그 순간(await 전) 공유를 부른다. cb('shared'|'cancel'|'copied'|'nocopy')
             // v62.22: 「텍스트 공유」 대신 지침을 .txt 파일로 만들어 공유한다 — 안드로이드 공유하기에서 피클을 고르면 대화창에 파일이 첨부된다.
             //          파일 공유를 못 하는 기기(데스크톱 등)에서만 클립보드 복사로 폴백(텍스트 공유는 쓰지 않음).
@@ -6009,7 +6011,11 @@
                 catch (e) { if (loud) showDemoToast('저장이 안 됐어요. 이 기기에 두었다가 다시 올릴게요'); } finally { flushing = false; } }
             async function setList(arr) { const c = cfg(); if (!c) { showDemoToast('가게 설정을 불러온 뒤에 바꿀 수 있어요'); return; } c.channels = arr; render();
                 try { await save({ channels: arr }); } catch (e) { showDemoToast('저장이 안 됐어요. 잠시 뒤 다시 해 주세요'); } }
-            const chText = x => '너는 우리 가게 \'가게콕핏\' 가계부 AI 비서야. 지금은 이 채널 1곳만 확인해 줘.\n채널: ' + x.e + ' ' + x.n + (x.u ? ' (' + x.u + ')' : '') +
+            const isEmail = k => !!(window.SoloChannel && SoloChannel.MODE[k] === 'email'); // v62.32: 쿠팡·네이버 = 이메일 연동(사이트 로그인·방문 안 함)
+            const chText = x => isEmail(x.k) ? '너는 우리 가게 \'가게콕핏\' 가계부 AI 비서야. 지금은 이 채널 1곳만 확인해 줘.\n채널: ' + x.e + ' ' + x.n + ' (📧 이메일 연동 — 사이트에는 들어가지 마. 로그인·접속이 막혀 있어)' +
+                '\n① 연결된 이메일에서 ' + x.n + ' 영수증·결제 메일을 최근 것부터 찾아 장부에 기록해(같은 건 두 번 넣지 않기).\n② 확인했으면 이 주소를 열어 방문 기록을 남겨: ' + BASE + '2d.html?by=pickle&ch=' + x.k +
+                ' (날짜는 오늘 KST 로 자동 · 다른 날이면 &visit=YYYY-MM-DD)\n③ 이메일이 연결돼 있지 않거나 영수증 메일이 안 보이면 ' + BASE + '2d.html?by=pickle&ch=' + x.k + '&visit=fail&memo=이메일 연결 확인 필요 로 남기고 사장님께 한 줄로 보고해.\n전체 지침: ' + BASE + 'ai-agent.txt'
+                : '너는 우리 가게 \'가게콕핏\' 가계부 AI 비서야. 지금은 이 채널 1곳만 확인해 줘.\n채널: ' + x.e + ' ' + x.n + (x.u ? ' (' + x.u + ')' : '') +
                 '\n① 사이트에 들어가 어제·오늘 주문·정산 화면을 확인해(로그인·인증은 사장님이 직접).\n② 실제로 들어가 확인했으면 이 주소를 열어 방문 기록을 남겨: ' + BASE + '2d.html?by=pickle&ch=' + x.k +
                 ' (날짜는 오늘 KST 로 자동 · 다른 날이면 &visit=YYYY-MM-DD)\n③ 못 들어갔으면(로그인 풀림 등) ' + BASE + '2d.html?by=pickle&ch=' + x.k + '&visit=fail&memo=사유 로 남겨 빨간 경고를 띄우고 사장님께 한 줄로 보고해.\n전체 지침: ' + BASE + 'ai-agent.txt';
 
@@ -6021,7 +6027,8 @@
                 '#v6212Ch .card{display:flex;flex-direction:column;gap:8px;min-width:0;background:#fff;border:1px solid #E5E8EB;border-radius:18px;padding:12px}' +
                 '#v6212Ch .nm{display:flex;align-items:center;gap:6px;min-width:0;font-size:15px;font-weight:800;color:#191F28}#v6212Ch .nm b{min-width:0;overflow-wrap:anywhere;font-weight:800;line-height:1.25}#v6212Ch .nm span{font-size:20px;flex:none}' +
                 '#v6212Ch .st{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:13px;font-weight:700;line-height:1.35;color:#8B95A1}#v6212Ch .st span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}#v6212Ch .st small{font-size:12px;font-weight:600;opacity:.85;white-space:nowrap}#v6212Ch .st i{width:9px;height:9px;margin-top:4px;border-radius:50%;background:#C9CDD2;flex:none}' +
-                '#v6212Ch .st.g{color:#1E7B3E}#v6212Ch .st.g i{background:#22A55A}#v6212Ch .st.y{color:#9A6B00}#v6212Ch .st.y i{background:#F5B800}#v6212Ch .st.r{color:#C2410C}#v6212Ch .st.r i{background:#E5533D}' +
+                '#v6212Ch .st.g{color:#1E7B3E}#v6212Ch .st.g i{background:#22A55A}#v6212Ch .st.y{color:#9A6B00}#v6212Ch .st.y i{background:#F5B800}#v6212Ch .st.r{color:#C2410C}#v6212Ch .st.r i{background:#E5533D}#v6212Ch .st.b{color:#1D4ED8}#v6212Ch .st.b i{background:#2563EB}' +
+                '#v6212Ch .mode{align-self:flex-start;margin-top:-4px;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.4;white-space:nowrap;background:#F2F4F6;color:#4E5968}#v6212Ch .mode.email{background:#EFF6FF;color:#1D4ED8}' +
                 '#v6212Ch .memo{font-size:12px;color:#C2410C;margin:0;line-height:1.35;overflow-wrap:anywhere}' +
                 '#v6212Ch .acts{display:grid;gap:6px}#v6212Ch .acts a,#v6212Ch .acts button{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:12px;border:0;background:#F2F4F6;color:#333D4B;font:inherit;font-size:13px;font-weight:700;text-decoration:none;padding:4px 8px;text-align:center;line-height:1.3;word-break:keep-all;cursor:pointer}' +
                 '#v6212Ch .acts .vis{background:#22A55A;color:#fff}#v6212Ch .del{align-self:flex-end;border:0;background:none;color:#B0B8C1;font:inherit;font-size:12px;min-height:32px;padding:0 4px;cursor:pointer}' +
@@ -6042,14 +6049,15 @@
             let adding = false;
             function render() { const L = list(), led = typeof dbData !== 'undefined' && Array.isArray(dbData) ? dbData : [];
                 const R = window.SoloChannel ? SoloChannel.evalChannels({ channels: L, entries: led, status: status(), today: getTodayStr() }) : { list: [], summary: null }; // 판정 = soloChannel.js(장부 + 기록)
-                const cards = L.map((x, i) => { const s = R.list[i] || { state: 'y', label: '확인 불가', sub: '', memo: '' };
+                const cards = L.map((x, i) => { const s = R.list[i] || { state: 'y', label: '확인 불가', sub: '', memo: '', mode: 'direct' }, em = s.mode === 'email';
                     return '<div class="card" data-ch="' + esc(x.k) + '"><div class="nm"><span aria-hidden="true">' + esc(x.e) + '</span><b>' + esc(x.n) + '</b></div>' +
+                        '<span class="mode' + (em ? ' email">📧 이메일 연동' : '">🌐 직접 연결') + '</span>' +
                         '<div class="st ' + s.state + '"><i aria-hidden="true"></i><span>' + esc(s.label) + ' <small>' + esc(s.sub) + '</small></span></div>' + (s.state === 'r' && s.memo ? '<p class="memo">' + esc(s.memo) + '</p>' : '') +
                         '<div class="acts">' + (PICKLE ? '<button type="button" class="vis" data-a="visit">✅ 오늘 방문 기록</button>' : '') +
                         (x.u ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer">🔗 사이트 열기</a>' : '') +
                         '<button type="button" data-a="ai">🤖 AI에게 이 채널 확인 맡기기</button></div><button type="button" class="del" data-a="del" aria-label="' + esc(x.n) + ' 빼기">🗑 빼기</button></div>'; }).join('');
                 sec.innerHTML = '<button type="button" class="v59Hdl" aria-expanded="false" aria-controls="v59Drawer"><i aria-hidden="true">▾</i> 다른 기능</button>' +
-                    '<div><h2>📡 채널 연결 상태</h2><p class="sub">장부에 내역이 들어오면 저절로 초록불</p><p class="tip">🟢 연결됨 · 🟡 확인 불가(기록 없음·오래됨) · 🔴 연결 안 됨(로그인 풀림·접속 실패). 한 번 연결해 두면 매출·정산 확인부터 품절·가격·메뉴명·사진·리뷰 답글까지 맡길 수 있어요.</p></div>' +
+                    '<div><h2>📡 채널 연결 상태</h2><p class="sub">내역이 들어오면 저절로 정상 표시</p><p class="tip">🌐 직접 연결 — 🟢 연결됨 · 🟡 확인 불가 · 🔴 연결 안 됨</p><p class="tip">📧 이메일 연동 — 🔵 이메일로 가져옴 · 🟡 이메일 내역 없음 · 🔴 이메일 연결 확인 필요</p><p class="tip">쿠팡·네이버쇼핑은 사이트 로그인 없이 연결된 이메일의 영수증으로 장부에 적어요. 배달앱·포스는 한 번 연결해 두면 매출·정산 확인부터 품절·가격·메뉴명·사진·리뷰 답글까지 맡길 수 있어요.</p></div>' +
                     (R.summary ? '<div class="sum ' + R.summary.cls + '">' + esc(R.summary.text) + '</div>' : '<p class="tip">아직 채널이 없어요. 아래 ＋ 채널 추가로 매출·구매 채널을 넣어 주세요.</p>') +
                     '<div class="grid">' + cards + '</div>' +
                     (adding ? '<form id="v6212Form"><input name="e" maxlength="4" placeholder="📡" aria-label="이모지"><input name="n" maxlength="20" placeholder="채널 이름" aria-label="채널 이름" required><button type="submit">추가</button></form>'
