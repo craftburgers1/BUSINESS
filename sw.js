@@ -3,7 +3,8 @@
 // · 화면 라이브러리(CDN의 버전 고정 파일)도 같은 방식 — 없으면 오프라인에서 화면이 안 그려진다.
 // · Firestore·로그인·구글 API·광고 등 그 밖의 요청은 손대지 않는다(항상 네트워크, 절대 캐시 안 함).
 // 배포할 때 VERSION 을 올리면 새 워커가 셸을 다시 받고 옛 캐시는 지운다.
-const VERSION = 'v62.32'; // v62.32 — 📡 채널 연결 상태: 쿠팡·네이버 = 📧 이메일 연동(정상 🔵 이메일로 가져옴) · 수집 방식 배지 · AI 확인 프롬프트는 이메일 영수증(soloChannel.js·2d.html · 셸 파일 목록 변화 없음)
+const VERSION = 'v62.33'; // v62.33 — 🎟️ 초대코드·🎖️ 계급·사장님 코드·가게콕핏 9,900원 평생이용 버튼(안내만) · 잠금 스위치 기본 꺼짐(soloInvite.js 셸 추가)
+// v62.32 — 📡 채널 연결 상태: 쿠팡·네이버 = 📧 이메일 연동(정상 🔵 이메일로 가져옴) · 수집 방식 배지 · AI 확인 프롬프트는 이메일 영수증(soloChannel.js·2d.html · 셸 파일 목록 변화 없음)
 // v62.31 — AI 지침 v58: 쿠팡·네이버 쇼핑몰 로그인 없이 이메일 영수증으로 기록 · 계정 연결은 포스·배달앱만(ai-agent.txt·2d.html 내장 지침 · 셸 동작 변화 없음)
 // v62.29 — AI 지침 v57: 메일 종류 오지선다 선택(① Gmail ② 네이버 ③ 다음·한메일 ④ 네이트 ⑤ 다른 메일) → 선택별 연결 분기(①·② 원탭 연결 카드, ③·④·⑤ 자동 전달 한 번 또는 결제 화면 사진) · 5단계 '앱 [내 정보]' 서비스명 명확화
 // v62.28 — AI 지침 v56: 이메일 중심 쇼핑 수집 5단계(연결 카드 → 주 거래처 먼저 짚기 → 추가 거래처 인터뷰 → 들어갈 수 있는 곳은 구매내역 메일 받기 설정 → 막힌 곳은 한 줄 안내) · AI에 익숙하지 않은 사장님 기준 생활어
@@ -20,7 +21,7 @@ const VERSION = 'v62.32'; // v62.32 — 📡 채널 연결 상태: 쿠팡·네�
 const SHELL = 'gagecockpit-shell-' + VERSION, LIB = 'gagecockpit-lib-' + VERSION;
 const PRECACHE = ['./', 'index.html', '2d.html', '3d.html', 'privacy.html', 'account-delete.html', 'manifest.json',
   'soloAuth.js', 'soloBoard.js', 'soloBook.js', 'soloHolidays.js', 'soloI18n.js', 'soloI18n.en.js', 'soloI18n.ja.js',
-  'soloInstall.js', 'soloLegal.js', 'soloTour.js', 'soloPickle.js', 'soloStretch.js', 'soloStickers.js', 'soloTheme.js', 'soloCal.js', 'soloSearch.js', 'soloChannel.js', 'ai-agent.txt',
+  'soloInstall.js', 'soloLegal.js', 'soloTour.js', 'soloPickle.js', 'soloStretch.js', 'soloStickers.js', 'soloTheme.js', 'soloCal.js', 'soloSearch.js', 'soloChannel.js', 'soloInvite.js', 'ai-agent.txt',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
   'icons/favicon-32.png', 'icons/apple-touch-icon-180.png', 'icons/mark-64.png'].concat(
   // v58: 프리미엄 스티커(직접 그린 SVG, 40개 · 모두 3KB 이하) — 오프라인에서도 붙인 스티커가 보이게

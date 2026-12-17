@@ -476,6 +476,7 @@ body.sm-open #xh,body.sm-open #tags{opacity:0}
 <script src="soloSearch.js"></script>
 <script src="soloStickers.js"></script>
 <script src="soloCal.js"></script>
+<script src="soloInvite.js"></script><!-- v62.33: 🎟️ 초대코드 · 🎖️ 계급 · 잠금 화면(잠금 스위치 기본 꺼짐) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>try { tailwind.config = { important: '.solo-tw', corePlugins: { preflight: false } }; } catch (e) { /* 오프라인 첫 실행 등: 공용 창은 기본 모양으로 */ }</script>
@@ -5129,7 +5130,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v62.32'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
+const APP_VERSION = 'v62.33'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
@@ -5171,7 +5172,7 @@ const cal3 = soloCal.create({
     if (!show.receipt && !POCKET) show.receipt = 1; // 체험에서도 영수증함 화면은 열린다(안내)
     const ym = `${CAL.y}-${String(CAL.m).padStart(2, '0')}`; show.list = { sub: '이번 기간 ' + allEntries().filter(x => x.date.startsWith(ym)).length + '건' };
     const shop = '<button type="button" data-v30-go="stkshop" class="' + soloCal.MENU.BIG + '"><span class="sk-ic"><i class="fa-solid fa-store"></i></span><span class="text-sm font-bold text-slate-900 break-keep">스티커 샵</span><span class="text-[11px] text-slate-500 break-keep">꾸미기 아이템 · 선택 구매</span></button>';
-    return soloCal.drawerHtml(quick, show, shop + (POCKET ? '' : soloCal.albaCard())); // v62.25: 알바관리는 가게 모드에만
+    return soloCal.drawerHtml(quick, show, shop + (POCKET ? '' : soloCal.albaCard()) + soloInvite.menuCard()); // v62.25: 알바관리는 가게 모드에만 · v62.33: 초대코드 / 내 계급
   },
   onPick(b) { const t = b.dataset.v30Tab, k = b.dataset.v30Go;
     if (k === 'albamgr') { soloCal.openAlba(); return; } // v62.25: 근태관리 앱
@@ -5179,6 +5180,7 @@ const cal3 = soloCal.create({
     if (k === 'ledger' || k === 'pickle') closeCal(); else cal3.setDrawer(true);
     if (k === 'deco') { soloTheme.openDeco(); return; }
     if (k === 'stkshop') { soloStickers.openShop('', b); return; }
+    if (k === 'invite') { soloInvite.open(); return; } // v62.33
     setTimeout(() => {
       if (t) { EN.type = t; openSm('entry'); return; }
       if (k === 'list' || k === 'chart') { CAL.view = k; CAL.delArm = null; openSm('cal'); return; }
@@ -5285,6 +5287,10 @@ window.openDayDetailModal = function (ds) {
 soloCal.hook({ receipt(id) { const d = REAL.docs.find(x => String(x.id) === id); if (!isLive() || !d || !Array.isArray(d.receipts) || !d.receipts.length) return;
   RCB.ym = String(d.date || '').slice(0, 7); RCB.cat = ''; RCB.type = ''; RCB.eid = id; RCB.idx = 0; smEl.style.zIndex = '60'; openSm('rcview'); } }); // 날짜 창(#soloTw z 59) 위로
 { const _closeSm_v62 = closeSm; closeSm = function () { smEl.style.zIndex = ''; return _closeSm_v62.apply(this, arguments); }; }
+// v62.33: 🎟️ 초대코드·계급 — 2D 와 같은 모듈. 가게 장부에 로그인했을 때만 읽고 쓴다
+soloInvite.attach({ user: () => (isLive() && fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid === REAL.uid ? { uid: REAL.uid } : null), demo: () => !isLive(),
+  fb: () => (isLive() && REAL.db && FSm ? { db: REAL.db, doc: FSm.doc, getDoc: FSm.getDoc, setDoc: FSm.setDoc, collection: FSm.collection, query: FSm.query, where: FSm.where, getDocs: FSm.getDocs } : null) });
+{ const _liveRefresh_v6233 = liveRefresh; liveRefresh = function (first) { const r = _liveRefresh_v6233.apply(this, arguments); if (first && isLive()) soloInvite.refresh(); return r; }; }
 soloCal.dayAttach({ // v61: 2D 와 같은 날짜 창 버튼을 3D 화면으로
   user: () => (isLive() && fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid === REAL.uid ? { uid: REAL.uid } : null), demo: () => !isLive(),
   fb: () => (isLive() && REAL.db && FSm ? { db: REAL.db, doc: FSm.doc, getDoc: FSm.getDoc, setDoc: FSm.setDoc, deleteDoc: FSm.deleteDoc, collection: FSm.collection, query: FSm.query, where: FSm.where, getDocs: FSm.getDocs } : null),
