@@ -1,4 +1,4 @@
-// v62.33~v62.35 초대코드·이용권 배지·결제 버튼 노출·계급·게이트·원탭 초대 링크 계산 확인(무의존). 실행: 저장소 폴더에서 node tools/invite-check.js — 실패가 하나라도 있으면 exit 1
+// v62.33~v62.37 (v62.37 📒 용돈기입장 모드 무료 예외 포함) 초대코드·이용권 배지·결제 버튼 노출·계급·게이트·원탭 초대 링크 계산 확인(무의존). 실행: 저장소 폴더에서 node tools/invite-check.js — 실패가 하나라도 있으면 exit 1
 // 사장님 코드 확인은 원문을 저장소에 두지 않으므로 선택: MASTER=코드원문 node tools/invite-check.js
 const I = require('../soloInvite.js');
 const DAY = 864e5, NOW = Date.parse('2026-12-17T03:00:00Z'); // 한국 2026-12-17 12:00
@@ -123,6 +123,24 @@ const ok = (name, pass, info) => { if (!pass) fail++; console.log((pass ? 'PASS 
   const w2 = I.welcomePatch(Object.assign({}, w), NOW + 3600e3);
   ok('첫 로그인: 같은 날 두 번 실행해도 연장 안 됨', w2 === null, w2);
   ok('첫 로그인: 읽기 실패·비로그인(m 없음) → 지급 안 함', I.welcomePatch(null, NOW) === null && I.welcomePatch(undefined, NOW) === null);
+
+  // v62.37 📒 용돈기입장(pocket) 모드 = 무료(잠금·14일·기간 배지 제외)
+  ok('잠금: 기존 호출 그대로 통과', I.gateNeeded({}, NOW) === false);
+  ok('잠금: 용돈기입장이면 스위치 켜도 통과', I.gateNeeded({}, NOW, true, true) === false);
+  ok('잠금: PRO 는 스위치 켜면 잠금', I.gateNeeded({}, NOW, false, true) === true);
+  ok('잠금: PRO 라도 무료 기간 남으면 통과', I.gateNeeded({ freeUntil: NOW + DAY }, NOW, false, true) === false);
+  ok('배지: 용돈기입장 로그인 → 무료(기간·평생 무관)', [{}, { freeUntil: NOW - DAY }, { freeUntil: NOW + 14 * DAY }, { lifetime: true }].every(m => { const r = I.planBadge(m, NOW, true); return r.kind === 'free' && r.text === '무료'; }));
+  ok('배지: 용돈기입장 비로그인(m 없음) → 숨김', I.planBadge(null, NOW, true).kind === 'none');
+  ok('배지: pocket=false → 기존 결과 그대로', I.planBadge({ freeUntil: KST('2026-12-31T12:00:00') }, NOW, false).text === '14일 남음' && I.planBadge({}, NOW, false).kind === 'expired' && I.planBadge({ lifetime: true }, NOW, false).kind === 'lifetime');
+  ok('첫 로그인: 용돈기입장 → 14일 지급 안 함', I.welcomePatch({}, NOW, true) === null && I.welcomePatch({ inviteCode: 'KOK-ABCD' }, NOW, true) === null);
+  const wp = I.welcomePatch({ inviteCode: 'KOK-ABCD' }, NOW, false);
+  ok('첫 로그인: 나중에 PRO 로 → 14일 지급', !!wp && wp.freeUntil === NOW + 14 * DAY && wp.welcomeAt === NOW, wp);
+  const fs = require('fs'), src = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
+  const d2 = src('2d.html'), d3 = src('3d.html'), at2 = (/soloInvite\.attach\(\{[\s\S]*?\}\);/.exec(d2) || [''])[0], at3 = (/soloInvite\.attach\(\{[\s\S]*?\}\);/.exec(d3) || [''])[0];
+  ok('2D attach 에 pocket 어댑터(v24IsPocket)', /pocket:/.test(at2) && /v24IsPocket/.test(at2));
+  ok('3D attach 에 pocket 어댑터', /pocket:/.test(at3));
+  ok('2D 무료 배지 CSS', d2.includes('#v48Plan[data-kind="free"]'));
+  ok('버전 세 곳 v62.37', d2.includes("window.APP_VERSION = 'v62.37'") && d3.includes("const APP_VERSION = 'v62.37'") && src('sw.js').includes("const VERSION = 'v62.37'"));
 
   console.log(fail ? fail + '개 실패' : '모두 통과'); process.exit(fail ? 1 : 0);
 })();
