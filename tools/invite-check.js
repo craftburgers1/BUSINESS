@@ -1,4 +1,4 @@
-// v62.33~v62.34 초대코드·계급·게이트·원탭 초대 링크 계산 확인(무의존). 실행: 저장소 폴더에서 node tools/invite-check.js — 실패가 하나라도 있으면 exit 1
+// v62.33~v62.35 초대코드·이용권 배지·결제 버튼 노출·계급·게이트·원탭 초대 링크 계산 확인(무의존). 실행: 저장소 폴더에서 node tools/invite-check.js — 실패가 하나라도 있으면 exit 1
 // 사장님 코드 확인은 원문을 저장소에 두지 않으므로 선택: MASTER=코드원문 node tools/invite-check.js
 const I = require('../soloInvite.js');
 const DAY = 864e5, NOW = Date.parse('2026-12-17T03:00:00Z'); // 한국 2026-12-17 12:00
@@ -92,6 +92,28 @@ const ok = (name, pass, info) => { if (!pass) fail++; console.log((pass ? 'PASS 
   // 내 코드 모양
   const h = await I.sha256('some-uid');
   ok('UID 코드 4·5·6자리 · 헷갈리는 글자 없음', /^KOK-[A-HJ-NP-Z2-9]{4}$/.test(I.codeFromHex(h, 4)) && I.codeFromHex(h, 6).length === 10 && I.codeFromHex(h, 6).startsWith(I.codeFromHex(h, 4)));
+
+  // v62.35 머리글 이용권 배지(한국 시간 날짜 기준). NOW = 한국 2026-12-17 12:00
+  const pb = (m, now) => I.planBadge(m, now || NOW), KST = s => Date.parse(s + '+09:00');
+  ok('배지: 로그인 전·체험판(m 없음) → 숨김', pb(null).kind === 'none' && pb(undefined).kind === 'none' && pb(null).text === '');
+  ok('배지: 평생(lifetimeFree·isMaster·lifetime) → 👑 평생 무료', ['lifetimeFree', 'isMaster', 'lifetime'].every(k => { const r = pb({ [k]: true, freeUntil: NOW - DAY }); return r.kind === 'lifetime' && r.text === '👑 평생 무료'; }));
+  let b = pb({ freeUntil: KST('2026-12-31T12:00:00') });
+  ok('배지: 12월 31일까지 → 14일 남음(카드 날짜와 같은 날 수)', b.kind === 'days' && b.text === '14일 남음', b);
+  ok('배지: 같은 날 밤 늦게 끝나도 날짜 차이로 셈', pb({ freeUntil: KST('2026-12-31T23:59:00') }).text === '14일 남음' && pb({ freeUntil: KST('2026-12-23T00:30:00') }).text === '6일 남음');
+  ok('배지: 오늘 안에 끝남 → 오늘 만료', pb({ freeUntil: KST('2026-12-17T23:00:00') }).kind === 'today' && pb({ freeUntil: NOW + 1000 }).text === '오늘 만료');
+  ok('배지: 24시간 미만(내일 아침) → 오늘 만료', pb({ freeUntil: KST('2026-12-18T09:00:00') }).kind === 'today');
+  ok('배지: 24시간 넘게 남고 내일 → 1일 남음', pb({ freeUntil: KST('2026-12-18T13:00:00') }).text === '1일 남음');
+  ok('배지: 자정 넘긴 한국 날짜(UTC로는 전날)', pb({ freeUntil: KST('2026-12-20T00:10:00') }, KST('2026-12-17T23:50:00')).text === '3일 남음');
+  b = pb({ freeUntil: NOW - 1 });
+  ok('배지: 지난 무료 기간 → 만료 · 연장', b.kind === 'expired' && b.text === '만료 · 연장', b);
+  ok('배지: 무료 기간 없음({}) → 만료 · 연장', pb({}).kind === 'expired' && pb({ freeUntil: NOW }).kind === 'expired');
+  ok('배지: 만료 여부는 isFree 와 같음', [{}, { freeUntil: NOW + 1 }, { freeUntil: NOW - 1 }, { lifetime: true }].every(m => (pb(m).kind === 'expired') === !I.isFree(m, NOW)));
+  // v62.35 9,900원 버튼 노출
+  ok('결제 버튼: 잠금 OFF·TEST OFF·Play 미지원 → 숨김', I.buyVisible(false, false, false) === false);
+  ok('결제 버튼: Play 결제 되는 앱 → 보임', I.buyVisible(false, false, true) === true);
+  ok('결제 버튼: ?testgate=1 → 보임', I.buyVisible(false, true, false) === true);
+  ok('결제 버튼: 잠금 ON → 보임', I.buyVisible(true, false, false) === true);
+  ok('잠금 스위치는 여전히 꺼짐', I.PAYWALL_ENABLED === false);
 
   console.log(fail ? fail + '개 실패' : '모두 통과'); process.exit(fail ? 1 : 0);
 })();
