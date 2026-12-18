@@ -114,6 +114,15 @@ const ok = (name, pass, info) => { if (!pass) fail++; console.log((pass ? 'PASS 
   ok('결제 버튼: ?testgate=1 → 보임', I.buyVisible(false, true, false) === true);
   ok('결제 버튼: 잠금 ON → 보임', I.buyVisible(true, false, false) === true);
   ok('잠금 스위치는 여전히 꺼짐', I.PAYWALL_ENABLED === false);
+  // v62.36 🎁 첫 로그인 14일
+  const w = I.welcomePatch({}, NOW);
+  ok('첫 로그인: 기록 없음 → 14일 지급 · 배지 14일 남음', !!w && w.freeUntil === NOW + 14 * DAY && w.welcomeAt === NOW && pb(w).text === '14일 남음', w);
+  ok('첫 로그인: inviteCode 만 있는 기록도 지급', !!I.welcomePatch({ inviteCode: 'KOK-ABCD' }, NOW));
+  ok('첫 로그인: 기존 freeUntil(지난 것 포함) → 그대로', I.welcomePatch({ freeUntil: NOW + 3 * DAY }, NOW) === null && I.welcomePatch({ freeUntil: NOW - 30 * DAY }, NOW) === null);
+  ok('첫 로그인: lifetime·lifetimeFree·isMaster → 그대로', ['lifetime', 'lifetimeFree', 'isMaster'].every(k => I.welcomePatch({ [k]: true }, NOW) === null));
+  const w2 = I.welcomePatch(Object.assign({}, w), NOW + 3600e3);
+  ok('첫 로그인: 같은 날 두 번 실행해도 연장 안 됨', w2 === null, w2);
+  ok('첫 로그인: 읽기 실패·비로그인(m 없음) → 지급 안 함', I.welcomePatch(null, NOW) === null && I.welcomePatch(undefined, NOW) === null);
 
   console.log(fail ? fail + '개 실패' : '모두 통과'); process.exit(fail ? 1 : 0);
 })();
