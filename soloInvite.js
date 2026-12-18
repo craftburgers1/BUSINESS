@@ -1,4 +1,4 @@
-/* soloInvite.js — v62.36 🎁 첫 로그인 14일 무료(기록 없는 계정만 1번) · v62.35 🏷️ 머리글 이용권 배지(planBadge) · 💳 Play 결제 되는 앱(v3 내부 테스트)에선 잠금 꺼져도 결제 버튼 · v62.34 📤 원탭 초대(링크만으로 7일) · 💳 Play 결제 · v62.33 🎟️ 초대코드 · 🎖️ 계급 · 잠금(게이트) 화면 (2D·3D 공용, 페이지 어댑터 방식)
+/* soloInvite.js — v62.37 📒 용돈기입장(pocket) 모드는 계속 무료(잠금·14일·기간 배지 제외 — 배지는 「무료」) · v62.36 🎁 첫 로그인 14일 무료(기록 없는 계정만 1번) · v62.35 🏷️ 머리글 이용권 배지(planBadge) · 💳 Play 결제 되는 앱(v3 내부 테스트)에선 잠금 꺼져도 결제 버튼 · v62.34 📤 원탭 초대(링크만으로 7일) · 💳 Play 결제 · v62.33 🎟️ 초대코드 · 🎖️ 계급 · 잠금(게이트) 화면 (2D·3D 공용, 페이지 어댑터 방식)
  * 저장: users/{uid}/membership/main = { inviteCode, freeUntil(ms), lifetimeFree, lifetime, isMaster, paidRank, staffLifetime,
  *        usedCodes[], inviteCount, creditedRefs[], refSent, refCode, presidentGranted, welcomeAt }
  *       inviteCodes/{KOK-XXXX} = { uid, at }        — 코드 주인 확인(겹치면 5~6자리)
@@ -30,7 +30,8 @@
   const kstMonth = now => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit' }).format(new Date(now)).slice(0, 7);
   function fmtDate(ms) { const p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; }); return p.year + '년 ' + p.month + '월 ' + p.day + '일'; }
   const isFree = (m, now) => !!m && ((m.freeUntil || 0) > now || !!m.lifetimeFree || !!m.isMaster || !!m.lifetime);
-  const gateNeeded = (m, now) => PAYWALL_ENABLED && !isFree(m, now);
+  // v62.37: pocket(용돈기입장 모드)이면 잠그지 않음. paywall 인자는 node 시험용(기본 = 스위치 상수)
+  const gateNeeded = (m, now, pocket, paywall = PAYWALL_ENABLED) => !pocket && !!paywall && !isFree(m, now);
   function rankOf(count, paidRank) {
     const n = Math.max(0, count | 0);
     let i = 0; RANKS.forEach((r, k) => { if (n >= r[1]) i = k; });
@@ -75,8 +76,9 @@
   }
   // 🏷️ 머리글 이용권 배지 — 평생 > 남은 날(한국 날짜 차이) > 만료. 24시간 미만·만료 당일은 「오늘 만료」. 로그인 전·체험판(m 없음)은 숨김
   const kstDay = ms => Math.floor((ms + 9 * 36e5) / DAY); // 한국은 서머타임이 없어 +9시간 고정
-  function planBadge(m, now) {
+  function planBadge(m, now, pocket) {
     if (!m) return { kind: 'none', text: '' };
+    if (pocket) return { kind: 'free', text: '무료' }; // v62.37 용돈기입장은 기간과 상관없이 무료
     if (m.lifetimeFree || m.isMaster || m.lifetime) return { kind: 'lifetime', text: '👑 평생 무료' };
     const fu = m.freeUntil || 0;
     if (fu <= now) return { kind: 'expired', text: '만료 · 연장' };
@@ -84,7 +86,7 @@
     return fu - now < DAY || n < 1 ? { kind: 'today', text: '오늘 만료' } : { kind: 'days', text: n + '일 남음' };
   }
   // 🎁 v62.36 첫 로그인 선물: 멤버십 기록에 무료 기간(freeUntil)도 평생(lifetime·lifetimeFree·isMaster)도 없고 받은 적도 없을 때만 14일. 하나라도 있으면 null(= 그대로). m 없음(읽기 실패·비로그인)도 null
-  const welcomePatch = (m, now) => !m || m.freeUntil || m.lifetime || m.lifetimeFree || m.isMaster || m.welcomeAt ? null : { freeUntil: now + WELCOME_DAYS * DAY, welcomeAt: now };
+  const welcomePatch = (m, now, pocket) => pocket || !m || m.freeUntil || m.lifetime || m.lifetimeFree || m.isMaster || m.welcomeAt ? null : { freeUntil: now + WELCOME_DAYS * DAY, welcomeAt: now };
   // 💳 결제 버튼 노출 — 잠금 켬·미리보기(?testgate=1)·Play 결제가 실제로 열리는 앱(playOk) 중 하나. 일반 브라우저·playBilling 꺼진 v2 앱은 숨김
   const buyVisible = (paywall, test, playOk) => !!(paywall || test || playOk);
   async function sha256(s) { const d = await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.prototype.map.call(new Uint8Array(d), b => ('0' + b.toString(16)).slice(-2)).join(''); }
@@ -102,6 +104,7 @@
   try { const r = norm(new URLSearchParams(location.search).get('ref')); if (REF_RE.test(r)) st(PEND, r); } catch (e) {}
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const live = () => { try { const u = A.user(), F = A.fb(); return u && u.uid && !A.demo() && F ? { u, F } : null; } catch (e) { return null; } };
+  const pocketNow = () => { try { return !!(A && typeof A.pocket === 'function' && A.pocket()); } catch (e) { return false; } }; // v62.37 페이지 어댑터(2D v24IsPocket · 3D POCKET)
   const mref = (F, uid) => F.doc(F.db, 'users', uid, 'membership', 'main');
   async function save(F, uid, patch) { if (UID !== uid) return; Object.assign(M, patch); await F.setDoc(mref(F, uid), patch, { merge: true }); }
 
@@ -140,9 +143,9 @@
   }
   // 🎁 첫 로그인 14일 — 문서를 실제로 읽은 뒤(M 있음)·온라인일 때만. 트랜잭션 안에서 다시 읽고 판단 → 여러 기기에서 동시에 열어도 1번만, 이미 값이 있으면 그대로
   async function welcome(F, uid) {
-    if (!welcomePatch(M, Date.now()) || navigator.onLine === false || typeof F.runTransaction !== 'function') return;
+    if (!welcomePatch(M, Date.now(), pocketNow()) || navigator.onLine === false || typeof F.runTransaction !== 'function') return;
     try { const ref = mref(F, uid);
-      const r = await F.runTransaction(F.db, async t => { const s = await t.get(ref), cur = s.exists() ? (s.data() || {}) : {}, w = welcomePatch(cur, Date.now()); if (w) t.set(ref, w, { merge: true }); return { w, cur }; });
+      const r = await F.runTransaction(F.db, async t => { const s = await t.get(ref), cur = s.exists() ? (s.data() || {}) : {}, w = welcomePatch(cur, Date.now(), pocketNow()); if (w) t.set(ref, w, { merge: true }); return { w, cur }; });
       if (UID !== uid) return; Object.assign(M, r.w || r.cur); if (r.w) toast('🎁 가입 선물 — 14일 무료가 시작됐어요');
     } catch (e) { console.warn('[초대] 첫 로그인 14일 지급 실패(다음 로그인 때 다시)', e && e.code); }
   }
@@ -160,7 +163,7 @@
       if (M.inviteCode) MYCODE = M.inviteCode; else { const c = await claim(F, u.uid); if (c) { MYCODE = c; try { await save(F, u.uid, { inviteCode: c }); } catch (e) { console.warn('[초대] 코드 저장 실패', e && e.code); } } }
       sent = await sendRef(F, u.uid); await credit(F, u.uid);
       if (!M.lifetime) await restorePurchase(F, u.uid);
-    })().finally(() => { if (!M) loading = null; paint(); refAfter(sent); if (M && gateNeeded(M, Date.now())) openGate(); }); // 읽기 실패면 다음에 다시
+    })().finally(() => { if (!M) loading = null; paint(); refAfter(sent); if (M && gateNeeded(M, Date.now(), pocketNow())) openGate(); }); // 읽기 실패면 다음에 다시
     return loading;
   }
   async function register(raw, out) {
@@ -255,7 +258,7 @@
     if (navigator.share) { try { await navigator.share({ title: '가게콕핏 초대', text: SHARE_TEXT, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     copy(SHARE_TEXT + '\n' + url, '공유 문구를 복사했어요 — 카톡·문자에 붙여 넣어 주세요!');
   }
-  const freeText = m => !m ? '로그인하면 무료 기간이 여기 보여요' : (m.lifetimeFree || m.isMaster || m.lifetime) ? '🎁 평생 무료' : (m.freeUntil || 0) > Date.now() ? '🎁 ' + fmtDate(m.freeUntil) + '까지 무료' : '🎁 아직 받은 무료 기간이 없어요 — 아래에 코드를 넣어 보세요';
+  const freeText = m => !m ? '로그인하면 무료 기간이 여기 보여요' : pocketNow() ? '📒 용돈기입장은 계속 무료예요' : (m.lifetimeFree || m.isMaster || m.lifetime) ? '🎁 평생 무료' : (m.freeUntil || 0) > Date.now() ? '🎁 ' + fmtDate(m.freeUntil) + '까지 무료' : '🎁 아직 받은 무료 기간이 없어요 — 아래에 코드를 넣어 보세요';
   const buyHtml = () => buyVisible(PAYWALL_ENABLED, TEST, PLAY_OK) ? '<div class="kiv-sec"><button type="button" class="kiv-btn warm" data-kiv="buy">가게콕핏 9,900원 평생이용 · 대통령 진급</button><p class="kiv-note">근태앱 이용권은 별도 상품이에요</p></div>' : '';
   const formHtml = () => '<details class="kiv-sec kiv-have"><summary>코드가 있어요</summary><div class="kiv-row"><input class="kiv-in" data-kiv="in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: COCKPIT2612" aria-label="코드 입력"><button type="button" class="kiv-btn dark kiv-reg" data-kiv="reg">등록</button></div><p class="kiv-msg" data-kiv="msg" aria-live="polite"></p></details>';
   const shareBtn = big => '<button type="button" class="kiv-btn warm kiv-share' + (big ? ' big' : '') + '" data-kiv="share">📤 카톡·문자로 친구 초대하기' + (big ? '' : ' (7일 무료)') + '</button>';
@@ -283,7 +286,7 @@
     const wb = document.querySelector('#kivWel [data-kiv="wgo"]'); if (wb) wb.textContent = live() ? '7일 혜택 받기' : '구글로 시작하고 7일 받기';
     const sub = M ? (() => { const r = rankOf(M.inviteCount, M.paidRank); return '🎖️ ' + r.name + ' · 초대 ' + (M.inviteCount || 0) + '명'; })() : '무료 코드 · 친구 초대';
     document.querySelectorAll('[data-kiv-sub]').forEach(s => { if (s.textContent !== sub) s.textContent = sub; });
-    const pb = planBadge(M, Date.now()); // 코드·초대·결제·복원 뒤 모두 paint() 를 거치므로 여기서 같이 갱신
+    const pb = planBadge(M, Date.now(), pocketNow()); // 코드·초대·결제·복원 뒤 모두 paint() 를 거치므로 여기서 같이 갱신
     document.querySelectorAll('[data-kiv-plan]').forEach(b => { b.textContent = pb.text; b.dataset.kind = pb.kind; b.hidden = pb.kind === 'none'; b.setAttribute('aria-label', pb.text ? '이용권: ' + pb.text + ' — 내 계급 & 초대 열기' : ''); });
   }
   function open() {
@@ -338,6 +341,6 @@
     if (REF_RE.test(st(PEND) || '') && !ses('kivRefLater')) setTimeout(() => { if (!live() && !document.getElementById('kivDone') && !document.getElementById('kivGate') && REF_RE.test(st(PEND) || '')) openRefWelcome(); }, 1500);
   }
 
-  Object.assign(api, { attach, refresh, open, close, openGate, menuCard, onLifetimePurchase, share, openRefWelcome, openRefDone, get membership() { return M; } });
+  Object.assign(api, { attach, refresh, repaint: paint, open, close, openGate, menuCard, onLifetimePurchase, share, openRefWelcome, openRefDone, get membership() { return M; } });
   root.soloInvite = api;
 })(typeof window !== 'undefined' ? window : globalThis);
