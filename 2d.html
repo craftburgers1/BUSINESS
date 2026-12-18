@@ -239,7 +239,7 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.36'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.37'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <!-- v62.14: 소개의 「무료로 가게콕핏 시작하기」(?intro=1)로 들어오면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 띄운다. 고를 때까지 안 사라짐 -->
 <style>
@@ -1466,6 +1466,7 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.37 — 📒 용돈기입장 모드는 계속 무료예요(유료 잠금·14일 기간 없음 — 머리글 배지에 「무료」) · 나중에 사업자 모드로 바꾸면 그때 14일 무료가 시작돼요</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.36 — 🎁 처음 로그인하면 14일 무료가 자동으로 붙어요(무료 기간·평생이용 기록이 없는 계정만 1번 — 머리글 배지에 「N일 남음」)</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.36 — 📊 달력 다음 페이지에 「지출 분석」(🏪 가게 지출 · 👤 개인 생활비 탭 · 금액 큰 항목부터 가로 막대 · 줄을 누르면 감자튀김·음료·주류처럼 세부 품목까지 · ‹ › 로 달 넘기기) · 원그래프·전월 비교는 그 아래 접어 두었어요</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.35 — 🏷️ 맨 위 「가게콕핏」 옆에 이용권 배지(👑 평생 무료 · N일 남음 · 오늘 만료 · 만료 · 연장 — 누르면 내 계급 &amp; 초대) · 💳 Google Play 결제가 되는 앱에서는 「9,900원 평생이용」 버튼이 보여요</p>
@@ -4727,6 +4728,7 @@
             const link = document.getElementById('solo3dLink'); if (link) link.setAttribute('href', on ? '3d.html?mode=pocket' : '3d.html');
             const banner = document.getElementById('v24Banner'); if (banner) banner.classList.toggle('hidden', !(on && V24_URL_POCKET && !(storeConfig && storeConfig.industryKey === 'pocket')));
             const card = document.getElementById('v24GoalCard'); if (card) { card.classList.toggle('hidden', !on); if (on) v24RenderGoal(); }
+            try { window.soloInvite && soloInvite.repaint && soloInvite.repaint(); } catch (e) {} // v62.37: 모드가 바뀌면 이용권 배지만 다시(용돈기입장 = 무료)
             if (on && typeof v17SetScope === 'function' && typeof v17CurrentScope !== 'undefined' && v17CurrentScope !== V17_SCOPE_STORE) v17SetScope(V17_SCOPE_STORE);
         }
         const v24Orig = { applyStoreConfigUI, renderDashboard, startDemoMode };
@@ -5638,7 +5640,7 @@
                 // v62.35: 이용권 배지(부제 오른쪽·톱니 왼쪽). 자리가 모자라면 부제가 먼저 줄어든다. 누르는 칸은 2D 버튼 규칙대로 44px, 알약은 ::before 로 작게
                 '#v48Plan{--pb:#F2F4F6;--pbd:transparent;position:relative;isolation:isolate;flex:none;align-self:center;white-space:nowrap;font:inherit;font-size:11px;font-weight:800;line-height:1;padding:0 7px;border:0;background:transparent;color:#4E5968;cursor:pointer}#v48Plan[hidden]{display:none}' +
                 '#v48Plan::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:50%;height:calc(1em + 6px);transform:translateY(-50%);box-sizing:border-box;border-radius:999px;background:var(--pb);border:1px solid var(--pbd)}' +
-                '#v48Plan[data-kind="lifetime"]{--pb:#F7E9D2;--pbd:#EBD6AE;color:#7D6136}#v48Plan[data-kind="today"]{--pb:#FFF1E6;color:#A4501F}#v48Plan[data-kind="expired"]{--pb:#FDECEC;--pbd:#F7CFCB;color:#B42318}' +
+                '#v48Plan[data-kind="lifetime"]{--pb:#F7E9D2;--pbd:#EBD6AE;color:#7D6136}#v48Plan[data-kind="today"]{--pb:#FFF1E6;color:#A4501F}#v48Plan[data-kind="expired"]{--pb:#FDECEC;--pbd:#F7CFCB;color:#B42318}#v48Plan[data-kind="free"]{--pb:#DCFCE7;color:#15803D}' +
                 '#v48Gear{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border:0;border-radius:50%;background:transparent;color:#4E5968;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center}#v48Gear:active{background:#F2F4F6}' +
                 'header.ios-header [data-v48="tile"]{display:none}header.ios-header #displayStoreName{font-size:14px}' +
                 '#v51Terms{border:0;background:#FFF7E6;color:#8A5A00;border-radius:14px;padding:12px 14px;font:inherit;font-size:13px;font-weight:600;line-height:1.5;text-align:left;word-break:keep-all;cursor:pointer;min-height:48px}' +
@@ -6438,6 +6440,7 @@
     (function () {
         if (!window.soloInvite) return;
         soloInvite.attach({ user: () => currentUser || null, demo: () => !!isDemoMode,
+            pocket: () => { try { return typeof v24IsPocket === 'function' && v24IsPocket(); } catch (e) { return false; } }, // v62.37: 용돈기입장 모드는 무료(잠금·14일 제외)
             login: () => { if (isDemoMode) exitDemoToLogin(); else document.getElementById('loginModal').classList.remove('hidden'); }, // v62.34: 친구 환영 카드 → 기존 로그인 창(약관 체크 그대로)
             fb: () => (window.firebaseDb && window.getDoc && window.query ? { db: window.firebaseDb, doc: window.doc, getDoc: window.getDoc, setDoc: window.setDoc, collection: window.collection, query: window.query, where: window.where, getDocs: window.getDocs, runTransaction: window.runTransaction } : null) });
         const lu = loadUserDataFromCloud; loadUserDataFromCloud = async function () { const r = await lu.apply(this, arguments); try { soloInvite.refresh(); } catch (e) {} return r; };
