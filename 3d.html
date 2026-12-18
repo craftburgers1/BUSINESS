@@ -5130,7 +5130,7 @@ if (window.soloI18n) { const I = window.soloI18n;
    벽걸이 달력 = 2D 풀화면 달력(연·월·‹›·월 합계·오늘 링·주 수 맞춤 + ▾다른 기능 서랍) · 날짜 창 = 2D 날짜 창(+ 3D 의 두 번 눌러 삭제 · 이 날짜에 입력)
    스티커 = 2D 피커(무료 8팩 + 프리미엄 4팩 + 떼기 + ✦스티커 샵) · 테마·글꼴·꾸미기 = 2D 와 같은 키(soloGagebuTheme · soloGagebuFont)
    저장 위치는 그대로: 날짜 스티커 soloGagebuStickers:* + settings/stickers{map} · 항목 스티커 = 장부 문서 sticker 칸 merge(붙인 적 없는 문서는 손대지 않음) · 체험은 저장 안 함 ==== */
-const APP_VERSION = 'v62.35'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
+const APP_VERSION = 'v62.36'; // 2d.html window.APP_VERSION · sw.js VERSION 과 같은 값
 const STK_ITEM = {}; // 항목 스티커: 방금 붙인 값(서버 확정 전·체험 모드)을 화면에 먼저
 { const _allEntries_v60 = allEntries;
   allEntries = function () { const E = _allEntries_v60.apply(this, arguments), raw = isLive() ? new Map(REAL.docs.map(d => [String(d.id), d])) : null;
@@ -5289,7 +5289,7 @@ soloCal.hook({ receipt(id) { const d = REAL.docs.find(x => String(x.id) === id);
 { const _closeSm_v62 = closeSm; closeSm = function () { smEl.style.zIndex = ''; return _closeSm_v62.apply(this, arguments); }; }
 // v62.33: 🎟️ 초대코드·계급 — 2D 와 같은 모듈. 가게 장부에 로그인했을 때만 읽고 쓴다
 soloInvite.attach({ user: () => (isLive() && fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid === REAL.uid ? { uid: REAL.uid } : null), demo: () => !isLive(), login: () => login(), // v62.34: 친구 환영 카드 → 기존 Google 로그인
-  fb: () => (isLive() && REAL.db && FSm ? { db: REAL.db, doc: FSm.doc, getDoc: FSm.getDoc, setDoc: FSm.setDoc, collection: FSm.collection, query: FSm.query, where: FSm.where, getDocs: FSm.getDocs } : null) });
+  fb: () => (isLive() && REAL.db && FSm ? { db: REAL.db, doc: FSm.doc, getDoc: FSm.getDoc, setDoc: FSm.setDoc, collection: FSm.collection, query: FSm.query, where: FSm.where, getDocs: FSm.getDocs, runTransaction: FSm.runTransaction } : null) });
 { const _liveRefresh_v6233 = liveRefresh; liveRefresh = function (first) { const r = _liveRefresh_v6233.apply(this, arguments); if (first && isLive()) soloInvite.refresh(); return r; }; }
 soloCal.dayAttach({ // v61: 2D 와 같은 날짜 창 버튼을 3D 화면으로
   user: () => (isLive() && fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid === REAL.uid ? { uid: REAL.uid } : null), demo: () => !isLive(),
