@@ -1,6 +1,6 @@
-/* soloInvite.js — v62.35 🏷️ 머리글 이용권 배지(planBadge) · 💳 Play 결제 되는 앱(v3 내부 테스트)에선 잠금 꺼져도 결제 버튼 · v62.34 📤 원탭 초대(링크만으로 7일) · 💳 Play 결제 · v62.33 🎟️ 초대코드 · 🎖️ 계급 · 잠금(게이트) 화면 (2D·3D 공용, 페이지 어댑터 방식)
+/* soloInvite.js — v62.36 🎁 첫 로그인 14일 무료(기록 없는 계정만 1번) · v62.35 🏷️ 머리글 이용권 배지(planBadge) · 💳 Play 결제 되는 앱(v3 내부 테스트)에선 잠금 꺼져도 결제 버튼 · v62.34 📤 원탭 초대(링크만으로 7일) · 💳 Play 결제 · v62.33 🎟️ 초대코드 · 🎖️ 계급 · 잠금(게이트) 화면 (2D·3D 공용, 페이지 어댑터 방식)
  * 저장: users/{uid}/membership/main = { inviteCode, freeUntil(ms), lifetimeFree, lifetime, isMaster, paidRank, staffLifetime,
- *        usedCodes[], inviteCount, creditedRefs[], refSent, refCode, presidentGranted }
+ *        usedCodes[], inviteCount, creditedRefs[], refSent, refCode, presidentGranted, welcomeAt }
  *       inviteCodes/{KOK-XXXX} = { uid, at }        — 코드 주인 확인(겹치면 5~6자리)
  *       referrals/{새 사용자 uid} = { refCode, refUid, newUid, at } — 새 사용자가 자기 이름으로 1번만 만든다(남의 문서에 쓰지 않음)
  * 근태앱 이용권(staffLifetime)과 가게콕핏 9,900원 평생이용(lifetime)은 서로 다른 상품 — 절대 섞지 않는다.
@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
   const PAYWALL_ENABLED = false; // 🔒 잠금 스위치 — Google Play 비공개 테스트 중에는 반드시 false (?testgate=1 은 스위치와 무관하게 미리보기)
-  const DAY = 864e5, REF_DAYS = 7;
+  const DAY = 864e5, REF_DAYS = 7, WELCOME_DAYS = 14;
   // 인스타 월간 공용 무료 코드 — 다음 달 코드는 한 줄 추가. 한 계정에 코드마다 1번, 그 달(한국 시간)에만
   const FREE_CODES = [
     { code: 'COCKPIT2612', month: '2026-12', days: 14 }
@@ -83,11 +83,13 @@
     const n = kstDay(fu) - kstDay(now);
     return fu - now < DAY || n < 1 ? { kind: 'today', text: '오늘 만료' } : { kind: 'days', text: n + '일 남음' };
   }
+  // 🎁 v62.36 첫 로그인 선물: 멤버십 기록에 무료 기간(freeUntil)도 평생(lifetime·lifetimeFree·isMaster)도 없고 받은 적도 없을 때만 14일. 하나라도 있으면 null(= 그대로). m 없음(읽기 실패·비로그인)도 null
+  const welcomePatch = (m, now) => !m || m.freeUntil || m.lifetime || m.lifetimeFree || m.isMaster || m.welcomeAt ? null : { freeUntil: now + WELCOME_DAYS * DAY, welcomeAt: now };
   // 💳 결제 버튼 노출 — 잠금 켬·미리보기(?testgate=1)·Play 결제가 실제로 열리는 앱(playOk) 중 하나. 일반 브라우저·playBilling 꺼진 v2 앱은 숨김
   const buyVisible = (paywall, test, playOk) => !!(paywall || test || playOk);
   async function sha256(s) { const d = await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.prototype.map.call(new Uint8Array(d), b => ('0' + b.toString(16)).slice(-2)).join(''); }
 
-  const api = { PAYWALL_ENABLED, FREE_CODES, RANKS, LIFETIME_PATCH, SKU, SHARE_TEXT, inviteUrl, norm, kstMonth, fmtDate, isFree, gateNeeded, planBadge, buyVisible, rankOf, codeFromHex, applyCode, canSendRef, joinPatch, creditPatch, sha256, MASTER_HASH };
+  const api = { PAYWALL_ENABLED, FREE_CODES, RANKS, LIFETIME_PATCH, SKU, SHARE_TEXT, inviteUrl, norm, kstMonth, fmtDate, isFree, gateNeeded, planBadge, buyVisible, welcomePatch, rankOf, codeFromHex, applyCode, canSendRef, joinPatch, creditPatch, sha256, MASTER_HASH };
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return; // node 확인용은 여기까지
 
@@ -136,6 +138,14 @@
       const p = creditPatch(M, refs, uid, Date.now()); if (p) await save(F, uid, p);
     } catch (e) { console.warn('[초대] 초대 인원 확인 실패(규칙 게시 전이면 정상)', e && e.code); }
   }
+  // 🎁 첫 로그인 14일 — 문서를 실제로 읽은 뒤(M 있음)·온라인일 때만. 트랜잭션 안에서 다시 읽고 판단 → 여러 기기에서 동시에 열어도 1번만, 이미 값이 있으면 그대로
+  async function welcome(F, uid) {
+    if (!welcomePatch(M, Date.now()) || navigator.onLine === false || typeof F.runTransaction !== 'function') return;
+    try { const ref = mref(F, uid);
+      const r = await F.runTransaction(F.db, async t => { const s = await t.get(ref), cur = s.exists() ? (s.data() || {}) : {}, w = welcomePatch(cur, Date.now()); if (w) t.set(ref, w, { merge: true }); return { w, cur }; });
+      if (UID !== uid) return; Object.assign(M, r.w || r.cur); if (r.w) toast('🎁 가입 선물 — 14일 무료가 시작됐어요');
+    } catch (e) { console.warn('[초대] 첫 로그인 14일 지급 실패(다음 로그인 때 다시)', e && e.code); }
+  }
   // 로그인 뒤(페이지가 부른다)·카드를 열 때: 멤버십 읽기 → 코드 만들기 → 초대 기록 → 게이트 판단
   function refresh() {
     const L = live();
@@ -146,6 +156,7 @@
       try { const s = await F.getDoc(mref(F, u.uid)); M = s.exists() ? (s.data() || {}) : {}; }
       catch (e) { console.warn('[초대] 멤버십 읽기 실패', e && e.code); M = null; return; }
       if (UID !== u.uid) return;
+      await welcome(F, u.uid); // 초대 +7일보다 먼저(친구 링크로 온 새 사장님은 14 + 7일)
       if (M.inviteCode) MYCODE = M.inviteCode; else { const c = await claim(F, u.uid); if (c) { MYCODE = c; try { await save(F, u.uid, { inviteCode: c }); } catch (e) { console.warn('[초대] 코드 저장 실패', e && e.code); } } }
       sent = await sendRef(F, u.uid); await credit(F, u.uid);
       if (!M.lifetime) await restorePurchase(F, u.uid);

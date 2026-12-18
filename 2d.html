@@ -239,7 +239,7 @@
 </head>
 <body>
 <!-- v57: 콕냥(고글 쓴 고양이 파일럿) — index.html 의 콕냥을 그대로 복사. <svg class="v57kok"><use href="#kok"/></svg> 로 재사용 -->
-<script>window.APP_VERSION = 'v62.35'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
+<script>window.APP_VERSION = 'v62.36'; soloTheme.sprite(); /* 앱 버전은 여기 한 곳만 올린다(여는 화면·첫 화면 아래·설정 창·바닥글이 모두 이 값을 읽음). 3d.html APP_VERSION·sw.js VERSION 도 같이 */</script><!-- v57 콕냥 그림 — v60: soloTheme.js 에 있음 -->
 <div id="v48Splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="104" height="104"><svg class="v57kok" viewBox="0 0 120 112"><use href="#kok"/></svg><b>가게콕핏</b><p class="v59sub solo-sub" data-i18n-skip>스마트 가계부</p><span>오늘의 돈, 한눈에</span><small data-i18n-skip></small></div><script>document.querySelector('#v48Splash small').textContent = window.APP_VERSION;</script>
 <!-- v62.14: 소개의 「무료로 가게콕핏 시작하기」(?intro=1)로 들어오면 여는 화면 다음에 「피클 AI 설치하셨나요?」를 띄운다. 고를 때까지 안 사라짐 -->
 <style>
@@ -613,7 +613,7 @@
 ━━━━━━━━━━━━━━━━━━━━
 7-1. 채널 연결 상태 갱신 (매일 · 사이트를 돌아본 뒤)
 ━━━━━━━━━━━━━━━━━━━━
-앱 첫 화면에서 옆으로 두 번 넘기면(첫 화면 → 달력 → 채널 연결 상태) 채널마다 신호등이 보인다.
+앱 첫 화면에서 옆으로 세 번 넘기면(첫 화면 → 달력 → 지출 분석 → 채널 연결 상태) 채널마다 신호등이 보인다.
 - 🟢 연결됨: 장부에 그 채널 내역이 주기 안에 들어왔거나 주기 안에 확인 기록이 있음 · 🟡 확인 불가: 기록 없음·오래됨 · 🔴 연결 안 됨: 실패 기록(로그인 풀림·접속 실패)이 장부 최근 반영일보다 최신.
 - 주기: 일일 채널(toss·coupang·naver)은 2일 이내, 월간 정산 채널(baemin·coupangeats·yogiyo·ddangyo·bestco)과 사장님이 추가한 채널은 35일 이내면 초록.
 - 장부에 그 채널 내역(항목·적요에 토스포스/홀 매출·배민·쿠팡이츠·요기요·땡겨요·쿠팡·네이버·베스트코/대상)이 들어가면 자동으로 초록이 된다. 그래서 매번 방문 도장을 찍을 필요는 없다. 개인(personal) 지출은 반영으로 치지 않는다.
@@ -1094,7 +1094,7 @@
                     <p class="font-bold text-slate-800">✍️ 직접 할 때</p>
                     <p class="text-[11px] text-slate-500"><b>1. 시작하기</b> — 구글로 로그인하고 가게 이름·업종을 골라요. 자주 쓰는 항목이 알아서 채워져요.<br>🤖 피클에게 "가게 이름 바꿔줘"라고 해도 돼요.</p>
                     <p class="text-[11px] text-slate-500"><b>2. 매일 기록</b> — ＋ 입력하기나 달력 날짜를 눌러 금액을 적어요. 항목이 없으면 그 자리에서 ＋로 만들어요.<br>🤖 영수증 사진만 피클에게 보내도 돼요.</p>
-                    <p class="text-[11px] text-slate-500"><b>3. 한눈에 보기</b> — 첫 화면에서 이번 달 매출·이익률을 봐요. 옆으로 넘기면 달력 → 채널 연결 상태, 위에서 끌어내리면 전체 기능이 나와요.<br>🤖 "이번 달 어땠어?"라고 물어봐도 돼요.</p>
+                    <p class="text-[11px] text-slate-500"><b>3. 한눈에 보기</b> — 첫 화면에서 이번 달 매출·이익률을 봐요. 옆으로 넘기면 달력 → 지출 분석 → 채널 연결 상태, 위에서 끌어내리면 전체 기능이 나와요.<br>🤖 "이번 달 어땠어?"라고 물어봐도 돼요.</p>
                     <p class="text-[11px] text-slate-500"><b>4. 꾸미기 · 스티커</b> — 달력 날짜를 눌러 스티커를 붙여요. 기본 가계부·AI 자동 기입은 무료예요.<br>🤖 "꾸미기 열어줘"라고 해도 돼요.</p>
                     <button type="button" id="manualOpenPickleBtn" onclick="openPickleGuideFromManual()" class="w-full py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold">📘 피클 연결 방법 자세히 보기</button>
                 </div>
@@ -1466,6 +1466,8 @@
             <!-- v44: 버전 표기 · 버전 기록 -->
             <details id="appVersionLog" class="text-[10px] text-slate-400">
                 <summary class="cursor-pointer inline-block"><span id="appVerNow" data-i18n-skip></span> · 버전 기록</summary>
+                <p class="mt-1 leading-relaxed break-keep">v62.36 — 🎁 처음 로그인하면 14일 무료가 자동으로 붙어요(무료 기간·평생이용 기록이 없는 계정만 1번 — 머리글 배지에 「N일 남음」)</p>
+                <p class="mt-1 leading-relaxed break-keep">v62.36 — 📊 달력 다음 페이지에 「지출 분석」(🏪 가게 지출 · 👤 개인 생활비 탭 · 금액 큰 항목부터 가로 막대 · 줄을 누르면 감자튀김·음료·주류처럼 세부 품목까지 · ‹ › 로 달 넘기기) · 원그래프·전월 비교는 그 아래 접어 두었어요</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.35 — 🏷️ 맨 위 「가게콕핏」 옆에 이용권 배지(👑 평생 무료 · N일 남음 · 오늘 만료 · 만료 · 연장 — 누르면 내 계급 &amp; 초대) · 💳 Google Play 결제가 되는 앱에서는 「9,900원 평생이용」 버튼이 보여요</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.33 — 🎟️ 서랍에 「초대코드 / 내 계급」: 인스타 무료 코드 · 친구 초대 코드와 링크 복사(친구가 들어오면 둘 다 7일씩 더) · 초대 인원에 따라 훈련병부터 대통령까지 계급 · 남은 무료 기간 보기</p>
                 <p class="mt-1 leading-relaxed break-keep">v62.32 — 📡 채널 연결 상태: 쿠팡·네이버쇼핑은 📧 이메일 연동 채널로(정상은 🔵 이메일로 가져옴 · 🟡 이메일 내역 없음 · 🔴 이메일 연결 확인 필요) · 카드마다 수집 방식 배지(📧 이메일 연동 / 🌐 직접 연결) · 파란불도 정상으로 합산 · 「AI에게 맡기기」는 사이트 대신 이메일 영수증 확인</p>
@@ -2788,7 +2790,15 @@
             const add = (d, type, category, amount, memo) => list.push({
                 id: `demo-${y}${mm}-${type}-${d}-${list.length + 1}`, type, date: `${y}-${mm}-${String(d).padStart(2, '0')}`, category, amount, memo
             });
-            const foodMemos = ['식자재 도매 (패티·번)', '야채 도매 (양상추·토마토)', '정육 (다짐육)', '치즈·소스 일괄 구매'];
+            // v62.36: 식자재 한 번 산 금액을 실제 장부처럼 품목 줄로 나눠 적는다(합계·난수 순서 그대로 → 인건비 계산 그대로). [품목, 수량, 단위, 몫]
+            const FOOD = [['코스트코 세종점', [['코카콜라 오리지널 1.5L', 12, '개', .3], ['코카콜라 제로 1.25L', 12, '개', .25], ['체다 슬라이스 치즈 1.8kg', 2, '개', .45]]],
+                ['노브랜드 세종아름점', [['해쉬브라운감자 640g', 8, '개', .35], ['맥케인 감자튀김 2kg', 4, '봉', .4], ['버거번 12입', 6, '봉', .25]]],
+                ['세종 주류도매', [['하이네켄 논알콜 330ml', 2, '박스', .4], ['클라우드 생드래프트 500ml', 2, '박스', .35], ['참이슬 후레쉬 360ml', 1, '박스', .25]]],
+                ['베스트코 세종점', [['소고기 다짐육 2kg', 5, '팩', .45], ['베이컨 1kg', 3, '개', .3], ['치킨패티 1kg', 2, '봉', .25]]],
+                ['베스트코 세종점', [['양상추 2kg', 3, '박스', .35], ['토마토 5kg', 1, '박스', .3], ['스모크 바베큐 소스 2kg', 2, '통', .35]]]];
+            const addFood = (d, total) => { const [shop, items] = FOOD[(d / 2) % FOOD.length]; let left = total;
+                items.forEach(([nm, n, u, w], i) => { const last = i === items.length - 1, unit = Math.round(total * w / n / 10) * 10, a = last ? left : unit * n; left -= a;
+                    add(d, 'variable', '식자재', a, nm + ' ' + n + u + ' (' + (last ? '' : unit.toLocaleString() + '원×' + n + ', ') + shop + ', 신한카드 일시불)'); }); };
             for (let d = 1; d <= endDay; d++) {
                 const wd = new Date(y, m - 1, d).getDay();
                 const weekend = (wd === 0 || wd === 6);
@@ -2797,7 +2807,7 @@
                 add(d, 'sales', '배민 매출', weekend ? won(250000, 80000) : won(120000, 170000), '배민 주문');
                 add(d, 'sales', '쿠팡이츠 매출', weekend ? won(160000, 50000) : won(70000, 110000), '쿠팡이츠 주문');
                 // 변동비
-                if (d % 2 === 0) add(d, 'variable', '식자재', won(250000, 230000), foodMemos[(d / 2) % foodMemos.length]);
+                if (d % 2 === 0) addFood(d, won(250000, 230000));
                 if (d === 3 || d === 10 || d === 17) add(d, 'variable', '포장재', won(30000, 40000), '포장 용기·봉투');
                 if (d === 7) add(d, 'variable', '소모품', won(15000, 25000), '세제·위생장갑');
                 if (d === 19) add(d, 'variable', '소모품', won(15000, 25000), '키친타월·물티슈');
@@ -2829,7 +2839,12 @@
             const pay = Math.min(5500000, Math.max(payFloor, Math.round((salesSum * 0.75 - costSum) / 10000) * 10000));
             if (pay > 0) add(10, 'fixed', '인건비', pay, `${m === 1 ? 12 : m - 1}월 알바 급여 3명 (주휴 포함)`);
             // v17: 개인 소비 샘플(급여 계산 뒤에 덧붙임 → 사업 집계에서 빠지므로 사업 순익률 그대로)
-            [[4, '생활용품', 23000, '개인 - 휴지·세제'], [9, '외식', 48000, '개인 - 가족 외식'], [13, '개인 쇼핑', 120000, '개인 - 겨울 옷']].filter(([d]) => d <= endDay)
+            [[4, '생활용품', 23000, '개인 - 휴지·세제'], [9, '외식', 48000, '개인 - 가족 외식'], [13, '개인 쇼핑', 120000, '개인 - 겨울 옷'],
+                // v62.36: 개인 생활비 샘플(📊 지출 분석 「👤 개인 생활비」 탭 시연용)
+                [1, '월세', 650000, '집 월세 (계좌이체)'], [2, '식비', 64000, '이마트 장보기 (신한카드 일시불)'], [3, '외식', 9000, '스타벅스 아메리카노 2잔 (4,500원×2, 신한카드 일시불)'],
+                [5, '여가비', 17000, '넷플릭스·유튜브 프리미엄'], [6, '외식', 13800, '하이네켄 논알콜 330ml 6캔 (2,300원×6, 이마트24)'], [8, '식비', 21000, '반찬가게 반찬 3종'],
+                [11, '외식', 9000, '스타벅스 아메리카노 2잔 (4,500원×2, 신한카드 일시불)'], [12, '공과금', 186000, '아파트 관리비'], [15, '자동차 할부금', 420000, '자동차 할부 ' + m + '회차'],
+                [16, '전자기기', 89000, '무선 이어폰 1개 (쿠팡)']].filter(([d, c]) => d <= endDay && (c !== '전자기기' || m % 3 === 0))
                 .forEach(([d, c, a, memo]) => { add(d, 'variable', c, a, memo); list[list.length - 1].scope = 'personal'; });
             return list;
         }
@@ -5853,9 +5868,9 @@
             // v50: 옆으로 넘기기 — 첫 화면에서 손가락을 왼쪽으로 밀면 오른쪽의 「전체 메뉴」가 나오고, 전체 메뉴에서 오른쪽으로 밀면 첫 화면으로 돌아온다.
             // 화면 양끝 24px 에서 시작한 동작은 휴대폰의 '뒤로' 동작과 겹치므로 받지 않는다. 옆으로 굴러가는 칸(버튼 줄 등) 위에서도 받지 않는다.
             // v62.3: touchstart·touchmove·touchend·touchcancel 4가지로 다시 씀(soloCal.swipe) · v62.11: 손가락 1:1, 놓으면 끝까지 미끄러짐 — 손가락을 따라오고, iOS 가 스크롤로 판단해 보내는 touchcancel 은 취소. #v59Cal 끌어내리기 서랍이 열려 있으면 넘기지 않음
-            // v62.12: 페이지 순서(왼쪽으로 밀면 다음) = 첫 화면 → 달력 → 채널 연결 상태 → 전체 메뉴. 넘기는 길은 V30 의 open·goHome(window.v30Go)
-            const PAGES = ['home', 'cal', 'channels', 'menu'];
-            soloCal.swipe(main, dir => { const i = PAGES.indexOf(main.dataset.v30View), to = i < 0 || !window.v30Go ? null : PAGES[i - dir], b = to ? { click: () => window.v30Go(to) } : null;
+            // v62.12: 페이지 순서(왼쪽으로 밀면 다음) = 첫 화면 → 달력 → 📊 지출 분석(v62.36) → 채널 연결 상태 → 전체 메뉴. 넘기는 길은 V30 의 open·goHome(window.v30Go)
+            const PAGES = ['home', 'cal', 'chart', 'channels', 'menu'];
+            soloCal.swipe(main, dir => { const P = PAGES.filter(p => p !== 'chart' || !document.body.classList.contains('v24-pocket')), i = P.indexOf(main.dataset.v30View), to = i < 0 || !window.v30Go ? null : P[i - dir], b = to ? { click: () => window.v30Go(to) } : null;
                 // v62.11: 손가락이 끌던 화면이 그대로 이어서 미끄러지므로 v44 화면 전환 효과는 끄고 바로 바꾼다. ← 처음 화면은 history.back → popstate 라 늦게 바뀌므로 바뀔 때까지 기다린다
                 return b ? () => new Promise(res => { const was = main.dataset.v30View; let mo = null, tm = 0; window.v623NoSlide = true;
                     const done = () => { if (mo) mo.disconnect(); clearTimeout(tm); window.v623NoSlide = false; res(); };
@@ -5929,7 +5944,7 @@
                     return pick('#v30Quick', 'v59q') + pick('#v30Grid', 'v59g') + pick('#v30Small', 'v59s'); },
                 // v62.12: 서랍은 main 밖 공통 층(#v59Layer) → 첫 화면·달력·채널·전체 메뉴 어디서든 끌어내림. 누른 버튼은 #v30Menu 의 원본을 눌러 V30 의 기존 길로 간다
                 layer: { pull(t, target) { const v = main.dataset.v30View;
-                    if (!/^(home|cal|channels|menu)$/.test(v) || document.querySelector('#v44Sheet:not(.hidden),[id$="Modal"]:not(.hidden),#soloTour,main[aria-hidden="true"]')) return false;
+                    if (!/^(home|cal|chart|channels|menu)$/.test(v) || document.querySelector('#v44Sheet:not(.hidden),[id$="Modal"]:not(.hidden),#soloTour,main[aria-hidden="true"]')) return false;
                     if (!t) return true; // 핸들 누름
                     if (window.scrollY > 1 || (target && target.closest && target.closest('input,select,textarea,#v6212Hdl'))) return false; // 입력칸·페이지 넘김 막대는 제외
                     // v62.13: 화면 어디서 시작해도 된다(예전 위쪽 45% 제한 삭제). 단 페이지와 손가락 아래 스크롤 칸이 모두 맨 위일 때만 — 하나라도 내려가 있으면 그 스크롤에 맡긴다
@@ -6046,8 +6061,8 @@
                 '#v6212Hdl{position:fixed;top:50%;right:env(safe-area-inset-right,0px);margin-top:-44px;width:28px;height:88px;padding:0;border:0;background:transparent;z-index:35;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
                 '#v6212Hdl[hidden],body:has(#v44Sheet:not(.hidden)) #v6212Hdl,body:has([id$="Modal"]:not(.hidden)) #v6212Hdl,body:has(#v59Layer.v59open) #v6212Hdl,body:has(#soloTour) #v6212Hdl{display:none}' +
                 '#v6212Hdl>span{position:relative;width:8px;height:64px;margin-right:3px;border-radius:99px;background:rgba(59,42,30,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}' +
-                '#v6212Hdl i{position:absolute;left:2px;width:4px;height:4px;border-radius:50%;background:rgba(59,42,30,.35)}#v6212Hdl i:nth-child(1){top:14px}#v6212Hdl i:nth-child(2){top:30px}#v6212Hdl i:nth-child(3){top:46px}' +
-                '#v6212Hdl b{position:absolute;left:1px;top:9px;width:6px;height:14px;border-radius:9px;background:var(--espresso,#3b2a1e);transition:transform .25s cubic-bezier(.22,.61,.36,1)}' +
+                '#v6212Hdl i{position:absolute;left:2px;width:4px;height:4px;border-radius:50%;background:rgba(59,42,30,.35)}#v6212Hdl i:nth-child(1){top:8px}#v6212Hdl i:nth-child(2){top:24px}#v6212Hdl i:nth-child(3){top:40px}#v6212Hdl i:nth-child(4){top:56px}#v6212Hdl.p3 i:nth-child(4){display:none}' + // v62.36: 점 4개(16px 간격, 64px 막대 안)
+                '#v6212Hdl b{position:absolute;left:1px;top:4px;width:6px;height:12px;border-radius:9px;background:var(--espresso,#3b2a1e);transition:transform .25s cubic-bezier(.22,.61,.36,1)}' +
                 '@media (prefers-reduced-motion:reduce){#v6212Hdl b{transition:none}}';
             document.head.appendChild(css);
 
@@ -6080,10 +6095,10 @@
                 adding = false; setList(list().map(c => ({ k: c.k, e: c.e, n: c.n, u: c.u })).concat({ k: 'c' + Date.now().toString(36), e: em, n, u: '' })); });
 
             // ---------- 오른쪽 페이지 넘김 막대(첫 화면·달력·채널) ----------
-            const P3 = ['home', 'cal', 'channels'], hdl = document.createElement('button'); hdl.type = 'button'; hdl.id = 'v6212Hdl'; hdl.setAttribute('aria-label', '다음 페이지');
-            hdl.innerHTML = '<span aria-hidden="true"><i></i><i></i><i></i><b></b></span>'; document.body.appendChild(hdl);
-            function sync() { const i = P3.indexOf(main.dataset.v30View); hdl.hidden = i < 0; if (i >= 0) { hdl.querySelector('b').style.transform = 'translateY(' + i * 16 + 'px)'; hdl.setAttribute('aria-label', '다음 페이지 (' + (i + 1) + '/3)'); } }
-            hdl.addEventListener('click', () => { const i = P3.indexOf(main.dataset.v30View); if (i >= 0 && window.v30Go) window.v30Go(P3[(i + 1) % 3]); }); // 채널 다음은 첫 화면으로 돌아간다
+            const P4 = ['home', 'cal', 'chart', 'channels'], P3 = () => P4.filter(p => p !== 'chart' || !document.body.classList.contains('v24-pocket')), hdl = document.createElement('button'); hdl.type = 'button'; hdl.id = 'v6212Hdl'; hdl.setAttribute('aria-label', '다음 페이지');
+            hdl.innerHTML = '<span aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span>'; document.body.appendChild(hdl);
+            function sync() { const P = P3(), i = P.indexOf(main.dataset.v30View); hdl.hidden = i < 0; hdl.classList.toggle('p3', P.length < 4); if (i >= 0) { hdl.querySelector('b').style.transform = 'translateY(' + i * 16 + 'px)'; hdl.setAttribute('aria-label', '다음 페이지 (' + (i + 1) + '/' + P.length + ')'); } }
+            hdl.addEventListener('click', () => { const P = P3(), i = P.indexOf(main.dataset.v30View); if (i >= 0 && window.v30Go) window.v30Go(P[(i + 1) % P.length]); }); // 채널 다음은 첫 화면으로 돌아간다
             try { new MutationObserver(() => { sync(); if (main.dataset.v30View === 'channels') render(); }).observe(main, { attributes: true, attributeFilter: ['data-v30-view'] }); } catch (e) {}
             // 전체 메뉴 화면 위쪽에도 서랍 핸들
             const menu = $('v30Menu'); if (menu && !menu.querySelector('.v59Hdl')) { const h = document.createElement('div'); h.style.cssText = 'display:flex;justify-content:center'; h.innerHTML = '<button type="button" class="v59Hdl" aria-expanded="false" aria-controls="v59Drawer"><i aria-hidden="true">▾</i> 다른 기능</button>'; menu.insertBefore(h, menu.firstChild); }
@@ -6098,6 +6113,95 @@
             render(); sync();
         })();
         /* ==== V6212_END ==== */
+        /* ==== V6236_BEGIN: 📊 지출 분석 페이지(첫 화면 → 달력 → 지출 분석 → 채널) — 👤 개인 생활비 / 🏪 가게 지출 탭 · 가로 막대(큰 것부터) · 줄을 누르면 세부 품목 막대.
+           데이터는 읽기만(dbData·위쪽 기간 select). 품목 이름은 soloSearch.itemKeyword(적요) + 아래 묶음 규칙. 예전 도넛·카테고리 상세·대분류는 아래 접힌 칸으로 옮김(renderChart·catList 그대로) ==== */
+        (function () {
+            const main = document.querySelector('main'), cv = document.getElementById('expenseChart'), old = cv && cv.closest('main > *');
+            if (!main || !old || document.getElementById('v6236An')) return;
+            const $ = id => document.getElementById(id), esc = v24Esc, won = n => Math.round(Number(n) || 0).toLocaleString() + '원', pad = n => String(n).padStart(2, '0');
+            const pct = (a, t) => t ? Math.round(a / t * 1000) / 10 : 0;
+            // 비슷한 품목 묶음(위에서부터 먼저 맞는 것). 안 맞으면 뽑은 품목명 그대로(같은 이름끼리 합산)
+            const GROUPS = { store: [['감자튀김', /감자튀김|해쉬\s*브라운|프렌치\s*프라이|감자/], ['콜라·음료', /콜라|사이다|환타|스프라이트|생수|음료|주스/],
+                    ['주류', /하이네켄|클라우드|참이슬|소주|맥주|와인|하이볼|주류/], ['치즈', /치즈/], ['고기·패티', /패티|다짐육|소고기|돼지고기|베이컨|치킨|닭/],
+                    ['빵·번', /번|빵/], ['채소', /채소|야채|양상추|토마토|양파|양배추|상추|피클/], ['소스', /소스|마요|케첩|머스타드/]],
+                personal: [['커피', /커피|아메리카노|라떼|스타벅스|카페/]] };
+            const item = (x, tab) => { const k = String((window.soloSearch ? soloSearch.itemKeyword(x) : '') || x.category || '기타').replace(/^개인\s*[-·:]\s*/, '').trim() || x.category || '기타';
+                const g = GROUPS[tab].find(g => g[1].test(k)); return g ? g[0] : k; };
+            const agg = (list, key) => { const o = {}; list.forEach(x => { const k = key(x) || '기타', c = o[k] || (o[k] = { k, a: 0, n: 0, xs: [] }); c.a += Number(x.amount) || 0; c.n++; c.xs.push(x); });
+                return Object.keys(o).map(k => o[k]).filter(c => c.a > 0).sort((p, q) => q.a - p.a || (p.k < q.k ? -1 : 1)); };
+            const pick = (list, tab) => v625Actual(list).filter(x => x.type !== 'sales' && (tab === 'personal') === v17IsPersonal(x)); // 가게 = 매출·개인 제외(renderDashboard 와 같은 기준)
+            // 화면에서 쓰는 계산(검사 스크립트도 이것을 부른다)
+            function stats(tab, list) { const cats = agg(pick(list, tab), x => x.category || '기타'), tot = cats.reduce((s, c) => s + c.a, 0);
+                cats.forEach(c => { c.p = pct(c.a, tot); c.items = agg(c.xs, x => item(x, tab)); c.items.forEach(i => { i.p = pct(i.a, c.a); }); }); return { tot, cats }; }
+
+            const css = document.createElement('style'); css.id = 'v6236Style';
+            css.textContent = '#v6236An{display:flex;flex-direction:column;gap:12px;min-width:0;color:var(--ink,#1e1c18)}#v6236An>.v59Hdl{align-self:center}' +
+                '#v6236An h2{margin:0;font-family:var(--serif,inherit);font-size:20px;font-weight:800;letter-spacing:-.02em}' +
+                '#v6236An .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--cream,#eae6df)}' +
+                '#v6236An .tabs button{min-width:0;min-height:44px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--muted-ink,#6b665d);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}' +
+                '#v6236An .tabs button[aria-selected="true"]{background:var(--espresso,#1e1c18);color:var(--on-dark,#f4f1ec)}' +
+                '#v6236An .mon{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0}#v6236An .mon b{min-width:0;font-size:16px;font-weight:800;white-space:nowrap;padding:0 4px}' +
+                '#v6236An .mon button{min-width:44px;min-height:44px;border:0;border-radius:12px;background:transparent;font:inherit;font-size:24px;line-height:1;color:var(--ink,#1e1c18);cursor:pointer}' +
+                '#v6236An .mon .now{min-width:0;margin-left:4px;padding:0 12px;font-size:12px;font-weight:700;color:var(--brass-ink,#7d6136)}#v6236An .mon .now::before{content:"↺ "}#v6236An .mon .now[hidden]{display:none}' +
+                '#v6236An .card{background:var(--card,#fffdf9);border:1px solid var(--rule,#ddd9d1);border-radius:22px;padding:16px 14px}' +
+                '#v6236An .tot small{display:block;font-size:12px;font-weight:700;color:var(--muted-ink,#6b665d)}#v6236An .tot strong{display:block;margin-top:2px;font-size:28px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}' +
+                '#v6236An .tot p{margin:4px 0 0;font-size:12px;color:var(--muted-ink,#6b665d);word-break:keep-all}#v6236An .empty{margin:10px 0 0;font-size:13px;color:var(--muted-ink,#6b665d);line-height:1.5;word-break:keep-all}' +
+                '#v6236An ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}#v6236An .rows{margin-top:12px}' +
+                '#v6236An .r,#v6236An .it{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:6px;width:100%;padding:8px 4px;font-size:14px}' +
+                '#v6236An .r{grid-template-columns:minmax(0,1fr) auto 14px;min-height:52px;border:0;border-radius:12px;background:none;font:inherit;text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}#v6236An .r:active{background:var(--paper,#f4f1ec)}' +
+                '#v6236An .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}#v6236An .v{white-space:nowrap;text-align:right;font-size:13px;color:var(--muted-ink,#6b665d)}#v6236An .v b{font-weight:800;color:var(--ink,#1e1c18)}' +
+                '#v6236An .v small{margin-left:4px;font-size:11px;color:var(--muted,#8a857c)}#v6236An .r em{font-style:normal;font-size:12px;color:var(--muted,#8a857c);text-align:center}' +
+                '#v6236An .bar{grid-column:1/-1;display:block;height:9px;border-radius:99px;background:var(--paper,#f4f1ec);overflow:hidden}#v6236An .bar u{display:block;height:100%;border-radius:99px;background:var(--espresso,#1e1c18);transform-origin:left center}' +
+                '#v6236An .sub{margin:2px 0 8px 6px;padding:4px 0 4px 10px;border-left:2px solid var(--cream,#eae6df)}#v6236An .sub[hidden]{display:none}#v6236An .it{font-size:13px;padding:6px 2px}#v6236An .it .bar{height:7px}#v6236An .it .bar u{background:var(--brass,#b89a6a)}' +
+                '#v6236An .sub .more{padding:6px 2px;font-size:12px;color:var(--muted-ink,#6b665d)}' +
+                '#v6236An details>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--rule,#ddd9d1);border-radius:999px;font-size:13px;font-weight:700;color:var(--muted-ink,#6b665d);cursor:pointer;list-style:none}' +
+                '#v6236An details>summary::-webkit-details-marker{display:none}#v6236An details>summary::after{content:"▾"}#v6236An details[open]>summary::after{content:"▴"}#v6236An details>section{margin-top:10px}' +
+                '#v6236An .aitip{margin:2px 0 0;padding-top:10px;border-top:1px solid var(--rule,#ddd9d1);font-size:11.5px;line-height:1.5;color:var(--muted,#8a857c);text-align:center;word-break:keep-all}' +
+                '@media (max-width:360px){#v6236An .r{grid-template-columns:minmax(0,1fr) 14px}#v6236An .r .v{grid-column:1/-1;grid-row:2}#v6236An .r em{grid-column:2;grid-row:1}}' +
+                '@media (prefers-reduced-motion:no-preference){#v6236An .bar u{animation:v6236grow .45s cubic-bezier(.22,.61,.36,1) both}}@keyframes v6236grow{from{transform:scaleX(0)}}';
+            document.head.appendChild(css);
+
+            const sec = document.createElement('section'); sec.id = 'v6236An'; sec.dataset.v30Part = 'chart'; sec.className = 'v26-chart'; // v26-chart: 용돈기입장 모드에선 예전 차트처럼 숨김
+            sec.innerHTML = '<button type="button" class="v59Hdl" aria-expanded="false" aria-controls="v59Drawer"><i aria-hidden="true">▾</i> 다른 기능</button><h2>📊 지출 분석</h2>' +
+                '<div class="tabs" role="tablist" aria-label="지출 종류"><button type="button" role="tab" data-t="personal">👤 개인 생활비</button><button type="button" role="tab" data-t="store">🏪 가게 지출</button></div>' +
+                '<div class="mon"><button type="button" data-m="-1" aria-label="이전 달">‹</button><b id="v6236Ym" aria-live="polite"></b><button type="button" data-m="1" aria-label="다음 달">›</button><button type="button" class="now" data-m="0">이번 달</button></div>' +
+                '<div class="card" id="v6236Body"></div><details id="v6236More"><summary>📈 원그래프·전월 비교로 보기</summary></details>' +
+                '<p class="aitip">🤖 "이번 달 커피에 얼마 썼어?"처럼 피클에게 물어보면 바로 알려드려요</p>';
+            main.insertBefore(sec, old); $('v6236More').appendChild(old); // 예전 도넛 칸을 통째로 접힌 칸 안으로(그리는 코드는 그대로)
+
+            let tab = 'store', open = {};
+            function period() { const k = getKstParts(), y = parseInt(($('yearSelect') || {}).value, 10) || k.year, m = String(($('monthSelect') || {}).value || 'ALL'); return { y, m, k, now: m !== 'ALL' && y === k.year && +m === k.month }; }
+            function render() { const P = period(), S = stats(tab, getFilteredData()), all = P.m === 'ALL';
+                sec.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === tab)));
+                $('v6236Ym').textContent = all ? P.y + '년 전체' : P.y + '년 ' + (+P.m) + '월'; sec.querySelector('.now').hidden = P.now;
+                const head = all ? P.y + '년 지출 합계' : P.now ? '이번 달 지출 합계' : (+P.m) + '월 지출 합계';
+                let cmp = ''; if (!all && S.tot) { const pv = v626PrevList(String(P.y), P.m), pt = pick(pv.list, tab).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+                    if (pt > 0) { const d = S.tot - pt; cmp = '<p>' + esc(pv.label) + ' ' + (d === 0 ? '같아요' : (d > 0 ? '▲ ' : '▼ ') + won(Math.abs(d)) + ' (' + pct(Math.abs(d), pt) + '%)') + '</p>'; } }
+                const bar = p => '<i class="bar" aria-hidden="true"><u style="width:' + Math.max(1.5, p) + '%"></u></i>';
+                const sub = c => { const top = c.items.slice(0, 8), rest = c.items.slice(8);
+                    return '<ul>' + top.map(i => '<li class="it"><span class="nm">' + esc(i.k) + '</span><span class="v"><b>' + won(i.a) + '</b> · ' + i.p + '%<small>' + i.n + '건</small></span>' + bar(i.p) + '</li>').join('') +
+                        (rest.length ? '<li class="more">그 밖에 ' + rest.length + '개 품목 · ' + won(rest.reduce((s, i) => s + i.a, 0)) + '</li>' : '') + '</ul>'; };
+                $('v6236Body').innerHTML = '<div class="tot"><small>' + head + ' · ' + (tab === 'store' ? '🏪 가게' : '👤 개인') + '</small><strong>' + won(S.tot) + '</strong>' + cmp + '</div>' +
+                    (S.cats.length ? '<ul class="rows">' + S.cats.map((c, i) => { const on = !!open[c.k];
+                        return '<li><button type="button" class="r" data-k="' + esc(c.k) + '" aria-expanded="' + on + '" aria-controls="v6236S' + i + '"><span class="nm">' + esc(c.k) + '</span><span class="v"><b>' + won(c.a) + '</b> · ' + c.p + '%<small>' + c.n + '건</small></span><em aria-hidden="true">' + (on ? '▴' : '▾') + '</em>' + bar(c.p) + '</button>' +
+                            '<div class="sub" id="v6236S' + i + '"' + (on ? '' : ' hidden') + '>' + sub(c) + '</div></li>'; }).join('') + '</ul>'
+                        : '<p class="empty">' + (all ? '이 해는' : P.now ? '이번 달은 아직' : '이 달은') + ' 지출이 없어요. ＋ 입력하기에서 적거나 영수증을 피클에게 보내면 여기에 항목별로 모여요.</p>'); }
+            function go(step) { const ys = $('yearSelect'), ms = $('monthSelect'); if (!ys || !ms) return; const P = period(); let y = P.y, m = P.m;
+                if (!step) { y = P.k.year; m = pad(P.k.month); } else if (m === 'ALL') y += step; else { let n = +m + step; if (n < 1) { n = 12; y--; } if (n > 12) { n = 1; y++; } m = pad(n); }
+                ys.value = String(y); if (ys.value !== String(y)) return; ms.value = m; open = {};
+                ms.dispatchEvent(new Event('change', { bubbles: true })); render(); } // change → renderDashboard(달력 연·월도 같은 select 를 읽어 같이 바뀜) — 달력 setYM 과 같은 길
+            sec.addEventListener('click', e => { const t = e.target.closest ? e.target.closest('[data-t],[data-m],.r') : null; if (!t) return;
+                if (t.dataset.t) { if (tab !== t.dataset.t) { tab = t.dataset.t; open = {}; render(); } return; }
+                if (t.dataset.m != null) return go(+t.dataset.m);
+                const k = t.dataset.k, s = $(t.getAttribute('aria-controls')); open[k] = !open[k]; if (!open[k]) delete open[k];
+                t.setAttribute('aria-expanded', String(!!open[k])); t.querySelector('em').textContent = open[k] ? '▴' : '▾'; if (s) s.hidden = !open[k]; });
+            $('v6236More').addEventListener('toggle', e => { if (e.target.open) try { renderDashboard(); } catch (er) {} }); // 접혀 있는 동안 0 크기였던 도넛을 다시 그린다
+            try { let last = main.dataset.v30View; new MutationObserver(() => { const v = main.dataset.v30View; if (v === last) return; last = v; if (v === 'chart') { tab = 'store'; open = {}; render(); } }).observe(main, { attributes: true, attributeFilter: ['data-v30-view'] }); } catch (e) {} // 새로 열면 「🏪 가게 지출」
+            try { const pd = renderDashboard; renderDashboard = function () { const r = pd.apply(this, arguments); try { if (main.dataset.v30View === 'chart') render(); } catch (e) {} return r; }; } catch (e) {}
+            window.v6236An = { stats, item, GROUPS, render }; // 검사용(tools/analysis-check.js)
+            render();
+        })();
+        /* ==== V6236_END ==== */
         /* ==== V46_EXIT_BEGIN: 📱 첫 화면에서 뒤로 버튼 = "종료하시겠습니까?" (휴대폰·홈 화면 앱에서만. PC 브라우저의 뒤로가기는 그대로) ====
            방법: 첫 터치 때 방문 기록에 한 칸(v46)을 쌓아 둔다. 뒤로 버튼으로 그 칸이 빠지면(= 더 뒤로 가면 앱이 꺼지는 자리) 물어본다.
            웹 앱은 스스로 꺼질 수 없는 기기가 있어서, 「확인」 뒤에도 화면이 남아 있으면 "한 번 더 누르면 종료" 안내를 띄운다. */
@@ -6335,7 +6439,7 @@
         if (!window.soloInvite) return;
         soloInvite.attach({ user: () => currentUser || null, demo: () => !!isDemoMode,
             login: () => { if (isDemoMode) exitDemoToLogin(); else document.getElementById('loginModal').classList.remove('hidden'); }, // v62.34: 친구 환영 카드 → 기존 로그인 창(약관 체크 그대로)
-            fb: () => (window.firebaseDb && window.getDoc && window.query ? { db: window.firebaseDb, doc: window.doc, getDoc: window.getDoc, setDoc: window.setDoc, collection: window.collection, query: window.query, where: window.where, getDocs: window.getDocs } : null) });
+            fb: () => (window.firebaseDb && window.getDoc && window.query ? { db: window.firebaseDb, doc: window.doc, getDoc: window.getDoc, setDoc: window.setDoc, collection: window.collection, query: window.query, where: window.where, getDocs: window.getDocs, runTransaction: window.runTransaction } : null) });
         const lu = loadUserDataFromCloud; loadUserDataFromCloud = async function () { const r = await lu.apply(this, arguments); try { soloInvite.refresh(); } catch (e) {} return r; };
         const put = () => { const g = document.getElementById('v30Grid'); if (!g || document.getElementById('kivMenuBtn')) return; g.insertAdjacentHTML('beforeend', soloInvite.menuCard('kivMenuBtn')); document.getElementById('kivMenuBtn').onclick = () => soloInvite.open(); };
         put(); setTimeout(put, 1000); setTimeout(put, 3000);
